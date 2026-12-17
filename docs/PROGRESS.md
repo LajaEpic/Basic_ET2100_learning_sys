@@ -1,0 +1,67 @@
+<!-- LIVE_STATUS_START -->
+- **Phiên hiện tại**: Phiên 1 đã hoàn tất — Sẵn sàng Phiên 2 (Trích xuất Giáo trình ET2100)
+- **Task đang làm dở**: Không có (đã hoàn tất 100% Phiên 1)
+- **File đang mở**: `docs/HANDOFF.md`
+- **Lỗi/Ngõ cụt cần tránh**:
+  - Windows PowerShell chặn `npm.ps1`/`npx.ps1`: luôn dùng `npm.cmd` và `npx.cmd`.
+  - File logo gốc ở thư mục root là `LajaOS_logo.webp` (WebP nền trong suốt), bản sao dùng trong web là `public/lajaos-logo.webp`.
+  - `g++.exe` local hiện lỗi `{Illegal System DLL Relocation}` trên máy hiện tại — Phiên 4 cần bật sẵn cloud fallback (Wandbox/OnlineCompiler.io).
+- **Tổng tiến độ dự án**: `15%` (5/33 tasks hoàn thành)
+- **Tiến độ từng phiên**: Phiên 1: `100%` | Phiên 2: `0%` | Phiên 3: `0%` | Phiên 4: `0%` | Phiên 5: `0%` | Phiên 6: `0%` | Phiên 7: `0%`
+<!-- LIVE_STATUS_END -->
+
+# Tiến độ Dự án ET2100 Learning IDE (HUST)
+
+## Phiên 1: Nền tảng, Quy chuẩn, Docs & Khung IDE LajaOS
+- [x] Tạo `GEMINI.md` (<60 dòng) và 3 skills trong `.agents/skills/` (`GEMINI.md`, `et2100-curriculum-extractor`, `cpp-viz-instrumentor`, `guided-exercise-author`)
+- [x] Tạo hệ thống `docs/` (`SPEC.md`, `PROGRESS.md`, `HANDOFF.md`) và script `scripts/sync-progress.mjs` (`0 token`)
+- [x] Khởi tạo Next.js (App Router + TypeScript + Tailwind CSS + `src/`), cài packages và copy `public/lajaos-logo.webp`
+- [x] Dựng khung IDE phẳng Dark Mode (`react-resizable-panels`), Monaco C++ Editor, branding `powered by LajaOS` và modal Admin `Laja`
+- [x] Khởi tạo `.gitignore`, `git init`, `.git/hooks/post-commit`, chạy kiểm tra (`progress`, `tsc`, `dev`) và commit đầu tiên (Đã kiểm tra `tsc --noEmit` 0 lỗi, `GET /` HTTP 200)
+
+## Phiên 2: Trích xuất Giáo trình ET2100 từ `Sources_gốc/`
+- [ ] Trích xuất Chương 1 & Chương 2 (`W1`, `W2`, `W3`, `W5`) thành JSON bài học trong `src/data/curriculum/`
+- [ ] Trích xuất Chương 3 & Chương 4 (`W7`, `W8-9`) thành JSON bài học trong `src/data/curriculum/`
+- [ ] Trích xuất Chương 5, 6, 7 (`W12`, `W13`, `W15`) thành JSON bài học trong `src/data/curriculum/`
+- [ ] Xây dựng component render tab `Lý thuyết` hỗ trợ Markdown, bảng độ phức tạp và công thức toán KaTeX
+- [ ] Nối dữ liệu `src/data/curriculum/` vào Sidebar và Breadcrumb của IDE
+
+## Phiên 3: Engine Trực quan hóa `ExecutionTrace` (Mức 1 & Mức 2)
+- [ ] Định nghĩa TypeScript types chuẩn cho `ExecutionTrace`, `TraceStep` và `StructureSnapshot`
+- [ ] Xây dựng trình phát Step-by-Step (Play/Pause, Step Forward/Back, thanh tua, tốc độ, đồng bộ highlight dòng code)
+- [ ] Xây dựng bộ render Mức 1 (Biến cục bộ, Call Stack, Console trace)
+- [ ] Xây dựng bộ render Mức 2 cho `array`, `linked_list`, `stack`, `queue`
+- [ ] Xây dựng bộ render Mức 2 cho `tree` và `graph`
+
+## Phiên 4: Hybrid C/C++ Compiler & Macro `et2100_viz.h`
+- [ ] Tạo header C/C++ `et2100_viz.h` theo skill `cpp-viz-instrumentor`
+- [ ] Xây dựng API route `/api/compile` hỗ trợ `g++` local (kèm timeout & phát hiện lỗi môi trường)
+- [ ] Tích hợp cloud fallback (Wandbox / OnlineCompiler.io) vào `/api/compile`
+- [ ] Xây dựng parser tách `stdout` thuần và khối `<<<ET2100_TRACE_START>>>` thành `ExecutionTrace`
+- [ ] Kết nối nút `Run`, `Submit` và Toggle Visual với tab `Console` và `Visual Code của tôi`
+
+## Phiên 5: Hệ thống Bài tập Ôm sát 3 cấp & Bộ Test Cases
+- [ ] Tạo bộ bài tập Chương 1–3 trong `src/data/exercises/` (đủ 3 cấp Ôm sát + `solutionTrace`)
+- [ ] Tạo bộ bài tập Chương 4–7 trong `src/data/exercises/` (đủ 3 cấp Ôm sát + `solutionTrace`)
+- [ ] Xây dựng UI tab `Bài tập` và bộ chọn cấp độ Ôm sát (`Điền khuyết` / `Checkpoint` / `Gợi ý mở dần`)
+- [ ] Xây dựng trình chấm test case tự động (public & hidden) hiển thị tại tab `Test Cases`
+- [ ] Hoàn thiện tab `Lời giải & Visual` phát lại `solutionTrace` kèm giải thích từng bước
+
+## Phiên 6: AI Tutor (`@google/genai`), `localStorage` & Quyền Admin `Laja`
+- [ ] Xây dựng API route `/api/tutor` sử dụng `@google/genai` nhận ngữ cảnh bài học, code và lỗi biên dịch
+- [ ] Xây dựng giao diện chat trong tab `AI Tutor` (render Markdown + KaTeX + code block)
+- [ ] Lưu tiến độ hoàn thành bài, code nháp và cấp độ Ôm sát vào `localStorage`
+- [ ] Áp dụng phân quyền Admin `Laja` (mở khóa toàn bộ bài, xem hidden test & lời giải nhanh)
+
+## Phiên 7: Hoàn thiện, Tối ưu & Kiểm thử End-to-End
+- [ ] Bổ sung phím tắt IDE (`Ctrl+Enter` Run, chuyển tab nhanh) và rà soát độ phản hồi UI
+- [ ] Kiểm thử luồng đầy đủ: chọn bài → điền code → Run/Submit → xem Visual → hỏi AI Tutor
+- [ ] Rà soát lỗi TypeScript (`npx.cmd tsc --noEmit`) và build production (`npm.cmd run build`)
+- [ ] Chạy `npm.cmd run progress` đạt 100%, cập nhật `docs/HANDOFF.md` hoàn tất dự án
+
+<!-- AUTO_TELEMETRY_START -->
+- **Cập nhật lần cuối**: 2026-12-17 17:39:28
+- **Commit gần nhất**: Chưa có commit
+- **Số bài học (`src/data/curriculum/`)**: 0
+- **Số bài tập (`src/data/exercises/`)**: 0
+<!-- AUTO_TELEMETRY_END -->

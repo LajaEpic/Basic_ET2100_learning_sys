@@ -1,0 +1,23 @@
+# Dependencies & build
+node_modules/
+.next/
+out/
+build/
+*.tsbuildinfo
+next-env.d.ts
+
+# Environment & local state
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+data/admin-state.json
+
+# Large read-only PDF course materials
+Sources_gốc/
+
+# Logs & OS files
+npm-debug.log*
+.DS_Store
+Thumbs.db
