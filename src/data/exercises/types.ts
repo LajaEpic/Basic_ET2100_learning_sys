@@ -1,3 +1,5 @@
+import type { ExecutionTrace } from "@/lib/viz/types";
+
 export type ExerciseDifficulty = "basic" | "medium" | "advanced";
 
 export type ScaffoldingKey =
@@ -51,6 +53,11 @@ export interface ExerciseTestCase {
   explanation?: string;
 }
 
+export interface ExerciseSolutionVisualConfig {
+  label: string;
+  buildTrace: () => ExecutionTrace;
+}
+
 export interface ExerciseItem {
   id: string;
   lessonId: string;
@@ -62,7 +69,9 @@ export interface ExerciseItem {
   publicTestCases: ExerciseTestCase[];
   hiddenTestCases: ExerciseTestCase[];
   solutionCode: string;
-  solutionTrace: {
+  solutionExplanation?: string;
+  solutionVisual?: ExerciseSolutionVisualConfig;
+  solutionTrace?: ExecutionTrace | {
     version: string;
     steps: unknown[];
   };

@@ -5,9 +5,13 @@ import type {
   ExerciseProgressiveHint,
   ScaffoldingKey,
 } from "./types";
-import arrayEvenJson from "./ex-ch2-array-even.json";
-import linkedListSumJson from "./ex-ch2-linked-list-sum.json";
-import recursionFiboJson from "./ex-ch3-recursion-fibo.json";
+import { CH1_EXERCISES } from "./ch1-overview";
+import { CH2_EXERCISES } from "./ch2-linear";
+import { CH3_EXERCISES } from "./ch3-recursion";
+import { CH4_EXERCISES } from "./ch4-trees";
+import { CH5_EXERCISES } from "./ch5-sorting";
+import { CH6_EXERCISES } from "./ch6-searching";
+import { CH7_EXERCISES } from "./ch7-graphs";
 
 export type {
   ExerciseBlank,
@@ -16,14 +20,19 @@ export type {
   ExerciseItem,
   ExerciseProgressiveHint,
   ExerciseScaffolding,
+  ExerciseSolutionVisualConfig,
   ExerciseTestCase,
   ScaffoldingKey,
 } from "./types";
 
 export const EXERCISES: ExerciseItem[] = [
-  arrayEvenJson as ExerciseItem,
-  linkedListSumJson as ExerciseItem,
-  recursionFiboJson as ExerciseItem,
+  ...CH1_EXERCISES,
+  ...CH2_EXERCISES,
+  ...CH3_EXERCISES,
+  ...CH4_EXERCISES,
+  ...CH5_EXERCISES,
+  ...CH6_EXERCISES,
+  ...CH7_EXERCISES,
 ];
 
 export function getExerciseById(id: string): ExerciseItem | undefined {
@@ -32,6 +41,11 @@ export function getExerciseById(id: string): ExerciseItem | undefined {
 
 export function getExercisesByLessonId(lessonId: string): ExerciseItem[] {
   return EXERCISES.filter((ex) => ex.lessonId === lessonId);
+}
+
+export function getExercisesByChapter(chapterNumber: number): ExerciseItem[] {
+  const prefix = `ch${chapterNumber}-`;
+  return EXERCISES.filter((ex) => ex.lessonId.startsWith(prefix));
 }
 
 export function getRecommendedScaffolding(

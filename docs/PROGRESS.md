@@ -1,13 +1,13 @@
 <!-- LIVE_STATUS_START -->
-- **Phiên hiện tại**: Phiên 6 đã hoàn tất 100% — Sẵn sàng Phiên 7 (Ngân hàng bài tập ET2100 đầy đủ, Hoàn thiện & Deploy)
-- **Task đang làm dở**: Không có (đã hoàn thành 6/6 tasks của Phiên 6)
+- **Phiên hiện tại**: Phiên 7.1 đã hoàn tất — Sẵn sàng Phiên 7.2 (Phím tắt IDE, Kiểm thử E2E & Build/Deploy)
+- **Task đang làm dở**: Không có (đã hoàn thành Phiên 7.1)
 - **File đang mở**: `docs/HANDOFF.md`
 - **Lỗi/Ngõ cụt cần tránh**:
   - Windows PowerShell chặn `npm.ps1`/`npx.ps1`: luôn dùng `npm.cmd` và `npx.cmd`.
   - File logo gốc ở thư mục root là `LajaOS_logo.webp` (WebP nền trong suốt), bản sao dùng trong web là `public/lajaos-logo.webp`.
   - Máy local cài `g++ 6.3.0 (MinGW.org)` chỉ hỗ trợ tới `-std=c++14` (không dùng cú pháp chỉ có ở C++17 như `if constexpr`, structured bindings khi viết `et2100_viz.h` ở Phiên 5).
-- **Tổng tiến độ dự án**: `91%` (39/43 tasks hoàn thành)
-- **Tiến độ từng phiên**: Phiên 1: `100%` | Phiên 2: `100%` | Phiên 3: `100%` | Phiên 4: `100%` | Phiên 5: `100%` | Phiên 6: `100%` | Phiên 7: `0%`
+- **Tổng tiến độ dự án**: `93%` (40/43 tasks hoàn thành)
+- **Tiến độ từng phiên**: Phiên 1: `100%` | Phiên 2: `100%` | Phiên 3: `100%` | Phiên 4: `100%` | Phiên 5: `100%` | Phiên 6: `100%` | Phiên 7: `25%`
 <!-- LIVE_STATUS_END -->
 
 # Tiến độ Dự án ET2100 Learning IDE (HUST)
@@ -64,14 +64,14 @@
 - [x] (6.6) Kiểm thử `tsc --noEmit`, API `/api/admin-sync` & `/api/ai-tutor`, `npm.cmd run dev`, commit & đồng bộ `PROGRESS.md` + `HANDOFF.md` (Pass: `tsc` 0 lỗi, `eslint` 0 lỗi, `/` 200, `/api/admin-sync` 401/200 + `data/admin-state.json`, `/api/ai-tutor` 200 fallback an toàn)
 
 ## Phiên 7: Ngân hàng bài tập ET2100 đầy đủ, Hoàn thiện & Deploy
-- [ ] (7.1) Xây dựng bộ bài tập Chương 1–7 đầy đủ trong `src/data/exercises/` (đủ 3 cấp Ôm sát + `solutionTrace`)
+- [x] (7.1) Xây dựng bộ bài tập Chương 1–7 đầy đủ trong `src/data/exercises/` (đủ 3 cấp Ôm sát + `solutionTrace`) (Đã tạo 21 bài qua 7 file `ch1`–`ch7`, gắn `solutionVisual`, nối UI `ExercisePanel` & `LeftPane`, `tsc`/`eslint` 0 lỗi)
 - [ ] (7.2) Bổ sung phím tắt IDE (`Ctrl+Enter` Run, chuyển tab nhanh) và rà soát độ phản hồi UI
 - [ ] (7.3) Kiểm thử luồng đầy đủ: chọn bài → điền code → Run/Submit → xem Visual → hỏi AI Tutor
 - [ ] (7.4) Rà soát `npx.cmd tsc --noEmit`, build production (`npm.cmd run build`), Deploy & chạy `npm.cmd run progress` đạt 100%
 
 <!-- AUTO_TELEMETRY_START -->
-- **Cập nhật lần cuối**: 2026-12-17 20:23:41
-- **Commit gần nhất**: ee7c125 - feat(session-5): complete C++ trace engine, Toggle Visual, UserCodeVisualizer and Monaco sync (2026-12-17 19:45:22 +0700)
+- **Cập nhật lần cuối**: 2026-12-17 21:11:39
+- **Commit gần nhất**: 8b52a12 - feat(session-6): guided mode 3-tier, Gemini AI Tutor streaming, progressStore & Admin Laja sync (2026-12-17 20:23:41 +0700)
 - **Số bài học (`src/data/curriculum/`)**: 16
-- **Số bài tập (`src/data/exercises/`)**: 3
+- **Số bài tập (`src/data/exercises/`)**: 21
 <!-- AUTO_TELEMETRY_END -->

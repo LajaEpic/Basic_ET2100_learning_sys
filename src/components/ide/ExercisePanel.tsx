@@ -89,9 +89,38 @@ export function ExercisePanel({
     Record<string, boolean>
   >({});
 
+  const activeChapterNum = (() => {
+    const m = activeLessonId.match(/^ch(\d+)-/i);
+    return m ? Number(m[1]) : 1;
+  })();
+
+  const lessonMatches = exercises.filter((ex) => ex.lessonId === activeLessonId);
+  const chapterMatches = exercises.filter((ex) =>
+    ex.lessonId.startsWith(`ch${activeChapterNum}-`)
+  );
+
+  const [filterMode, setFilterMode] = useState<"lesson" | "chapter" | "all">(() =>
+    lessonMatches.length > 0 ? "lesson" : "chapter"
+  );
+
+  useEffect(() => {
+    setFilterMode(lessonMatches.length > 0 ? "lesson" : "chapter");
+  }, [activeLessonId, lessonMatches.length]);
+
   useEffect(() => {
     setRevealedBlankHints({});
   }, [activeExercise.id, scaffolding]);
+
+  const filteredExercises =
+    filterMode === "lesson"
+      ? lessonMatches
+      : filterMode === "chapter"
+        ? chapterMatches
+        : exercises;
+
+  const totalPassedCount = exercises.filter(
+    (ex) => progressState.exercises[ex.id]?.status === "passed"
+  ).length;
 
   const diffBadge = DIFFICULTY_LABEL[activeExercise.difficulty];
   const recommendedLevel = getRecommendedScaffolding(activeExercise.difficulty);
@@ -112,62 +141,126 @@ export function ExercisePanel({
 
   return (
     <div className="space-y-4">
-      {/* Thanh chọn nhanh 3 bài tập mẫu ET2100 */}
-      <div className="space-y-1.5">
-        <div className="text-[11px] uppercase tracking-wider text-[#8B949E] font-medium">
-          Bộ bài tập thực hành ET2100 ({exercises.length} bài mẫu)
+      {/* Bộ lọc & danh sách bài tập ET2100 */}
+      <div className="space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="text-[11px] uppercase tracking-wider text-[#8B949E] font-medium">
+            Ngân hàng bài tập ({exercises.length} bài)
+          </div>
+          <span className="text-[11px] font-mono px-1.5 py-0.5 rounded-[2px] border border-[#2EA043]/40 bg-[#2EA043]/10 text-[#3FB950]">
+            Đã AC: {totalPassedCount}/{exercises.length}
+          </span>
         </div>
-        <div className="grid grid-cols-1 gap-1.5">
-          {exercises.map((ex, idx) => {
-            const isSelected = ex.id === activeExercise.id;
-            const matchesLesson = ex.lessonId === activeLessonId;
-            const exProg = progressState.exercises[ex.id];
-            const isPassed = exProg?.status === "passed";
-            return (
-              <button
-                key={ex.id}
-                type="button"
-                onClick={() => onSelectExercise(ex.id)}
-                className={`w-full text-left px-2.5 py-2 rounded-[3px] border transition-colors cursor-pointer flex items-center justify-between gap-2 ${
-                  isSelected
-                    ? "border-[#38BDF8] bg-[#38BDF8]/10 text-[#E6EDF3]"
-                    : "border-[#30363D] bg-[#161B22] text-[#8B949E] hover:text-[#E6EDF3] hover:border-[#484F58]"
-                }`}
-              >
-                <div className="flex items-center gap-2 min-w-0">
-                  <span className="font-mono text-[11px] text-[#38BDF8] shrink-0">
-                    #{idx + 1}
-                  </span>
-                  <span className="text-xs font-medium truncate">
-                    {ex.title}
-                  </span>
-                </div>
-                <div className="flex items-center gap-1.5 shrink-0">
-                  {isPassed ? (
-                    <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-[2px] border border-[#2EA043]/50 bg-[#2EA043]/15 text-[#3FB950] flex items-center gap-1">
-                      <CheckCircle2 className="w-2.5 h-2.5" />
-                      AC
-                    </span>
-                  ) : exProg && exProg.maxScore > 0 ? (
-                    <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-[2px] border border-[#30363D] bg-[#0D1117] text-[#8B949E]">
-                      {exProg.bestScore}/{exProg.maxScore}
-                    </span>
-                  ) : null}
-                  {matchesLesson && (
-                    <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-[2px] border border-[#38BDF8]/40 bg-[#38BDF8]/10 text-[#38BDF8]">
-                      Bài đang học
-                    </span>
-                  )}
-                  <span
-                    className={`text-[10px] font-mono px-1.5 py-0.5 rounded-[2px] border ${DIFFICULTY_LABEL[ex.difficulty].cls}`}
-                  >
-                    {DIFFICULTY_LABEL[ex.difficulty].text}
-                  </span>
-                </div>
-              </button>
-            );
-          })}
+
+        <div className="flex flex-wrap items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setFilterMode("lesson")}
+            className={`h-6 px-2 text-[11px] font-mono rounded-[2px] border transition-colors cursor-pointer ${
+              filterMode === "lesson"
+                ? "border-[#38BDF8] bg-[#38BDF8]/15 text-[#E6EDF3]"
+                : "border-[#30363D] bg-[#161B22] text-[#8B949E] hover:text-[#E6EDF3]"
+            }`}
+          >
+            Bài này ({lessonMatches.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setFilterMode("chapter")}
+            className={`h-6 px-2 text-[11px] font-mono rounded-[2px] border transition-colors cursor-pointer ${
+              filterMode === "chapter"
+                ? "border-[#38BDF8] bg-[#38BDF8]/15 text-[#E6EDF3]"
+                : "border-[#30363D] bg-[#161B22] text-[#8B949E] hover:text-[#E6EDF3]"
+            }`}
+          >
+            Chương {activeChapterNum} ({chapterMatches.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setFilterMode("all")}
+            className={`h-6 px-2 text-[11px] font-mono rounded-[2px] border transition-colors cursor-pointer ${
+              filterMode === "all"
+                ? "border-[#38BDF8] bg-[#38BDF8]/15 text-[#E6EDF3]"
+                : "border-[#30363D] bg-[#161B22] text-[#8B949E] hover:text-[#E6EDF3]"
+            }`}
+          >
+            Tất cả ({exercises.length})
+          </button>
         </div>
+
+        {filteredExercises.length === 0 ? (
+          <div className="p-2.5 rounded-[3px] border border-[#30363D] bg-[#161B22] text-xs text-[#8B949E]">
+            Bài học này chưa có bài tập riêng. Chọn tab{" "}
+            <button
+              type="button"
+              onClick={() => setFilterMode("chapter")}
+              className="text-[#38BDF8] hover:underline cursor-pointer"
+            >
+              Chương {activeChapterNum}
+            </button>{" "}
+            hoặc{" "}
+            <button
+              type="button"
+              onClick={() => setFilterMode("all")}
+              className="text-[#38BDF8] hover:underline cursor-pointer"
+            >
+              Tất cả
+            </button>{" "}
+            để luyện tập.
+          </div>
+        ) : (
+          <div className="max-h-56 overflow-y-auto pr-0.5 grid grid-cols-1 gap-1.5">
+            {filteredExercises.map((ex, idx) => {
+              const isSelected = ex.id === activeExercise.id;
+              const matchesLesson = ex.lessonId === activeLessonId;
+              const exProg = progressState.exercises[ex.id];
+              const isPassed = exProg?.status === "passed";
+              return (
+                <button
+                  key={ex.id}
+                  type="button"
+                  onClick={() => onSelectExercise(ex.id)}
+                  className={`w-full text-left px-2.5 py-2 rounded-[3px] border transition-colors cursor-pointer flex items-center justify-between gap-2 ${
+                    isSelected
+                      ? "border-[#38BDF8] bg-[#38BDF8]/10 text-[#E6EDF3]"
+                      : "border-[#30363D] bg-[#161B22] text-[#8B949E] hover:text-[#E6EDF3] hover:border-[#484F58]"
+                  }`}
+                >
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="font-mono text-[11px] text-[#38BDF8] shrink-0">
+                      #{idx + 1}
+                    </span>
+                    <span className="text-xs font-medium truncate">
+                      {ex.title}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    {isPassed ? (
+                      <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-[2px] border border-[#2EA043]/50 bg-[#2EA043]/15 text-[#3FB950] flex items-center gap-1">
+                        <CheckCircle2 className="w-2.5 h-2.5" />
+                        AC
+                      </span>
+                    ) : exProg && exProg.maxScore > 0 ? (
+                      <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-[2px] border border-[#30363D] bg-[#0D1117] text-[#8B949E]">
+                        {exProg.bestScore}/{exProg.maxScore}
+                      </span>
+                    ) : null}
+                    {matchesLesson && filterMode !== "lesson" && (
+                      <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-[2px] border border-[#38BDF8]/40 bg-[#38BDF8]/10 text-[#38BDF8]">
+                        Bài đang học
+                      </span>
+                    )}
+                    <span
+                      className={`text-[10px] font-mono px-1.5 py-0.5 rounded-[2px] border ${DIFFICULTY_LABEL[ex.difficulty].cls}`}
+                    >
+                      {DIFFICULTY_LABEL[ex.difficulty].text}
+                    </span>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* Tiêu đề & Nút nạp code */}

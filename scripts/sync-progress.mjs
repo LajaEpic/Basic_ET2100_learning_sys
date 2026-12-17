@@ -23,6 +23,16 @@ function countDataEntries(dirPath) {
       } catch {
         count += 1;
       }
+    } else if (
+      entry.isFile() &&
+      /^ch\d+.*\.ts$/i.test(entry.name) &&
+      dirPath === EXERCISES_DIR
+    ) {
+      const content = fs.readFileSync(fullPath, "utf8");
+      const matches = content.match(/\bid:\s*["']ex-/g);
+      if (matches) {
+        count += matches.length;
+      }
     }
   }
   return count;
