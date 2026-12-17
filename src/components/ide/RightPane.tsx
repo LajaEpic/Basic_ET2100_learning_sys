@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { PanelGroup, Panel, PanelResizeHandle } from "react-resizable-panels";
 import {
   Play,
@@ -20,8 +20,8 @@ import {
 } from "lucide-react";
 import type { CurriculumLesson } from "@/data/curriculum";
 import type { ExerciseItem } from "@/data/exercises";
-import { getLessonVisualSpec } from "@/lib/viz/lessonVisualRegistry";
-import { VisualizerPlayer } from "@/components/visualizer/VisualizerPlayer";
+import type { ExecutionTrace } from "@/lib/viz/types";
+import { UserCodeVisualizer } from "@/components/visualizer/UserCodeVisualizer";
 import {
   CodeEditor,
   type CodeEditorHandle,
@@ -98,6 +98,8 @@ function formatEngineLabel(
   return `Online API (Wandbox${stdText})`;
 }
 
+const VISUAL_MODE_STORAGE_KEY = "et2100_visual_mode";
+
 export function RightPane({
   lesson,
   activeExercise,
@@ -114,6 +116,9 @@ export function RightPane({
   const [isExecuting, setIsExecuting] = useState(false);
   const [lastMode, setLastMode] = useState<"run" | "submit" | null>(null);
   const [execResult, setExecResult] = useState<ExecuteResponse | null>(null);
+  const [userTrace, setUserTrace] = useState<ExecutionTrace | null>(null);
+  const [traceRunKey, setTraceRunKey] = useState(0);
+  const [highlightedLine, setHighlightedLine] = useState<number | null>(null);
   const [requestError, setRequestError] = useState<string | null>(null);
   const [diagnostics, setDiagnostics] = useState<EditorDiagnostic[]>([]);
   const [customInputEnabled, setCustomInputEnabled] = useState(false);
@@ -125,7 +130,35 @@ export function RightPane({
   );
 
   useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(VISUAL_MODE_STORAGE_KEY);
+      if (saved === "false") setVisualMode(false);
+      else if (saved === "true") setVisualMode(true);
+    } catch {
+      // Bỏ qua nếu localStorage bị chặn
+    }
+  }, []);
+
+  const updateVisualMode = useCallback((next: boolean) => {
+    setVisualMode(next);
+    if (!next) {
+      setHighlightedLine(null);
+    }
+    try {
+      window.localStorage.setItem(VISUAL_MODE_STORAGE_KEY, String(next));
+    } catch {
+      // Bỏ qua nếu localStorage bị chặn
+    }
+  }, []);
+
+  useEffect(() => {
+    setHighlightedLine(null);
+  }, [scaffolding]);
+
+  useEffect(() => {
     setExecResult(null);
+    setUserTrace(null);
+    setHighlightedLine(null);
     setRequestError(null);
     setDiagnostics([]);
     setLastMode(null);
@@ -137,29 +170,45 @@ export function RightPane({
     }
   }, [lesson.id, lesson.title, activeExercise]);
 
-  const previewTrace = useMemo(() => {
-    const spec = getLessonVisualSpec(lesson.id);
-    const first = spec.operations[0];
-    return first.generate(
-      first.defaultInput,
-      first.defaultParam,
-      first.defaultSecondParam
-    );
-  }, [lesson.id]);
+  const handleEditorCodeChange = useCallback(
+    (nextCode: string) => {
+      setHighlightedLine(null);
+      onChangeCode(nextCode);
+    },
+    [onChangeCode]
+  );
 
   const runExecution = useCallback(
-    async (mode: "run" | "submit") => {
+    async (mode: "run" | "submit", forceVisual?: boolean) => {
       if (isExecuting) return;
+      const enableVisual = mode === "run" && (forceVisual ?? visualMode);
+
       setIsExecuting(true);
       setLastMode(mode);
       setRequestError(null);
       setDiagnostics([]);
+      setHighlightedLine(null);
 
       let testCases: TestCaseInput[] | undefined;
       let sendCustomInput: string | undefined;
 
       if (mode === "run" && customInputEnabled) {
         sendCustomInput = customInput;
+      } else if (mode === "run" && enableVisual) {
+        const firstPublic = activeExercise?.publicTestCases[0];
+        if (firstPublic) {
+          testCases = [
+            {
+              id: firstPublic.id,
+              input: firstPublic.input,
+              expectedOutput: firstPublic.expectedOutput,
+              explanation: firstPublic.explanation,
+              isHidden: false,
+            },
+          ];
+        } else {
+          sendCustomInput = customInput;
+        }
       } else if (mode === "run") {
         if (activeExercise && activeExercise.publicTestCases.length > 0) {
           testCases = activeExercise.publicTestCases.map((tc) => ({
@@ -203,6 +252,9 @@ export function RightPane({
             testCases,
             customInput: sendCustomInput,
             timeoutMs: 2000,
+            enableTrace: enableVisual,
+            enableVisual,
+            traceTitle: activeExercise?.title ?? lesson.title,
           }),
         });
 
@@ -222,6 +274,8 @@ export function RightPane({
         const engineLabel = formatEngineLabel(data.engineUsed, data.cppStandard);
 
         if (data.status === "CE") {
+          setUserTrace(null);
+          setHighlightedLine(null);
           setBottomTab("console");
           setConsoleLog(
             `[${mode === "submit" ? "Submit" : "Run"} · ${timeText}] ${engineLabel}\n` +
@@ -229,7 +283,6 @@ export function RightPane({
               `${data.compileError ?? data.stderr ?? "Không rõ chi tiết lỗi."}`
           );
         } else {
-          setBottomTab("test_cases");
           const firstOut = data.results[0]?.actualOutput ?? data.stdout ?? "";
           const firstErr =
             data.results.find((r) => r.stderr)?.stderr ?? data.stderr ?? "";
@@ -237,9 +290,23 @@ export function RightPane({
             `[${mode === "submit" ? "Submit" : "Run"} · ${timeText}] ${engineLabel}\n` +
               `Trạng thái: ${data.status} | Điểm: ${data.score}/${data.maxScore} | Tổng thời gian: ${data.totalRuntimeMs}ms\n` +
               (data.fallbackNotice ? `Lưu ý: ${data.fallbackNotice}\n` : "") +
+              (data.traceWarning ? `Visual: ${data.traceWarning}\n` : "") +
               `\n--- stdout (Test #1) ---\n${firstOut || "(trống)"}` +
               (firstErr ? `\n\n--- stderr ---\n${firstErr}` : "")
           );
+
+          if (enableVisual && data.trace && data.trace.steps.length > 0) {
+            setUserTrace(data.trace);
+            setTraceRunKey((k) => k + 1);
+            setBottomTab("my_visual");
+            setHighlightedLine(data.trace.steps[0].lineNumber ?? null);
+          } else if (enableVisual) {
+            setUserTrace(null);
+            setHighlightedLine(null);
+            setBottomTab("my_visual");
+          } else {
+            setBottomTab("test_cases");
+          }
         }
       } catch (err) {
         const msg =
@@ -251,7 +318,15 @@ export function RightPane({
         setIsExecuting(false);
       }
     },
-    [isExecuting, customInputEnabled, customInput, activeExercise, code]
+    [
+      isExecuting,
+      visualMode,
+      customInputEnabled,
+      customInput,
+      activeExercise,
+      lesson.title,
+      code,
+    ]
   );
 
   const handleRun = useCallback(() => {
@@ -261,6 +336,11 @@ export function RightPane({
   const handleSubmit = useCallback(() => {
     void runExecution("submit");
   }, [runExecution]);
+
+  const handleEnableVisualAndRun = useCallback(() => {
+    updateVisualMode(true);
+    void runExecution("run", true);
+  }, [updateVisualMode, runExecution]);
 
   const statusMeta = execResult ? STATUS_STYLE[execResult.status] : null;
   const StatusIcon = statusMeta?.icon;
@@ -307,19 +387,26 @@ export function RightPane({
           <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
-              onClick={() => setVisualMode((v) => !v)}
-              className={`h-6 px-2 flex items-center gap-1 rounded-[3px] border text-xs transition-colors cursor-pointer ${
+              aria-pressed={visualMode}
+              onClick={() => updateVisualMode(!visualMode)}
+              title="Bật/Tắt chế độ ghi vết trực quan khi bấm Run"
+              className={`h-6 px-2 flex items-center gap-1.5 rounded-[3px] border text-xs transition-colors cursor-pointer ${
                 visualMode
                   ? "border-[#38BDF8]/60 bg-[#38BDF8]/10 text-[#38BDF8]"
                   : "border-[#30363D] bg-[#0D1117] text-[#8B949E] hover:text-[#E6EDF3]"
               }`}
             >
+              <span
+                className={`w-1.5 h-1.5 rounded-full ${
+                  visualMode ? "bg-[#38BDF8]" : "bg-[#6E7681]"
+                }`}
+              />
               {visualMode ? (
                 <Eye className="w-3.5 h-3.5" />
               ) : (
                 <EyeOff className="w-3.5 h-3.5" />
               )}
-              <span>Visual: {visualMode ? "Bật" : "Tắt"}</span>
+              <span>Toggle Visual: {visualMode ? "ON" : "OFF"}</span>
             </button>
 
             <button
@@ -358,9 +445,10 @@ export function RightPane({
           <CodeEditor
             ref={editorRef}
             value={code}
-            onChange={onChangeCode}
+            onChange={handleEditorCodeChange}
             onRun={handleRun}
             onSubmit={handleSubmit}
+            highlightedLine={highlightedLine}
             enforceEditMarkers={enforceEditMarkers}
             diagnostics={diagnostics}
           />
@@ -437,7 +525,11 @@ export function RightPane({
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-3 bg-[#0D1117] text-xs">
+        <div
+          className={`flex-1 min-h-0 bg-[#0D1117] text-xs ${
+            bottomTab === "my_visual" ? "p-2 overflow-hidden" : "p-3 overflow-y-auto"
+          }`}
+        >
           {bottomTab === "test_cases" && (
             <div className="space-y-3">
               {/* Thanh điều khiển Custom Input */}
@@ -682,39 +774,17 @@ export function RightPane({
           )}
 
           {bottomTab === "my_visual" && (
-            <div className="h-full flex flex-col gap-2">
-              {!visualMode ? (
-                <div className="text-[#8B949E] space-y-2">
-                  <div className="font-medium text-[#E6EDF3]">
-                    Chế độ Visual đang tắt
-                  </div>
-                  <p>
-                    Bật nút <span className="text-[#38BDF8]">Visual: Bật</span>{" "}
-                    trên thanh công cụ Editor để theo dõi trực quan từng bước.
-                  </p>
-                </div>
-              ) : (
-                <>
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#8B949E] shrink-0">
-                    <span>
-                      Đang hiển thị mô phỏng mẫu của bài{" "}
-                      <span className="text-[#E6EDF3] font-medium">
-                        {lesson.title}
-                      </span>{" "}
-                      (sẽ nhận <code>userTrace</code> trực tiếp từ{" "}
-                      <code>et2100_viz.h</code> khi chạy Run ở Phiên 5).
-                    </span>
-                  </div>
-                  <div className="flex-1 min-h-[260px]">
-                    <VisualizerPlayer
-                      key={`right-viz-${lesson.id}`}
-                      trace={previewTrace}
-                      defaultSidePanelOpen={false}
-                    />
-                  </div>
-                </>
-              )}
-            </div>
+            <UserCodeVisualizer
+              visualEnabled={visualMode}
+              isExecuting={isExecuting}
+              trace={userTrace}
+              traceRunKey={traceRunKey}
+              execResult={execResult}
+              onEnableVisualAndRun={handleEnableVisualAndRun}
+              onRunVisual={handleRun}
+              onJumpToConsole={() => setBottomTab("console")}
+              onActiveLineChange={setHighlightedLine}
+            />
           )}
 
           {bottomTab === "console" && (

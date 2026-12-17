@@ -8,6 +8,7 @@ interface Level1InspectorProps {
   step: TraceStep;
   prevStep?: TraceStep;
   codeLines?: string[];
+  hideCodeLines?: boolean;
 }
 
 function formatVarValue(val: TraceVariableValue): string {
@@ -20,6 +21,7 @@ export function Level1Inspector({
   step,
   prevStep,
   codeLines,
+  hideCodeLines = false,
 }: Level1InspectorProps) {
   const activeLineRef = useRef<HTMLDivElement>(null);
 
@@ -53,17 +55,35 @@ export function Level1Inspector({
         ) : (
           <div className="border border-[#30363D] rounded-[3px] divide-y divide-[#30363D] bg-[#161B22]">
             {varEntries.map(([name, value]) => {
+              const prevValue = prevStep?.variables[name];
               const changed =
-                prevStep !== undefined &&
-                prevStep.variables[name] !== value;
+                prevStep !== undefined && prevValue !== value;
               return (
                 <div
                   key={name}
-                  className={`px-2 py-1 flex items-center justify-between gap-2 font-mono text-[11px] ${
-                    changed ? "bg-[#38BDF8]/10" : ""
+                  title={
+                    changed
+                      ? `Trước: ${
+                          prevValue === undefined
+                            ? "(mới tạo)"
+                            : formatVarValue(prevValue)
+                        }`
+                      : undefined
+                  }
+                  className={`px-2 py-1 flex items-center justify-between gap-2 font-mono text-[11px] border-l-2 ${
+                    changed
+                      ? "bg-[#38BDF8]/12 border-l-[#38BDF8]"
+                      : "border-l-transparent"
                   }`}
                 >
-                  <span className="text-[#8B949E] truncate">{name}</span>
+                  <span className="text-[#8B949E] truncate flex items-center gap-1.5">
+                    <span className="truncate">{name}</span>
+                    {changed && (
+                      <span className="shrink-0 text-[9px] px-1 rounded-[2px] border border-[#38BDF8]/40 bg-[#38BDF8]/15 text-[#38BDF8]">
+                        đổi
+                      </span>
+                    )}
+                  </span>
                   <span
                     className={`truncate font-medium ${
                       value === null
@@ -150,7 +170,7 @@ export function Level1Inspector({
       )}
 
       {/* 4. Mã nguồn / Mã giả đồng bộ lineNumber */}
-      {codeLines && codeLines.length > 0 && (
+      {!hideCodeLines && codeLines && codeLines.length > 0 && (
         <div className="p-2.5 space-y-1.5 flex-1 min-h-[140px] flex flex-col">
           <div className="flex items-center justify-between text-[11px] font-medium text-[#8B949E] uppercase tracking-wider shrink-0">
             <span className="flex items-center gap-1.5">

@@ -1,19 +1,22 @@
 # HANDOFF — Bàn giao Phiên
 
-- **Phiên vừa xong**: Phiên 4 — Monaco Editor C/C++, Backend Biên dịch Hybrid & Hệ thống Chấm Test Case (`Phiên 4: 100%`)
-- **Phiên tiếp theo**: Phiên 5 — Visual Code người dùng (`et2100_viz.h`), Bộ bài tập đầy đủ & `solutionTrace`
-- **Editor C/C++ ([`CodeEditor.tsx`](src/components/editor/CodeEditor.tsx))**:
-  - Theme `"et2100-dark"` (`#0D1117` / `#161B22`), phím tắt `Ctrl+Enter` (`onRun`) & `Ctrl+Shift+Enter` (`onSubmit`).
-  - Props sẵn sàng cho Phiên 5 & 6: `highlightedLine?: number | null`, `lockedRanges?: LockedRange[]`, `enforceEditMarkers?: boolean` (khóa ngoài `// [EDIT_START]`..`// [EDIT_END]`), `diagnostics?: EditorDiagnostic[]` (`setModelMarkers`), và ref `jumpToLine(line, column)`.
-- **Backend Biên dịch Hybrid (`src/lib/compiler/` & [`route.ts`](src/app/api/execute/route.ts))**:
-  - `POST /api/execute` nhận `{ code, testCases?, customInput?, timeoutMs? }` → trả `{ status: 'AC'|'WA'|'TLE'|'CE'|'RE', engineUsed: 'local-g++'|'onlinecompiler'|'wandbox', cppStandard, compileError?, errorLine?, diagnostics?, score, maxScore, totalRuntimeMs, results, stdout?, stderr?, fallbackNotice? }`.
-  - `COMPILER_MODE` (`auto` | `local` | `online`, cấu hình mẫu trong [`.env.example`](.env.example)): Local `g++` tự dò version (`< 7` dùng `-std=c++14`, `>= 7` dùng `-std=c++17`), TLE 2000ms diệt cây tiến trình qua `taskkill /pid <pid> /T /F`; Online ưu tiên `OnlineCompiler.io` (khi có `ONLINECOMPILER_API_KEY`) và tự fallback sang `Wandbox`.
-  - Chuẩn hóa output (`\r\n` → `\n`, trim cuối dòng và dòng trống cuối) trong [`utils.ts`](src/lib/compiler/utils.ts).
-- **UI & Dữ liệu kiểm thử**:
-  - [`RightPane.tsx`](src/components/ide/RightPane.tsx): Tab `Test Cases` (Custom Input, điểm số, ẩn chi tiết hidden test khi chưa Admin `Laja`, nhãn engine) & Tab `Console` (nút nhảy tới dòng lỗi).
-  - [`ExercisePanel.tsx`](src/components/ide/ExercisePanel.tsx) & `src/data/exercises/`: 3 bài mẫu (`ex-ch2-array-even.json`, `ex-ch2-linked-list-sum.json`, `ex-ch3-recursion-fibo.json`).
-- **Trạng thái kiểm thử Phiên 4**:
-  - `npx.cmd tsc --noEmit` & `npx.cmd eslint src`: 0 lỗi.
-  - Đã kiểm thử thực tế `POST /api/execute`: `1-AC` (`6/6`), `2-WA` (`0/6`), `3-CE` (`errorLine: 5`, `diagnosticsCount: 2`), `4-TLE` (`while(true){}` trả `TLE` ~2.5s, không sót `main.exe`).
-- **Lưu ý quan trọng cho Phiên 5 (`et2100_viz.h`)**:
-  - Máy local cài `g++ 6.3.0 (MinGW.org)` không hỗ trợ `-std=c++17` nên Local Engine biên dịch bằng `-std=c++14`. Khi viết `et2100_viz.h` tuyệt đối **không dùng cú pháp chỉ có ở C++17** (như `if constexpr`, structured bindings, `std::string_view`, `std::optional`).
+- **Phiên vừa xong**: Phiên 5 (5A Backend Trace Engine + 5B Toggle Visual, `UserCodeVisualizer` & Đồng bộ Monaco Editor) — **100% hoàn tất (8/8 tasks)**
+- **Phiên tiếp theo**: Phiên 6 — Bộ bài tập ET2100 Chương 1–7 (3 cấp Ôm sát + `solutionTrace`), AI Tutor (`@google/genai`), `localStorage` & Quyền Admin `Laja`
+- **Những gì đã hoàn thành ở Phiên 5B**:
+  - **Đa cấu trúc `snapshots[]` & API `/api/execute`**:
+    - [`types.ts`](src/lib/viz/types.ts), [`et2100VizHeader.ts`](src/lib/viz/et2100VizHeader.ts), [`traceParser.ts`](src/lib/viz/traceParser.ts): hỗ trợ ghi và phân tích nhiều cấu trúc dữ liệu đồng thời trong cùng 1 bước (`snaps` -> `snapshots[]`).
+    - [`route.ts`](src/app/api/execute/route.ts), [`compilerService.ts`](src/lib/compiler/compilerService.ts), [`compiler/types.ts`](src/lib/compiler/types.ts): hỗ trợ alias `enableVisual` và cờ `traceTruncated`.
+  - **Công tắc `Toggle Visual` ([`RightPane.tsx`](src/components/ide/RightPane.tsx))**:
+    - Lưu trạng thái bật/tắt vào `localStorage` (`et2100_visual_mode`).
+    - `OFF` / `Submit` gửi `enableVisual: false`; `ON` + `Run` gửi `enableVisual: true` (trên Custom Input nếu bật, hoặc Test Case #1) và tự động mở tab `Visual Code của tôi` ở bước `0`.
+  - **Giao diện `Visual Code của tôi` ([`UserCodeVisualizer.tsx`](src/components/visualizer/UserCodeVisualizer.tsx), [`VisualizerPlayer.tsx`](src/components/visualizer/VisualizerPlayer.tsx), [`Level1Inspector.tsx`](src/components/visualizer/Level1Inspector.tsx))**:
+    - Tái sử dụng `VisualizerPlayer` & 6 SVG Renderer; bố cục Mức 1 bên trái (highlight biến vừa đổi + Call Stack) / Mức 2 bên phải (kèm thanh chuyển nhanh đa cấu trúc, hoặc khung tóm tắt Mức 1 nếu chỉ có biến cơ bản).
+    - Đủ 3 trạng thái thông báo: tắt Visual (`Bật Visual & Chạy thử`), `traceTruncated` (`Giới hạn 250 bước`), `CE` / `traceWarning` (nút nhảy sang `Console`).
+  - **Đồng bộ 2 chiều Monaco Editor ([`CodeEditor.tsx`](src/components/editor/CodeEditor.tsx), [`globals.css`](src/app/globals.css))**:
+    - Dùng `deltaDecorations` + `glyphMargin: true` (`.et2100-highlighted-line` + `.et2100-debug-glyph` `▶`) + `revealLineInCenterIfOutsideViewport`.
+    - Tự xóa highlight khi sửa code, bấm `Reset`, tắt `Toggle Visual`, đổi bài học hoặc đổi cấp độ Ôm sát.
+- **Trạng thái kiểm thử Phiên 5B**:
+  - `npx.cmd tsc --noEmit`: 0 lỗi; `npx.cmd eslint src`: 0 lỗi (1 warning có sẵn ở `TopBar.tsx`).
+  - Kiểm thử trình duyệt thực tế (`http://localhost:3001`): `Toggle Visual` lưu `localStorage`, chạy Mảng & đa cấu trúc Mảng+Stack, đổi màu biến, chuyển tab cấu trúc, highlight Monaco `▶` & tự xóa khi Reset/sửa code đều Pass (0 console/network error).
+- **Lưu ý cho Phiên 6**:
+  - Tạo đầy đủ bộ bài tập Chương 1–7 (`src/data/exercises/`) kèm `solutionTrace` và 3 cấp Ôm sát; dựng API `/api/tutor` (`@google/genai`) và UI `AI Tutor`; lưu tiến độ + code nháp theo `localStorage` và áp dụng quyền Admin `Laja`.

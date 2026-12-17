@@ -111,8 +111,7 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
 
     const editorRef = useRef<MonacoNS.editor.IStandaloneCodeEditor | null>(null);
     const monacoRef = useRef<typeof MonacoNS | null>(null);
-    const highlightCollectionRef =
-      useRef<MonacoNS.editor.IEditorDecorationsCollection | null>(null);
+    const highlightDecorationIdsRef = useRef<string[]>([]);
     const lockCollectionRef =
       useRef<MonacoNS.editor.IEditorDecorationsCollection | null>(null);
 
@@ -203,7 +202,7 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
     const handleMount: OnMount = (editor, monaco) => {
       editorRef.current = editor;
       monacoRef.current = monaco as unknown as typeof MonacoNS;
-      highlightCollectionRef.current = editor.createDecorationsCollection([]);
+      highlightDecorationIdsRef.current = [];
       lockCollectionRef.current = editor.createDecorationsCollection([]);
 
       editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => {
@@ -274,32 +273,41 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
     useEffect(() => {
       if (!editorReady) return;
       const editor = editorRef.current;
-      const collection = highlightCollectionRef.current;
       const model = editor?.getModel();
-      if (!editor || !collection || !model) return;
+      if (!editor || !model) return;
 
       if (
         typeof highlightedLine === "number" &&
         highlightedLine >= 1 &&
         highlightedLine <= model.getLineCount()
       ) {
-        collection.set([
-          {
-            range: {
-              startLineNumber: highlightedLine,
-              startColumn: 1,
-              endLineNumber: highlightedLine,
-              endColumn: 1,
+        highlightDecorationIdsRef.current = editor.deltaDecorations(
+          highlightDecorationIdsRef.current,
+          [
+            {
+              range: {
+                startLineNumber: highlightedLine,
+                startColumn: 1,
+                endLineNumber: highlightedLine,
+                endColumn: 1,
+              },
+              options: {
+                isWholeLine: true,
+                className: "et2100-highlighted-line",
+                glyphMarginClassName: "et2100-debug-glyph",
+                glyphMarginHoverMessage: {
+                  value: `Đang thực thi dòng ${highlightedLine}`,
+                },
+              },
             },
-            options: {
-              isWholeLine: true,
-              className: "et2100-highlighted-line",
-            },
-          },
-        ]);
+          ]
+        );
         editor.revealLineInCenterIfOutsideViewport(highlightedLine);
       } else {
-        collection.set([]);
+        highlightDecorationIdsRef.current = editor.deltaDecorations(
+          highlightDecorationIdsRef.current,
+          []
+        );
       }
     }, [editorReady, highlightedLine]);
 
@@ -379,6 +387,7 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
           }
           options={{
             minimap: { enabled: false },
+            glyphMargin: true,
             fontSize: 13,
             fontFamily: "var(--font-mono), Consolas, monospace",
             lineNumbers: "on",

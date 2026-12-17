@@ -16,6 +16,7 @@ import {
 } from "./utils";
 
 const MAX_OUTPUT_BYTES = 512 * 1024;
+const MAX_STDERR_BYTES = 2 * 1024 * 1024;
 const COMPILE_TIMEOUT_MS = 10_000;
 
 export class LocalEnvironmentError extends Error {
@@ -210,8 +211,8 @@ async function runBinaryOnTestCase(
     });
 
     child.stderr.on("data", (chunk: Buffer) => {
-      if (stderrBytes < MAX_OUTPUT_BYTES) {
-        const remaining = MAX_OUTPUT_BYTES - stderrBytes;
+      if (stderrBytes < MAX_STDERR_BYTES) {
+        const remaining = MAX_STDERR_BYTES - stderrBytes;
         stderrChunks.push(chunk.subarray(0, remaining));
         stderrBytes += chunk.length;
       }

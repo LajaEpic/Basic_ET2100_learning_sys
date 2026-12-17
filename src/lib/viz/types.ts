@@ -222,6 +222,7 @@ export interface TraceStep {
   stdout?: string;
   description: string;
   snapshot?: StructureSnapshot;
+  snapshots?: StructureSnapshot[];
 }
 
 export interface ExecutionTrace {

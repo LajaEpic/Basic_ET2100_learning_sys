@@ -80,6 +80,12 @@ export async function POST(request: Request) {
   const customInput =
     typeof body.customInput === "string" ? body.customInput : undefined;
 
+  const enableTrace = body.enableTrace === true || body.enableVisual === true;
+  const traceTitle =
+    typeof body.traceTitle === "string" && body.traceTitle.trim()
+      ? body.traceTitle.trim()
+      : undefined;
+
   const rawTimeout =
     typeof body.timeoutMs === "number" && Number.isFinite(body.timeoutMs)
       ? body.timeoutMs
@@ -92,6 +98,8 @@ export async function POST(request: Request) {
       testCases,
       customInput,
       timeoutMs,
+      enableTrace,
+      traceTitle,
     });
     return NextResponse.json(result, { status: 200 });
   } catch (err) {

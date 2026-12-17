@@ -1,13 +1,13 @@
 <!-- LIVE_STATUS_START -->
-- **Phiên hiện tại**: Phiên 4 đã hoàn tất 100% — Sẵn sàng Phiên 5 (Visual Code người dùng & `et2100_viz.h`)
-- **Task đang làm dở**: Không có (đã hoàn thành 5/5 tasks của Phiên 4)
+- **Phiên hiện tại**: Phiên 5 đã hoàn tất 100% (5A & 5B) — Sẵn sàng Phiên 6 (Hệ thống bài tập Ôm sát 3 cấp, Gemini AI Tutor & Admin `Laja`)
+- **Task đang làm dở**: Không có (đã hoàn thành 8/8 tasks của Phiên 5)
 - **File đang mở**: `docs/HANDOFF.md`
 - **Lỗi/Ngõ cụt cần tránh**:
   - Windows PowerShell chặn `npm.ps1`/`npx.ps1`: luôn dùng `npm.cmd` và `npx.cmd`.
   - File logo gốc ở thư mục root là `LajaOS_logo.webp` (WebP nền trong suốt), bản sao dùng trong web là `public/lajaos-logo.webp`.
   - Máy local cài `g++ 6.3.0 (MinGW.org)` chỉ hỗ trợ tới `-std=c++14` (không dùng cú pháp chỉ có ở C++17 như `if constexpr`, structured bindings khi viết `et2100_viz.h` ở Phiên 5).
-- **Tổng tiến độ dự án**: `66%` (25/38 tasks hoàn thành)
-- **Tiến độ từng phiên**: Phiên 1: `100%` | Phiên 2: `100%` | Phiên 3: `100%` | Phiên 4: `100%` | Phiên 5: `0%` | Phiên 6: `0%` | Phiên 7: `0%`
+- **Tổng tiến độ dự án**: `72%` (33/46 tasks hoàn thành)
+- **Tiến độ từng phiên**: Phiên 1: `100%` | Phiên 2: `100%` | Phiên 3: `100%` | Phiên 4: `100%` | Phiên 5: `100%` | Phiên 6: `0%` | Phiên 7: `0%`
 <!-- LIVE_STATUS_END -->
 
 # Tiến độ Dự án ET2100 Learning IDE (HUST)
@@ -45,14 +45,22 @@
 - [x] Dựng UI `Test Cases`, `Console` (nhảy dòng lỗi) trong `RightPane` và 3 bài tập mẫu ET2100 trong `src/data/exercises/` + `LeftPane` (đã tạo `ExercisePanel.tsx`, 3 bài tập JSON và nối `IdeShell`, `LeftPane`, `RightPane`)
 - [x] Kiểm thử `npx.cmd tsc --noEmit`, 4 kịch bản `/api/execute` (AC/WA/CE/TLE), commit và đồng bộ `PROGRESS.md` + `HANDOFF.md` (Pass: `tsc` 0 lỗi, `eslint` 0 lỗi, 4/4 kịch bản AC/WA/CE/TLE chuẩn `local-g++` C++14 không treo tiến trình)
 
-## Phiên 5: Hệ thống Bài tập Ôm sát 3 cấp & Bộ Test Cases
+## Phiên 5: Visual Code Người dùng (5A Backend Trace Engine & 5B UI Đồng bộ Monaco)
+- [x] (5A.1) Xây dựng Header C++14 inline `src/lib/viz/et2100VizHeader.ts` (Mức 1 & Mức 2, SFINAE, chống lặp vòng, giới hạn 250 bước) (Đã biên dịch kiểm thử `g++ -std=c++14 -Wall -Wextra` 0 lỗi, 0 cảnh báo)
+- [x] (5A.2) Xây dựng bộ tiền xử lý tự động `src/lib/viz/instrumentCpp.ts` (an toàn comment/string, ánh xạ đúng `origLine`) (Tokenizer đầy đủ, scope-aware, bọc `{}` lệnh đơn, nhận diện 6 CTDL ET2100)
+- [x] (5A.3) Xây dựng parser `src/lib/viz/traceParser.ts` và tích hợp `enableTrace` + fallback vào `/api/execute` (Hỗ trợ tổng hợp `recursion_tree`, lọc sạch `__LAJA_TRACE__:` khỏi `stderr`, fallback an toàn về code gốc khi CE)
+- [x] (5A.4) Kiểm thử toàn diện với `g++` C++14 (Mảng, Đệ quy, Linked List/vòng, Tree, Stack/Queue, Fallback, stdout) & `tsc`/`eslint` (Pass: `tsc` 0 lỗi, `eslint` 0 lỗi, 10/10 kịch bản `/api/execute` thực tế đạt chuẩn `local-g++` C++14)
+- [x] (5B.1) Hỗ trợ đa cấu trúc `snapshots[]`, alias `enableVisual`/`traceTruncated` trong API `/api/execute` & nối nút `Toggle Visual` (`localStorage`) trong `RightPane.tsx` (Hoàn tất `snapshots[]`, C++14 `snaps`, `enableVisual`/`traceTruncated` và nút `Toggle Visual` lưu `localStorage` trong `RightPane.tsx`)
+- [x] (5B.2) Dựng `src/components/visualizer/UserCodeVisualizer.tsx` (tái sử dụng `VisualizerPlayer` & 6 SVG Renderer, bố cục 2 vùng Mức 1 trái / Mức 2 phải, 3 trạng thái thông báo) (Đã nâng cấp `Level1Inspector`, `VisualizerPlayer` đa cấu trúc & tạo `UserCodeVisualizer.tsx`)
+- [x] (5B.3) Đồng bộ 2 chiều highlight dòng đang chạy + mũi tên `glyphMargin` trên Monaco Editor (`CodeEditor.tsx` & `globals.css`) (Đã bật `glyphMargin`, `deltaDecorations` + `.et2100-debug-glyph`, tự xóa highlight khi sửa code / Reset / tắt Visual / đổi bài)
+- [x] (5B.4) Kiểm thử `tsc --noEmit`, `eslint`, luồng thực tế trên `dev` server (Mảng/Stack/DSLK/Đệ quy/CE), commit & đồng bộ `PROGRESS.md` (Phiên 5 = 100%) + `HANDOFF.md` (Pass: `tsc` 0 lỗi, `eslint` 0 lỗi, kiểm thử trình duyệt `http://localhost:3001` đạt 100% các luồng Toggle Visual, Mức 1/2, đa cấu trúc & highlight Monaco)
+
+## Phiên 6: Chế độ Ôm sát 3 cấp, AI Tutor (`@google/genai`), `localStorage` & Quyền Admin `Laja`
 - [ ] Tạo bộ bài tập Chương 1–3 trong `src/data/exercises/` (đủ 3 cấp Ôm sát + `solutionTrace`)
 - [ ] Tạo bộ bài tập Chương 4–7 trong `src/data/exercises/` (đủ 3 cấp Ôm sát + `solutionTrace`)
 - [ ] Xây dựng UI tab `Bài tập` và bộ chọn cấp độ Ôm sát (`Điền khuyết` / `Checkpoint` / `Gợi ý mở dần`)
 - [ ] Xây dựng trình chấm test case tự động (public & hidden) hiển thị tại tab `Test Cases`
 - [ ] Hoàn thiện tab `Lời giải & Visual` phát lại `solutionTrace` kèm giải thích từng bước
-
-## Phiên 6: AI Tutor (`@google/genai`), `localStorage` & Quyền Admin `Laja`
 - [ ] Xây dựng API route `/api/tutor` sử dụng `@google/genai` nhận ngữ cảnh bài học, code và lỗi biên dịch
 - [ ] Xây dựng giao diện chat trong tab `AI Tutor` (render Markdown + KaTeX + code block)
 - [ ] Lưu tiến độ hoàn thành bài, code nháp và cấp độ Ôm sát vào `localStorage`
@@ -65,8 +73,8 @@
 - [ ] Chạy `npm.cmd run progress` đạt 100%, cập nhật `docs/HANDOFF.md` hoàn tất dự án
 
 <!-- AUTO_TELEMETRY_START -->
-- **Cập nhật lần cuối**: 2026-12-17 19:00:17
-- **Commit gần nhất**: 45671bc - feat(session-3b): build dynamic trace generators for all 16 lessons and integrate VisualizerPlayer into IDE (2026-12-17 18:42:37 +0700)
+- **Cập nhật lần cuối**: 2026-12-17 19:45:14
+- **Commit gần nhất**: e0b4a14 - feat(session-4): upgrade Monaco C++ editor, hybrid compiler /api/execute and test judging UI (2026-12-17 19:00:22 +0700)
 - **Số bài học (`src/data/curriculum/`)**: 16
 - **Số bài tập (`src/data/exercises/`)**: 3
 <!-- AUTO_TELEMETRY_END -->
