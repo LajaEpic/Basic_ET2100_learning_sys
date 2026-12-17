@@ -40,7 +40,11 @@ export function TopBar({
         <button
           type="button"
           onClick={onToggleSidebar}
-          title={sidebarOpen ? "Thu gọn danh mục bài học" : "Mở danh mục bài học"}
+          title={
+            sidebarOpen
+              ? "Thu gọn danh mục bài học (Alt+B)"
+              : "Mở danh mục bài học (Alt+B)"
+          }
           className="h-7 w-7 flex items-center justify-center rounded-[3px] border border-[#30363D] bg-[#0D1117] text-[#8B949E] hover:text-[#E6EDF3] hover:border-[#484F58] transition-colors cursor-pointer shrink-0"
         >
           {sidebarOpen ? (

@@ -78,6 +78,26 @@ export function LeftPane({
     setCopiedSolution(false);
   }, [activeExercise.id]);
 
+  // Phím tắt chuyển nhanh 4 tab trái (Alt+1..4)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if (document.querySelector('[role="dialog"]')) return;
+      const tabIndexMap: Record<string, LeftTab> = {
+        "1": "theory",
+        "2": "exercise",
+        "3": "solution_viz",
+        "4": "ai_tutor",
+      };
+      const targetTab = tabIndexMap[e.key];
+      if (!targetTab) return;
+      e.preventDefault();
+      setActiveTab(targetTab);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
   const solutionTrace = useMemo(() => {
     if (!activeExercise.solutionVisual) return null;
     return activeExercise.solutionVisual.buildTrace();
@@ -97,13 +117,14 @@ export function LeftPane({
     <section className="h-full flex flex-col bg-[#0D1117] min-w-0">
       {/* Thanh Tab phẳng */}
       <div className="h-9 shrink-0 bg-[#161B22] border-b border-[#30363D] flex items-center overflow-x-auto">
-        {TABS.map((tab) => {
+        {TABS.map((tab, idx) => {
           const Icon = tab.icon;
           const active = activeTab === tab.id;
           return (
             <button
               key={tab.id}
               type="button"
+              title={`${tab.label} (Alt+${idx + 1})`}
               onClick={() => setActiveTab(tab.id)}
               className={`h-full px-3 flex items-center gap-1.5 text-xs whitespace-nowrap border-r border-[#30363D] border-b-2 transition-colors cursor-pointer ${
                 active

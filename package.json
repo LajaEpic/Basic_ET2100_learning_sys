@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "progress": "node scripts/sync-progress.mjs"
+    "progress": "node scripts/sync-progress.mjs",
+    "verify:exercises": "node scripts/verify-exercises.mjs"
   },
   "dependencies": {
     "@google/genai": "^1.0.0",

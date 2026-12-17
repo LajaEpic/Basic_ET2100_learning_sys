@@ -129,7 +129,7 @@ export async function POST(request: Request) {
   }
 
   const apiKey = process.env.GEMINI_API_KEY?.trim();
-  const modelName = process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash";
+  const modelName = process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite";
 
   if (!apiKey) {
     return NextResponse.json(
@@ -137,7 +137,7 @@ export async function POST(request: Request) {
         missingKey: true,
         model: modelName,
         message:
-          "Chưa cấu hình `GEMINI_API_KEY`. Hãy tạo hoặc mở file `.env.local` ở thư mục gốc dự án, thêm dòng `GEMINI_API_KEY=<khóa_API_của_bạn>` (và tùy chọn `GEMINI_MODEL=gemini-2.5-flash`), sau đó khởi động lại server Next.js để kích hoạt AI Tutor.",
+          "Chưa cấu hình `GEMINI_API_KEY`. Hãy tạo hoặc mở file `.env.local` ở thư mục gốc dự án, thêm dòng `GEMINI_API_KEY=<khóa_API_của_bạn>` (và tùy chọn `GEMINI_MODEL=gemini-3.5-flash-lite`), sau đó khởi động lại server Next.js để kích hoạt AI Tutor.",
       },
       { status: 200 }
     );

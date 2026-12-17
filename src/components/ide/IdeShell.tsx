@@ -57,6 +57,19 @@ function IdeShellContent() {
 
   const syncedModeKeyRef = useRef<string | null>(null);
 
+  // Phím tắt Alt+B để bật/tắt nhanh Sidebar danh mục bài học
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if (e.key.toLowerCase() !== "b") return;
+      if (document.querySelector('[role="dialog"]')) return;
+      e.preventDefault();
+      setSidebarOpen((v) => !v);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
   // Đồng bộ dữ liệu vào Editor khi hydrate xong lần đầu hoặc khi chuyển chế độ User <-> Admin
   useEffect(() => {
     if (!isHydrated) return;

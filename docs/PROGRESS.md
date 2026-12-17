@@ -1,13 +1,13 @@
 <!-- LIVE_STATUS_START -->
-- **Phiên hiện tại**: Phiên 7.1 đã hoàn tất — Sẵn sàng Phiên 7.2 (Phím tắt IDE, Kiểm thử E2E & Build/Deploy)
-- **Task đang làm dở**: Không có (đã hoàn thành Phiên 7.1)
-- **File đang mở**: `docs/HANDOFF.md`
+- **Phiên hiện tại**: RELEASE READY — Hoàn thành 100% dự án (Phiên 1 → Phiên 7C)
+- **Task đang làm dở**: Không có (đã chốt sổ toàn bộ dự án)
+- **File đang mở**: `README.md`, `docs/HANDOFF.md`
 - **Lỗi/Ngõ cụt cần tránh**:
   - Windows PowerShell chặn `npm.ps1`/`npx.ps1`: luôn dùng `npm.cmd` và `npx.cmd`.
   - File logo gốc ở thư mục root là `LajaOS_logo.webp` (WebP nền trong suốt), bản sao dùng trong web là `public/lajaos-logo.webp`.
   - Máy local cài `g++ 6.3.0 (MinGW.org)` chỉ hỗ trợ tới `-std=c++14` (không dùng cú pháp chỉ có ở C++17 như `if constexpr`, structured bindings khi viết `et2100_viz.h` ở Phiên 5).
-- **Tổng tiến độ dự án**: `93%` (40/43 tasks hoàn thành)
-- **Tiến độ từng phiên**: Phiên 1: `100%` | Phiên 2: `100%` | Phiên 3: `100%` | Phiên 4: `100%` | Phiên 5: `100%` | Phiên 6: `100%` | Phiên 7: `25%`
+- **Tổng tiến độ dự án**: `100%` (43/43 tasks hoàn thành)
+- **Tiến độ từng phiên**: Phiên 1: `100%` | Phiên 2: `100%` | Phiên 3: `100%` | Phiên 4: `100%` | Phiên 5: `100%` | Phiên 6: `100%` | Phiên 7: `100%`
 <!-- LIVE_STATUS_END -->
 
 # Tiến độ Dự án ET2100 Learning IDE (HUST)
@@ -65,13 +65,13 @@
 
 ## Phiên 7: Ngân hàng bài tập ET2100 đầy đủ, Hoàn thiện & Deploy
 - [x] (7.1) Xây dựng bộ bài tập Chương 1–7 đầy đủ trong `src/data/exercises/` (đủ 3 cấp Ôm sát + `solutionTrace`) (Đã tạo 21 bài qua 7 file `ch1`–`ch7`, gắn `solutionVisual`, nối UI `ExercisePanel` & `LeftPane`, `tsc`/`eslint` 0 lỗi)
-- [ ] (7.2) Bổ sung phím tắt IDE (`Ctrl+Enter` Run, chuyển tab nhanh) và rà soát độ phản hồi UI
-- [ ] (7.3) Kiểm thử luồng đầy đủ: chọn bài → điền code → Run/Submit → xem Visual → hỏi AI Tutor
-- [ ] (7.4) Rà soát `npx.cmd tsc --noEmit`, build production (`npm.cmd run build`), Deploy & chạy `npm.cmd run progress` đạt 100%
+- [x] (7.2) Bổ sung phím tắt IDE (`Ctrl+Enter` Run, chuyển tab nhanh) và rà soát độ phản hồi UI (Đã chốt `gemini-3.5-flash-lite`, phím tắt `Ctrl+Enter`/`Ctrl+Shift+Enter`/`Alt+1..4`/`Alt+B`/`Esc`, rà soát Flat Dark Mode & `tsc` 0 lỗi)
+- [x] (7.3) Kiểm thử luồng đầy đủ: chọn bài → điền code → Run/Submit → xem Visual → hỏi AI Tutor (Pass: `verify:exercises` đạt 21/21 bài & 127/127 tests AC + L1/L2/L3 + Visual; production E2E `/` 200, `/api/execute` AC + 6 traceSteps, `/api/admin-sync` 401/200, `/api/ai-tutor` 200)
+- [x] (7.4) Rà soát `npx.cmd tsc --noEmit`, build production (`npm.cmd run build`), Deploy & chạy `npm.cmd run progress` đạt 100% (`tsc` 0 lỗi, `eslint` 0 lỗi, `next build` thành công 100%, đã viết `README.md` hướng dẫn Local & Vercel/Gist)
 
 <!-- AUTO_TELEMETRY_START -->
-- **Cập nhật lần cuối**: 2026-12-17 21:11:39
-- **Commit gần nhất**: 8b52a12 - feat(session-6): guided mode 3-tier, Gemini AI Tutor streaming, progressStore & Admin Laja sync (2026-12-17 20:23:41 +0700)
+- **Cập nhật lần cuối**: 2026-12-17 21:20:22
+- **Commit gần nhất**: d6c9bab - feat(session-7.1): 21 ET2100 exercises (Ch1-7) & Exercise/Solution Visual UI (2026-12-17 21:11:51 +0700)
 - **Số bài học (`src/data/curriculum/`)**: 16
 - **Số bài tập (`src/data/exercises/`)**: 21
 <!-- AUTO_TELEMETRY_END -->

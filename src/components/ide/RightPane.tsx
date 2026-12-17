@@ -600,6 +600,24 @@ export function RightPane({
     void runExecution("run", true);
   }, [updateVisualMode, runExecution]);
 
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.key !== "Enter") return;
+      const target = e.target as HTMLElement | null;
+      if (target?.closest(".monaco-editor")) return;
+      if (document.querySelector('[role="dialog"]')) return;
+
+      e.preventDefault();
+      if (e.shiftKey) {
+        handleSubmit();
+      } else {
+        handleRun();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [handleRun, handleSubmit]);
+
   const statusMeta = execResult ? STATUS_STYLE[execResult.status] : null;
   const StatusIcon = statusMeta?.icon;
   const enforceEditMarkers =
