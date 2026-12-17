@@ -36,16 +36,14 @@ export interface CodeEditorProps {
   highlightedLine?: number | null;
   lockedRanges?: LockedRange[];
   enforceEditMarkers?: boolean;
+  onLockedEditAttempt?: () => void;
   diagnostics?: EditorDiagnostic[];
   readOnly?: boolean;
 }
 
-/**
- * Tìm vùng // [EDIT_START] ... // [EDIT_END] và trả về các khoảng dòng bị khóa nằm ngoài vùng đó.
- */
-export function computeLockedRangesFromMarkers(code: string): LockedRange[] {
+export function computeEditableRangesFromMarkers(code: string): LockedRange[] {
   const lines = code.split(/\r?\n/);
-  const editableSpans: Array<{ start: number; end: number }> = [];
+  const editableSpans: LockedRange[] = [];
   let currentStart: number | null = null;
 
   for (let i = 0; i < lines.length; i += 1) {
@@ -55,14 +53,37 @@ export function computeLockedRangesFromMarkers(code: string): LockedRange[] {
       currentStart = lineNum + 1;
     } else if (text.includes("// [EDIT_END]") && currentStart !== null) {
       if (lineNum - 1 >= currentStart) {
-        editableSpans.push({ start: currentStart, end: lineNum - 1 });
+        editableSpans.push({ startLine: currentStart, endLine: lineNum - 1 });
       } else {
-        // Nếu 2 marker sát nhau, cho phép sửa tại dòng kết thúc trước đó hoặc chính giữa
-        editableSpans.push({ start: lineNum, end: lineNum });
+        editableSpans.push({ startLine: lineNum, endLine: lineNum });
       }
       currentStart = null;
     }
   }
+
+  return editableSpans;
+}
+
+export function computeMarkerLines(code: string): number[] {
+  const lines = code.split(/\r?\n/);
+  const markers: number[] = [];
+  for (let i = 0; i < lines.length; i += 1) {
+    if (
+      lines[i].includes("// [EDIT_START]") ||
+      lines[i].includes("// [EDIT_END]")
+    ) {
+      markers.push(i + 1);
+    }
+  }
+  return markers;
+}
+
+/**
+ * Tìm vùng // [EDIT_START] ... // [EDIT_END] và trả về các khoảng dòng bị khóa nằm ngoài vùng đó.
+ */
+export function computeLockedRangesFromMarkers(code: string): LockedRange[] {
+  const lines = code.split(/\r?\n/);
+  const editableSpans = computeEditableRangesFromMarkers(code);
 
   if (editableSpans.length === 0) {
     return [];
@@ -71,10 +92,10 @@ export function computeLockedRangesFromMarkers(code: string): LockedRange[] {
   const locked: LockedRange[] = [];
   let cursor = 1;
   for (const span of editableSpans) {
-    if (cursor < span.start) {
-      locked.push({ startLine: cursor, endLine: span.start - 1 });
+    if (cursor < span.startLine) {
+      locked.push({ startLine: cursor, endLine: span.startLine - 1 });
     }
-    cursor = Math.max(cursor, span.end + 1);
+    cursor = Math.max(cursor, span.endLine + 1);
   }
   if (cursor <= lines.length) {
     locked.push({ startLine: cursor, endLine: lines.length });
@@ -102,6 +123,7 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
       highlightedLine = null,
       lockedRanges,
       enforceEditMarkers = false,
+      onLockedEditAttempt,
       diagnostics = [],
       readOnly = false,
     },
@@ -118,6 +140,7 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
     const onRunRef = useRef(onRun);
     const onSubmitRef = useRef(onSubmit);
     const onChangeRef = useRef(onChange);
+    const onLockedEditAttemptRef = useRef(onLockedEditAttempt);
     const isExternalSyncRef = useRef(false);
     const isRevertingLockRef = useRef(false);
 
@@ -133,6 +156,10 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
       onChangeRef.current = onChange;
     }, [onChange]);
 
+    useEffect(() => {
+      onLockedEditAttemptRef.current = onLockedEditAttempt;
+    }, [onLockedEditAttempt]);
+
     const effectiveLockedRanges = useMemo(() => {
       if (lockedRanges && lockedRanges.length > 0) {
         return lockedRanges;
@@ -141,6 +168,20 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
         return computeLockedRangesFromMarkers(value);
       }
       return [];
+    }, [lockedRanges, enforceEditMarkers, value]);
+
+    const effectiveEditableRanges = useMemo(() => {
+      if (!enforceEditMarkers || (lockedRanges && lockedRanges.length > 0)) {
+        return [];
+      }
+      return computeEditableRangesFromMarkers(value);
+    }, [lockedRanges, enforceEditMarkers, value]);
+
+    const effectiveMarkerLines = useMemo(() => {
+      if (!enforceEditMarkers || (lockedRanges && lockedRanges.length > 0)) {
+        return [];
+      }
+      return computeMarkerLines(value);
     }, [lockedRanges, enforceEditMarkers, value]);
 
     const effectiveLockedRangesRef = useRef<LockedRange[]>(effectiveLockedRanges);
@@ -225,11 +266,7 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
         if (currentLocks.length > 0 && !event.isFlush) {
           const touchesLocked = event.changes.some((change) => {
             const start = change.range.startLineNumber;
-            const addedLines = change.text.split("\n").length - 1;
-            const end = Math.max(
-              change.range.endLineNumber,
-              start + addedLines
-            );
+            const end = change.range.endLineNumber;
             return isRangeOverlappingLocked(start, end, currentLocks);
           });
 
@@ -237,6 +274,7 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
             isRevertingLockRef.current = true;
             try {
               editor.trigger("et2100-lock", "undo", null);
+              onLockedEditAttemptRef.current?.();
             } finally {
               isRevertingLockRef.current = false;
             }
@@ -311,7 +349,7 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
       }
     }, [editorReady, highlightedLine]);
 
-    // Tô mờ các dòng bị khóa (cho Phiên 6 / bài Điền khuyết)
+    // Tô mờ các dòng bị khóa và highlight tinh tế vùng được phép điền (Cấp 1: Điền khuyết)
     useEffect(() => {
       if (!editorReady) return;
       const editor = editorRef.current;
@@ -320,7 +358,9 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
       if (!editor || !collection || !model) return;
 
       const maxLine = model.getLineCount();
-      const decorations = effectiveLockedRanges
+      const markerSet = new Set(effectiveMarkerLines);
+
+      const lockedDecorations = effectiveLockedRanges
         .filter((r) => r.startLine <= maxLine && r.endLine >= 1)
         .map((r) => ({
           range: {
@@ -335,8 +375,48 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(
           },
         }));
 
-      collection.set(decorations);
-    }, [editorReady, effectiveLockedRanges, value]);
+      const markerDecorations = effectiveMarkerLines
+        .filter((line) => line >= 1 && line <= maxLine)
+        .map((line) => ({
+          range: {
+            startLineNumber: line,
+            startColumn: 1,
+            endLineNumber: line,
+            endColumn: 1,
+          },
+          options: {
+            isWholeLine: true,
+            className: "et2100-marker-line",
+          },
+        }));
+
+      const editableDecorations = effectiveEditableRanges
+        .filter((r) => r.startLine <= maxLine && r.endLine >= 1 && !markerSet.has(r.startLine))
+        .map((r) => ({
+          range: {
+            startLineNumber: Math.max(1, r.startLine),
+            startColumn: 1,
+            endLineNumber: Math.min(maxLine, r.endLine),
+            endColumn: 1,
+          },
+          options: {
+            isWholeLine: true,
+            className: "et2100-editable-line",
+          },
+        }));
+
+      collection.set([
+        ...lockedDecorations,
+        ...markerDecorations,
+        ...editableDecorations,
+      ]);
+    }, [
+      editorReady,
+      effectiveLockedRanges,
+      effectiveEditableRanges,
+      effectiveMarkerLines,
+      value,
+    ]);
 
     // Gắn squiggly red markers cho lỗi biên dịch C++
     useEffect(() => {

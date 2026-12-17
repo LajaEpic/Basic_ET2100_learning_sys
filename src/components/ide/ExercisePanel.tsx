@@ -13,9 +13,18 @@ import {
   HelpCircle,
   Lightbulb,
   ListChecks,
+  Lock,
   ShieldCheck,
+  Unlock,
 } from "lucide-react";
-import type { ExerciseItem, ScaffoldingKey } from "@/data/exercises";
+import {
+  getRecommendedScaffolding,
+  normalizeCheckpoints,
+  normalizeProgressiveHints,
+  type ExerciseItem,
+  type ScaffoldingKey,
+} from "@/data/exercises";
+import { useProgress } from "@/lib/storage/progressStore";
 
 interface ExercisePanelProps {
   exercises: ExerciseItem[];
@@ -59,6 +68,12 @@ function MarkdownBlock({ content }: { content: string }) {
   );
 }
 
+const RECOMMENDED_LABEL: Record<ScaffoldingKey, string> = {
+  level1_fill_blank: "Đề xuất: Cấp 1 (Điền khuyết)",
+  level2_checkpoints: "Đề xuất: Cấp 2 (Chia chặng)",
+  level3_progressive_hints: "Đề xuất: Cấp 3 (Gợi ý mở dần)",
+};
+
 export function ExercisePanel({
   exercises,
   activeExercise,
@@ -69,20 +84,31 @@ export function ExercisePanel({
   onLoadStarterCode,
   onLoadSolutionCode,
 }: ExercisePanelProps) {
+  const { state: progressState, setExerciseRevealedHints } = useProgress();
   const [revealedBlankHints, setRevealedBlankHints] = useState<
     Record<string, boolean>
   >({});
-  const [revealedHintCount, setRevealedHintCount] = useState(0);
 
   useEffect(() => {
     setRevealedBlankHints({});
-    setRevealedHintCount(0);
   }, [activeExercise.id, scaffolding]);
 
   const diffBadge = DIFFICULTY_LABEL[activeExercise.difficulty];
+  const recommendedLevel = getRecommendedScaffolding(activeExercise.difficulty);
   const currentStarter = activeExercise.scaffolding[scaffolding].starterCode;
-  const totalHints =
-    activeExercise.scaffolding.level3_progressive_hints.hints.length;
+  const activeProgress = progressState.exercises[activeExercise.id];
+
+  const checkpoints = normalizeCheckpoints(
+    activeExercise.scaffolding.level2_checkpoints.checkpoints
+  );
+  const passedCheckpoints = activeProgress?.passedCheckpoints ?? [];
+  const unlockedCheckpointIndex = activeProgress?.unlockedCheckpointIndex ?? 0;
+
+  const progressiveHints = normalizeProgressiveHints(
+    activeExercise.scaffolding.level3_progressive_hints.hints
+  );
+  const totalHints = progressiveHints.length;
+  const revealedHintCount = activeProgress?.revealedHintCount ?? 0;
 
   return (
     <div className="space-y-4">
@@ -95,6 +121,8 @@ export function ExercisePanel({
           {exercises.map((ex, idx) => {
             const isSelected = ex.id === activeExercise.id;
             const matchesLesson = ex.lessonId === activeLessonId;
+            const exProg = progressState.exercises[ex.id];
+            const isPassed = exProg?.status === "passed";
             return (
               <button
                 key={ex.id}
@@ -115,6 +143,16 @@ export function ExercisePanel({
                   </span>
                 </div>
                 <div className="flex items-center gap-1.5 shrink-0">
+                  {isPassed ? (
+                    <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-[2px] border border-[#2EA043]/50 bg-[#2EA043]/15 text-[#3FB950] flex items-center gap-1">
+                      <CheckCircle2 className="w-2.5 h-2.5" />
+                      AC
+                    </span>
+                  ) : exProg && exProg.maxScore > 0 ? (
+                    <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-[2px] border border-[#30363D] bg-[#0D1117] text-[#8B949E]">
+                      {exProg.bestScore}/{exProg.maxScore}
+                    </span>
+                  ) : null}
                   {matchesLesson && (
                     <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-[2px] border border-[#38BDF8]/40 bg-[#38BDF8]/10 text-[#38BDF8]">
                       Bài đang học
@@ -149,11 +187,16 @@ export function ExercisePanel({
             </div>
           </div>
 
-          <span
-            className={`text-[11px] font-mono px-2 py-0.5 rounded-[2px] border ${diffBadge.cls}`}
-          >
-            {diffBadge.text}
-          </span>
+          <div className="flex flex-col items-end gap-1">
+            <span
+              className={`text-[11px] font-mono px-2 py-0.5 rounded-[2px] border ${diffBadge.cls}`}
+            >
+              {diffBadge.text}
+            </span>
+            <span className="text-[10px] font-mono text-[#8B949E]">
+              {RECOMMENDED_LABEL[recommendedLevel]}
+            </span>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -263,25 +306,33 @@ export function ExercisePanel({
           <>
             <div className="flex items-center gap-1.5 text-xs font-semibold text-[#38BDF8]">
               <ListChecks className="w-3.5 h-3.5" />
-              <span>Cấp 2 · Khung hàm & Checkpoint</span>
+              <span>Cấp 2 · Chia chặng ({passedCheckpoints.length}/{checkpoints.length})</span>
             </div>
             <ul className="space-y-1.5">
-              {activeExercise.scaffolding.level2_checkpoints.checkpoints.map(
-                (cp, idx) => (
+              {checkpoints.map((cp, idx) => {
+                const isPassed = passedCheckpoints.includes(idx);
+                const isUnlocked = idx <= unlockedCheckpointIndex || isPassed;
+                return (
                   <li
-                    key={idx}
-                    className="flex items-start gap-2 text-xs text-[#E6EDF3]"
+                    key={cp.id}
+                    className="flex items-start gap-2 text-xs text-[#E6EDF3] border border-[#30363D] bg-[#0D1117] rounded-[3px] p-2"
                   >
-                    <CheckCircle2 className="w-3.5 h-3.5 text-[#3FB950] shrink-0 mt-0.5" />
-                    <span>
-                      <span className="font-mono text-[#8B949E]">
-                        [Checkpoint {idx + 1}]
-                      </span>{" "}
-                      {cp}
-                    </span>
+                    {isPassed ? (
+                      <CheckCircle2 className="w-3.5 h-3.5 text-[#3FB950] shrink-0 mt-0.5" />
+                    ) : isUnlocked ? (
+                      <Unlock className="w-3.5 h-3.5 text-[#38BDF8] shrink-0 mt-0.5" />
+                    ) : (
+                      <Lock className="w-3.5 h-3.5 text-[#6E7681] shrink-0 mt-0.5" />
+                    )}
+                    <div className={!isUnlocked ? "text-[#8B949E]" : ""}>
+                      <span className="font-mono text-[#38BDF8] mr-1">
+                        [{cp.title}]
+                      </span>
+                      <MarkdownBlock content={cp.description} />
+                    </div>
                   </li>
-                )
-              )}
+                );
+              })}
             </ul>
           </>
         )}
@@ -299,7 +350,10 @@ export function ExercisePanel({
                 <button
                   type="button"
                   onClick={() =>
-                    setRevealedHintCount((c) => Math.min(totalHints, c + 1))
+                    setExerciseRevealedHints(
+                      activeExercise.id,
+                      Math.min(totalHints, revealedHintCount + 1)
+                    )
                   }
                   className="h-6 px-2 rounded-[3px] border border-[#30363D] bg-[#0D1117] hover:border-[#38BDF8] text-[11px] text-[#38BDF8] cursor-pointer"
                 >
@@ -307,21 +361,49 @@ export function ExercisePanel({
                 </button>
               )}
             </div>
+            <div className="flex flex-wrap gap-1.5">
+              {progressiveHints.map((hint, idx) => {
+                const isRevealed = idx < revealedHintCount;
+                const canReveal = idx <= revealedHintCount;
+                return (
+                  <button
+                    key={hint.tier}
+                    type="button"
+                    disabled={!canReveal || isRevealed}
+                    onClick={() =>
+                      setExerciseRevealedHints(activeExercise.id, idx + 1)
+                    }
+                    className={`h-6 px-2 rounded-[2px] border text-[11px] flex items-center gap-1 ${
+                      isRevealed
+                        ? "border-[#2EA043]/50 bg-[#2EA043]/15 text-[#3FB950]"
+                        : canReveal
+                          ? "border-[#30363D] bg-[#0D1117] hover:border-[#38BDF8] text-[#E6EDF3] cursor-pointer"
+                          : "border-[#30363D] bg-[#0D1117]/60 text-[#6E7681] cursor-not-allowed"
+                    }`}
+                  >
+                    {!canReveal && <Lock className="w-2.5 h-2.5" />}
+                    <span>{hint.label}</span>
+                  </button>
+                );
+              })}
+            </div>
             {revealedHintCount === 0 ? (
               <p className="text-xs text-[#8B949E]">
-                Tự viết toàn bộ lời giải từ template tối thiểu, hoặc bấm nút để
-                mở từng gợi ý.
+                Tự viết toàn bộ lời giải từ template tối thiểu, hoặc bấm lần lượt từng nấc gợi ý (Ý tưởng → Mã giả → Cú pháp C++).
               </p>
             ) : (
               <ul className="space-y-1.5">
-                {activeExercise.scaffolding.level3_progressive_hints.hints
+                {progressiveHints
                   .slice(0, revealedHintCount)
-                  .map((hint, idx) => (
+                  .map((hint) => (
                     <li
-                      key={idx}
-                      className="border border-[#30363D] bg-[#0D1117] rounded-[3px] p-2 text-xs text-[#E6EDF3]"
+                      key={hint.tier}
+                      className="border border-[#30363D] bg-[#0D1117] rounded-[3px] p-2 text-xs text-[#E6EDF3] space-y-1"
                     >
-                      {hint}
+                      <div className="text-[11px] font-mono text-[#38BDF8]">
+                        {hint.label}
+                      </div>
+                      <MarkdownBlock content={hint.content} />
                     </li>
                   ))}
               </ul>

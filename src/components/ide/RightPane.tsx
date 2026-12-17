@@ -1,7 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PanelGroup, Panel, PanelResizeHandle } from "react-resizable-panels";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import remarkMath from "remark-math";
+import rehypeKatex from "rehype-katex";
 import {
   Play,
   Send,
@@ -17,9 +21,19 @@ import {
   Clock,
   Lock,
   ArrowUpRight,
+  RotateCcw,
+  ChevronRight,
+  Lightbulb,
+  Unlock,
 } from "lucide-react";
 import type { CurriculumLesson } from "@/data/curriculum";
-import type { ExerciseItem } from "@/data/exercises";
+import {
+  getRecommendedScaffolding,
+  normalizeCheckpoints,
+  normalizeProgressiveHints,
+  type ExerciseItem,
+} from "@/data/exercises";
+import { useProgress } from "@/lib/storage/progressStore";
 import type { ExecutionTrace } from "@/lib/viz/types";
 import { UserCodeVisualizer } from "@/components/visualizer/UserCodeVisualizer";
 import {
@@ -48,14 +62,25 @@ interface RightPaneProps {
   onChangeScaffolding: (level: ScaffoldingLevel) => void;
   code: string;
   onChangeCode: (nextCode: string) => void;
+  onRestoreTemplate?: () => void;
+  onExecutionComplete?: (
+    result: ExecuteResponse,
+    mode: "run" | "submit"
+  ) => void;
   isAdmin?: boolean;
 }
 
 const SCAFFOLD_OPTIONS: { value: ScaffoldingLevel; label: string }[] = [
   { value: "level1_fill_blank", label: "Cấp 1: Điền khuyết" },
-  { value: "level2_checkpoints", label: "Cấp 2: Checkpoint" },
+  { value: "level2_checkpoints", label: "Cấp 2: Chia chặng" },
   { value: "level3_progressive_hints", label: "Cấp 3: Gợi ý mở dần" },
 ];
+
+function stripCppComments(source: string): string {
+  return source
+    .replace(/\/\*[\s\S]*?\*\//g, " ")
+    .replace(/\/\/.*$/gm, " ");
+}
 
 const STATUS_STYLE: Record<
   JudgeStatus,
@@ -107,9 +132,17 @@ export function RightPane({
   onChangeScaffolding,
   code,
   onChangeCode,
+  onRestoreTemplate,
+  onExecutionComplete,
   isAdmin = false,
 }: RightPaneProps) {
   const editorRef = useRef<CodeEditorHandle | null>(null);
+  const lockNoticeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const {
+    state: progressState,
+    updateExerciseCheckpoints,
+    setExerciseRevealedHints,
+  } = useProgress();
 
   const [visualMode, setVisualMode] = useState(true);
   const [bottomTab, setBottomTab] = useState<BottomTab>("test_cases");
@@ -128,6 +161,52 @@ export function RightPane({
   const [consoleLog, setConsoleLog] = useState<string>(
     `[LajaOS IDE] Sẵn sàng biên dịch C/C++ cho bài: ${lesson.title}`
   );
+  const [lockNoticeVisible, setLockNoticeVisible] = useState(false);
+
+  // Trạng thái Cấp 2 (Chia chặng) & Cấp 3 (Gợi ý mở dần)
+  const [selectedCpIndex, setSelectedCpIndex] = useState(0);
+  const [isCheckingCp, setIsCheckingCp] = useState(false);
+  const [cpFeedback, setCpFeedback] = useState<{
+    ok: boolean;
+    message: string;
+  } | null>(null);
+  const [openHintTier, setOpenHintTier] = useState<number | null>(null);
+
+  const recommendedLevel = activeExercise
+    ? getRecommendedScaffolding(activeExercise.difficulty)
+    : null;
+
+  const exerciseProgress = activeExercise
+    ? progressState.exercises[activeExercise.id]
+    : undefined;
+
+  const checkpoints = useMemo(
+    () =>
+      activeExercise
+        ? normalizeCheckpoints(activeExercise.scaffolding.level2_checkpoints.checkpoints)
+        : [],
+    [activeExercise]
+  );
+
+  const progressiveHints = useMemo(
+    () =>
+      activeExercise
+        ? normalizeProgressiveHints(
+            activeExercise.scaffolding.level3_progressive_hints.hints
+          )
+        : [],
+    [activeExercise]
+  );
+
+  const unlockedCheckpointIndex = Math.min(
+    Math.max(0, exerciseProgress?.unlockedCheckpointIndex ?? 0),
+    Math.max(0, checkpoints.length - 1)
+  );
+  const passedCheckpoints = useMemo(
+    () => exerciseProgress?.passedCheckpoints ?? [],
+    [exerciseProgress?.passedCheckpoints]
+  );
+  const revealedHintCount = exerciseProgress?.revealedHintCount ?? 0;
 
   useEffect(() => {
     try {
@@ -162,6 +241,9 @@ export function RightPane({
     setRequestError(null);
     setDiagnostics([]);
     setLastMode(null);
+    setSelectedCpIndex(0);
+    setCpFeedback(null);
+    setOpenHintTier(null);
     setConsoleLog(
       `[LajaOS IDE] Đã nạp mã nguồn cho bài: ${activeExercise?.title ?? lesson.title}`
     );
@@ -169,6 +251,180 @@ export function RightPane({
       setCustomInput(activeExercise.publicTestCases[0].input);
     }
   }, [lesson.id, lesson.title, activeExercise]);
+
+  useEffect(() => {
+    return () => {
+      if (lockNoticeTimerRef.current) {
+        clearTimeout(lockNoticeTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleLockedEditAttempt = useCallback(() => {
+    setLockNoticeVisible(true);
+    if (lockNoticeTimerRef.current) {
+      clearTimeout(lockNoticeTimerRef.current);
+    }
+    lockNoticeTimerRef.current = setTimeout(() => {
+      setLockNoticeVisible(false);
+    }, 2500);
+  }, []);
+
+  const handleRestoreClick = useCallback(() => {
+    setHighlightedLine(null);
+    setDiagnostics([]);
+    if (onRestoreTemplate) {
+      onRestoreTemplate();
+    } else if (activeExercise) {
+      onChangeCode(activeExercise.scaffolding[scaffolding].starterCode);
+    } else {
+      onChangeCode(lesson.starterCode);
+    }
+  }, [onRestoreTemplate, activeExercise, scaffolding, onChangeCode, lesson.starterCode]);
+
+  const handleCheckCheckpoint = useCallback(
+    async (cpIdx: number) => {
+      if (!activeExercise || isCheckingCp) return;
+      const cp = checkpoints[cpIdx];
+      if (!cp) return;
+
+      setCpFeedback(null);
+      const strippedCode = stripCppComments(code);
+
+      if (cp.requiredPatterns && cp.requiredPatterns.length > 0) {
+        const missing = cp.requiredPatterns.some((pattern) => {
+          try {
+            return !new RegExp(pattern, "m").test(strippedCode);
+          } catch {
+            return false;
+          }
+        });
+        if (missing) {
+          setCpFeedback({
+            ok: false,
+            message:
+              cp.patternHint ??
+              `Mã nguồn chưa đủ cấu trúc yêu cầu cho ${cp.title}.`,
+          });
+          return;
+        }
+      }
+
+      setIsCheckingCp(true);
+      try {
+        const payload = cp.testCase
+          ? {
+              code,
+              testCases: [
+                {
+                  id: cp.id,
+                  input: cp.testCase.input,
+                  expectedOutput: cp.testCase.expectedOutput,
+                  isHidden: false,
+                },
+              ],
+              timeoutMs: 2000,
+              enableVisual: false,
+            }
+          : {
+              code,
+              customInput: activeExercise.publicTestCases[0]?.input ?? "",
+              timeoutMs: 2000,
+              enableVisual: false,
+            };
+
+        const res = await fetch("/api/execute", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = (await res.json()) as ExecuteResponse & { error?: string };
+
+        if (!res.ok) {
+          setCpFeedback({
+            ok: false,
+            message: data.error ?? `Lỗi kiểm tra chặng (HTTP ${res.status}).`,
+          });
+          return;
+        }
+
+        if (data.status === "CE") {
+          setDiagnostics(data.diagnostics ?? []);
+          setCpFeedback({
+            ok: false,
+            message: `Lỗi biên dịch${data.errorLine ? ` tại dòng ${data.errorLine}` : ""}: kiểm tra lại cú pháp trước khi qua ${cp.title}.`,
+          });
+          return;
+        }
+
+        if (cp.testCase && data.status !== "AC") {
+          const actual = data.results[0]?.actualOutput ?? "";
+          setCpFeedback({
+            ok: false,
+            message: `${cp.title} chưa đạt (${data.status}). Kỳ vọng "${cp.testCase.expectedOutput}", thực tế "${actual || "(trống)"}".`,
+          });
+          return;
+        }
+
+        const nextPassed = Array.from(new Set([...passedCheckpoints, cpIdx]));
+        const nextUnlocked = Math.min(
+          checkpoints.length - 1,
+          Math.max(unlockedCheckpointIndex, cpIdx + 1)
+        );
+        updateExerciseCheckpoints(activeExercise.id, nextUnlocked, nextPassed);
+        setCpFeedback({
+          ok: true,
+          message:
+            cpIdx + 1 < checkpoints.length
+              ? `Đạt ${cp.title}! Đã tự động mở khóa ${checkpoints[cpIdx + 1].title}.`
+              : `Hoàn tất tất cả ${checkpoints.length} chặng! Hãy bấm Submit để chấm toàn bộ test.`,
+        });
+        if (cpIdx + 1 < checkpoints.length) {
+          setSelectedCpIndex(cpIdx + 1);
+        }
+      } catch (err) {
+        setCpFeedback({
+          ok: false,
+          message:
+            err instanceof Error
+              ? err.message
+              : "Không thể kết nối máy chủ để kiểm tra chặng.",
+        });
+      } finally {
+        setIsCheckingCp(false);
+      }
+    },
+    [
+      activeExercise,
+      isCheckingCp,
+      checkpoints,
+      code,
+      passedCheckpoints,
+      unlockedCheckpointIndex,
+      updateExerciseCheckpoints,
+    ]
+  );
+
+  const handleUnlockNextCheckpoint = useCallback(() => {
+    if (!activeExercise || checkpoints.length === 0) return;
+    const nextIdx = Math.min(
+      checkpoints.length - 1,
+      Math.max(unlockedCheckpointIndex + 1, selectedCpIndex + 1)
+    );
+    updateExerciseCheckpoints(activeExercise.id, nextIdx, passedCheckpoints);
+    setSelectedCpIndex(nextIdx);
+    setCpFeedback({
+      ok: true,
+      message: `Đã mở khóa ${checkpoints[nextIdx]?.title ?? "chặng kế"}.`,
+    });
+  }, [
+    activeExercise,
+    checkpoints,
+    unlockedCheckpointIndex,
+    selectedCpIndex,
+    passedCheckpoints,
+    updateExerciseCheckpoints,
+  ]);
 
   const handleEditorCodeChange = useCallback(
     (nextCode: string) => {
@@ -269,6 +525,7 @@ export function RightPane({
 
         setExecResult(data);
         setDiagnostics(data.diagnostics ?? []);
+        onExecutionComplete?.(data, mode);
 
         const timeText = new Date().toLocaleTimeString("vi-VN");
         const engineLabel = formatEngineLabel(data.engineUsed, data.cppStandard);
@@ -326,6 +583,7 @@ export function RightPane({
       activeExercise,
       lesson.title,
       code,
+      onExecutionComplete,
     ]
   );
 
@@ -359,25 +617,57 @@ export function RightPane({
               main.cpp
             </span>
 
-            <select
-              aria-label="Cấp độ Ôm sát"
-              value={scaffolding}
-              onChange={(e) =>
-                onChangeScaffolding(e.target.value as ScaffoldingLevel)
-              }
-              className="h-6 bg-[#0D1117] border border-[#30363D] rounded-[3px] px-2 text-xs text-[#E6EDF3] focus:outline-none focus:border-[#38BDF8] cursor-pointer"
+            {/* Bộ chuyển 3 cấp Ôm sát dạng segmented phẳng */}
+            <div
+              role="group"
+              aria-label="Chế độ Ôm sát 3 cấp"
+              className="inline-flex items-center border border-[#30363D] rounded-[3px] bg-[#0D1117] overflow-hidden"
             >
-              {SCAFFOLD_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
+              {SCAFFOLD_OPTIONS.map((opt) => {
+                const isSelected = scaffolding === opt.value;
+                const isRec = recommendedLevel === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => onChangeScaffolding(opt.value)}
+                    title={
+                      isRec
+                        ? `${opt.label} (Đề xuất theo độ khó bài tập)`
+                        : opt.label
+                    }
+                    className={`h-6 px-2 text-[11px] flex items-center gap-1 border-r last:border-r-0 border-[#30363D] transition-colors cursor-pointer whitespace-nowrap ${
+                      isSelected
+                        ? "bg-[#38BDF8]/15 text-[#38BDF8] font-medium"
+                        : "text-[#8B949E] hover:text-[#E6EDF3] hover:bg-[#161B22]"
+                    }`}
+                  >
+                    <span>{opt.label}</span>
+                    {isRec && (
+                      <span
+                        className="w-1.5 h-1.5 rounded-full bg-[#3FB950]"
+                        aria-hidden="true"
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              onClick={handleRestoreClick}
+              title="Khôi phục khung code mẫu của cấp độ hiện tại"
+              className="h-6 px-2 flex items-center gap-1 rounded-[3px] border border-[#30363D] bg-[#0D1117] hover:border-[#484F58] text-[11px] text-[#8B949E] hover:text-[#E6EDF3] transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <RotateCcw className="w-3 h-3 text-[#38BDF8]" />
+              <span className="hidden xl:inline">Khôi phục khung mẫu</span>
+            </button>
 
             {enforceEditMarkers && (
               <span
                 title="Vùng ngoài // [EDIT_START] ... // [EDIT_END] đang được bảo vệ"
-                className="text-[10px] font-mono px-1.5 py-0.5 border border-[#38BDF8]/40 bg-[#38BDF8]/10 text-[#38BDF8] rounded-[2px] hidden lg:inline"
+                className="text-[10px] font-mono px-1.5 py-0.5 border border-[#38BDF8]/40 bg-[#38BDF8]/10 text-[#38BDF8] rounded-[2px] hidden 2xl:inline"
               >
                 Khóa khung ngoài
               </span>
@@ -441,6 +731,173 @@ export function RightPane({
           </div>
         </div>
 
+        {/* Thanh thông báo khóa vùng Cấp 1 */}
+        {enforceEditMarkers && lockNoticeVisible && (
+          <div className="shrink-0 bg-[#161B22] border-b border-[#D29922]/50 px-3 py-1 flex items-center justify-between text-[11px] text-[#D29922]">
+            <span>
+              Vùng khung mẫu ngoài <code>{"// [EDIT_START]"}</code> đang được khóa. Chỉ điền code vào vùng đánh dấu xanh dương.
+            </span>
+          </div>
+        )}
+
+        {/* Thanh Chia chặng (Cấp 2) phía trên Editor */}
+        {scaffolding === "level2_checkpoints" && checkpoints.length > 0 && (
+          <div className="shrink-0 bg-[#161B22] border-b border-[#30363D] px-2.5 py-1.5 space-y-1.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-1 overflow-x-auto">
+                {checkpoints.map((cp, idx) => {
+                  const isPassed = passedCheckpoints.includes(idx);
+                  const isUnlocked = idx <= unlockedCheckpointIndex || isPassed;
+                  const isCurrent = selectedCpIndex === idx;
+                  return (
+                    <div key={cp.id} className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        disabled={!isUnlocked}
+                        onClick={() => {
+                          setSelectedCpIndex(idx);
+                          setCpFeedback(null);
+                        }}
+                        className={`h-6 px-2 rounded-[2px] border text-[11px] flex items-center gap-1 transition-colors whitespace-nowrap ${
+                          isCurrent
+                            ? "border-[#38BDF8] bg-[#38BDF8]/15 text-[#E6EDF3] font-medium cursor-pointer"
+                            : isPassed
+                              ? "border-[#2EA043]/60 bg-[#2EA043]/10 text-[#3FB950] cursor-pointer"
+                              : isUnlocked
+                                ? "border-[#30363D] bg-[#0D1117] text-[#E6EDF3] cursor-pointer hover:border-[#484F58]"
+                                : "border-[#30363D] bg-[#0D1117]/60 text-[#6E7681] cursor-not-allowed"
+                        }`}
+                      >
+                        {isPassed ? (
+                          <CheckCircle2 className="w-3 h-3 text-[#3FB950]" />
+                        ) : isUnlocked ? (
+                          <Unlock className="w-3 h-3 text-[#38BDF8]" />
+                        ) : (
+                          <Lock className="w-3 h-3" />
+                        )}
+                        <span>{cp.title}</span>
+                      </button>
+                      {idx < checkpoints.length - 1 && (
+                        <ChevronRight className="w-3 h-3 text-[#484F58]" />
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  disabled={isCheckingCp}
+                  onClick={() => void handleCheckCheckpoint(selectedCpIndex)}
+                  className="h-6 px-2.5 rounded-[2px] border border-[#38BDF8]/60 bg-[#38BDF8]/15 hover:bg-[#38BDF8]/25 disabled:opacity-50 text-[11px] font-medium text-[#38BDF8] flex items-center gap-1 cursor-pointer"
+                >
+                  {isCheckingCp && <Loader2 className="w-3 h-3 animate-spin" />}
+                  <span>Kiểm tra chặng</span>
+                </button>
+                {unlockedCheckpointIndex < checkpoints.length - 1 && (
+                  <button
+                    type="button"
+                    onClick={handleUnlockNextCheckpoint}
+                    className="h-6 px-2 rounded-[2px] border border-[#30363D] bg-[#0D1117] hover:border-[#484F58] text-[11px] text-[#8B949E] hover:text-[#E6EDF3] cursor-pointer"
+                  >
+                    Mở khóa chặng kế
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {checkpoints[selectedCpIndex] && (
+              <div className="text-[11px] text-[#C9D1D9] flex flex-wrap items-center justify-between gap-2">
+                <span>
+                  <span className="font-mono text-[#38BDF8] mr-1">
+                    [{checkpoints[selectedCpIndex].title}]
+                  </span>
+                  {checkpoints[selectedCpIndex].description}
+                </span>
+              </div>
+            )}
+
+            {cpFeedback && (
+              <div
+                className={`text-[11px] px-2 py-1 rounded-[2px] border ${
+                  cpFeedback.ok
+                    ? "border-[#2EA043]/50 bg-[#2EA043]/10 text-[#3FB950]"
+                    : "border-[#D29922]/50 bg-[#D29922]/10 text-[#D29922]"
+                }`}
+              >
+                {cpFeedback.message}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Thanh 3 nút Gợi ý mở dần (Cấp 3) phía trên Editor */}
+        {scaffolding === "level3_progressive_hints" &&
+          progressiveHints.length > 0 && (
+            <div className="shrink-0 bg-[#161B22] border-b border-[#30363D] px-2.5 py-1.5 space-y-1.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <span className="text-[11px] text-[#8B949E] flex items-center gap-1 mr-1">
+                    <Lightbulb className="w-3.5 h-3.5 text-[#D29922]" />
+                    <span>Gợi ý mở dần:</span>
+                  </span>
+                  {progressiveHints.map((hint, idx) => {
+                    const isRevealed = idx < revealedHintCount;
+                    const canReveal = idx <= revealedHintCount;
+                    const isViewing = openHintTier === hint.tier;
+                    return (
+                      <button
+                        key={hint.tier}
+                        type="button"
+                        disabled={!canReveal}
+                        onClick={() => {
+                          if (!activeExercise) return;
+                          if (!isRevealed) {
+                            setExerciseRevealedHints(activeExercise.id, idx + 1);
+                            setOpenHintTier(hint.tier);
+                          } else {
+                            setOpenHintTier(isViewing ? null : hint.tier);
+                          }
+                        }}
+                        className={`h-6 px-2 rounded-[2px] border text-[11px] flex items-center gap-1 transition-colors whitespace-nowrap ${
+                          isViewing
+                            ? "border-[#38BDF8] bg-[#38BDF8]/15 text-[#38BDF8] font-medium cursor-pointer"
+                            : isRevealed
+                              ? "border-[#2EA043]/50 bg-[#2EA043]/10 text-[#3FB950] cursor-pointer"
+                              : canReveal
+                                ? "border-[#30363D] bg-[#0D1117] text-[#E6EDF3] hover:border-[#38BDF8] cursor-pointer"
+                                : "border-[#30363D] bg-[#0D1117]/60 text-[#6E7681] cursor-not-allowed"
+                        }`}
+                      >
+                        {!canReveal && <Lock className="w-2.5 h-2.5" />}
+                        <span>{hint.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <span className="text-[10px] font-mono text-[#8B949E]">
+                  Code tự do hoàn toàn ({revealedHintCount}/{progressiveHints.length})
+                </span>
+              </div>
+
+              {openHintTier !== null &&
+                progressiveHints.find((h) => h.tier === openHintTier) && (
+                  <div className="border border-[#30363D] bg-[#0D1117] rounded-[2px] p-2 text-xs text-[#E6EDF3] max-h-36 overflow-y-auto [&_pre]:bg-[#161B22] [&_pre]:border [&_pre]:border-[#30363D] [&_pre]:p-2 [&_pre]:rounded-[2px] [&_pre]:overflow-x-auto [&_code]:font-mono [&_code]:text-[11px]">
+                    <ReactMarkdown
+                      remarkPlugins={[remarkGfm, remarkMath]}
+                      rehypePlugins={[rehypeKatex]}
+                    >
+                      {
+                        progressiveHints.find((h) => h.tier === openHintTier)!
+                          .content
+                      }
+                    </ReactMarkdown>
+                  </div>
+                )}
+            </div>
+          )}
+
         <div className="flex-1 min-h-0 bg-[#0D1117]">
           <CodeEditor
             ref={editorRef}
@@ -450,6 +907,7 @@ export function RightPane({
             onSubmit={handleSubmit}
             highlightedLine={highlightedLine}
             enforceEditMarkers={enforceEditMarkers}
+            onLockedEditAttempt={handleLockedEditAttempt}
             diagnostics={diagnostics}
           />
         </div>

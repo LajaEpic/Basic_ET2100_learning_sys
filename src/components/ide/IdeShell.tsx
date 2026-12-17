@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PanelGroup, Panel, PanelResizeHandle } from "react-resizable-panels";
 import {
   CURRICULUM_CHAPTERS,
@@ -11,27 +11,76 @@ import {
   EXERCISES,
   getExerciseById,
   getExercisesByLessonId,
+  getRecommendedScaffolding,
 } from "@/data/exercises";
+import type { ExecuteResponse } from "@/lib/compiler/types";
+import { ProgressProvider, useProgress } from "@/lib/storage/progressStore";
 import { TopBar } from "./TopBar";
 import { Sidebar } from "./Sidebar";
 import { LeftPane } from "./LeftPane";
 import { RightPane, type ScaffoldingLevel } from "./RightPane";
 import { AdminModal } from "./AdminModal";
 
-const ADMIN_STORAGE_KEY = "et2100_admin_mode";
+function IdeShellContent() {
+  const {
+    state,
+    isHydrated,
+    isAdmin,
+    syncStatus,
+    setActiveLocation,
+    saveExerciseDraft,
+    resetExerciseDraft,
+    saveLessonDraft,
+    setExerciseScaffolding,
+    recordExerciseExecution,
+    logoutAdmin,
+  } = useProgress();
 
-export function IdeShell() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [activeLessonId, setActiveLessonId] = useState(
     CURRICULUM_CHAPTERS[0].lessons[0].id
   );
-  const [scaffolding, setScaffolding] =
-    useState<ScaffoldingLevel>("level1_fill_blank");
   const [activeExerciseId, setActiveExerciseId] = useState<string>(
     EXERCISES[0].id
   );
-  const [isAdmin, setIsAdmin] = useState(false);
+  const [scaffolding, setScaffolding] = useState<ScaffoldingLevel>(() =>
+    getRecommendedScaffolding(EXERCISES[0].difficulty)
+  );
+  const [code, setCode] = useState(
+    EXERCISES[0].scaffolding[getRecommendedScaffolding(EXERCISES[0].difficulty)]
+      .starterCode
+  );
+  const [lastExecution, setLastExecution] = useState<ExecuteResponse | null>(
+    null
+  );
   const [adminModalOpen, setAdminModalOpen] = useState(false);
+
+  const syncedModeKeyRef = useRef<string | null>(null);
+
+  // Đồng bộ dữ liệu vào Editor khi hydrate xong lần đầu hoặc khi chuyển chế độ User <-> Admin
+  useEffect(() => {
+    if (!isHydrated) return;
+    const modeKey = `${isHydrated}:${isAdmin}`;
+    if (syncedModeKeyRef.current === modeKey) return;
+    syncedModeKeyRef.current = modeKey;
+
+    const targetLesson =
+      getLessonById(state.lastLessonId) ?? CURRICULUM_CHAPTERS[0].lessons[0];
+    const targetExercise =
+      getExerciseById(state.lastExerciseId) ?? EXERCISES[0];
+    const targetLevel =
+      state.exercises[targetExercise.id]?.lastScaffolding ??
+      getRecommendedScaffolding(targetExercise.difficulty);
+    const targetDraft =
+      state.codeDrafts[targetExercise.id]?.[targetLevel] ??
+      targetExercise.scaffolding[targetLevel].starterCode;
+
+    setActiveLessonId(targetLesson.id);
+    setActiveExerciseId(targetExercise.id);
+    setScaffolding(targetLevel);
+    setCode(targetDraft);
+    setLastExecution(null);
+  }, [isHydrated, isAdmin, state]);
 
   const { chapter, lesson } = useMemo(() => {
     const foundLesson =
@@ -45,66 +94,112 @@ export function IdeShell() {
     return getExerciseById(activeExerciseId) ?? EXERCISES[0];
   }, [activeExerciseId]);
 
-  const [code, setCode] = useState(
-    EXERCISES[0].scaffolding.level1_fill_blank.starterCode
+  const handleSelectLesson = useCallback(
+    (lessonId: string) => {
+      setActiveLessonId(lessonId);
+      setLastExecution(null);
+
+      const matchedExercise = getExercisesByLessonId(lessonId)[0];
+      if (matchedExercise) {
+        const nextLevel =
+          state.exercises[matchedExercise.id]?.lastScaffolding ??
+          getRecommendedScaffolding(matchedExercise.difficulty);
+        const nextDraft =
+          state.codeDrafts[matchedExercise.id]?.[nextLevel] ??
+          matchedExercise.scaffolding[nextLevel].starterCode;
+
+        setActiveExerciseId(matchedExercise.id);
+        setScaffolding(nextLevel);
+        setCode(nextDraft);
+        setActiveLocation(lessonId, matchedExercise.id);
+        return;
+      }
+
+      setActiveLocation(lessonId);
+      const found = getLessonById(lessonId);
+      if (found) {
+        setCode(state.lessonDrafts[lessonId] ?? found.starterCode);
+      }
+    },
+    [state.exercises, state.codeDrafts, state.lessonDrafts, setActiveLocation]
   );
 
-  useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem(ADMIN_STORAGE_KEY);
-      if (saved === "true") setIsAdmin(true);
-    } catch {
-      // Bỏ qua nếu localStorage bị chặn
-    }
-  }, []);
+  const handleSelectExercise = useCallback(
+    (exerciseId: string) => {
+      const ex = getExerciseById(exerciseId);
+      if (!ex) return;
+      const nextLevel =
+        state.exercises[ex.id]?.lastScaffolding ??
+        getRecommendedScaffolding(ex.difficulty);
+      const nextDraft =
+        state.codeDrafts[ex.id]?.[nextLevel] ??
+        ex.scaffolding[nextLevel].starterCode;
 
-  const handleSelectLesson = (lessonId: string) => {
-    setActiveLessonId(lessonId);
-    const matchedExercise = getExercisesByLessonId(lessonId)[0];
-    if (matchedExercise) {
-      setActiveExerciseId(matchedExercise.id);
-      setCode(matchedExercise.scaffolding[scaffolding].starterCode);
-      return;
-    }
-    const found = getLessonById(lessonId);
-    if (found) {
-      setCode(found.starterCode);
-    }
-  };
+      setActiveExerciseId(ex.id);
+      setScaffolding(nextLevel);
+      setCode(nextDraft);
+      setLastExecution(null);
+      setActiveLocation(activeLessonId, ex.id);
+    },
+    [state.exercises, state.codeDrafts, activeLessonId, setActiveLocation]
+  );
 
-  const handleSelectExercise = (exerciseId: string) => {
-    const ex = getExerciseById(exerciseId);
-    if (!ex) return;
-    setActiveExerciseId(ex.id);
-    setCode(ex.scaffolding[scaffolding].starterCode);
-  };
+  const handleChangeScaffolding = useCallback(
+    (nextLevel: ScaffoldingLevel) => {
+      if (nextLevel === scaffolding) return;
+      const nextDraft =
+        state.codeDrafts[activeExercise.id]?.[nextLevel] ??
+        activeExercise.scaffolding[nextLevel].starterCode;
 
-  const handleChangeScaffolding = (nextLevel: ScaffoldingLevel) => {
-    const prevStarter = activeExercise.scaffolding[scaffolding].starterCode;
-    const nextStarter = activeExercise.scaffolding[nextLevel].starterCode;
-    setScaffolding(nextLevel);
-    if (code === prevStarter) {
-      setCode(nextStarter);
-    }
-  };
+      setScaffolding(nextLevel);
+      setCode(nextDraft);
+      setExerciseScaffolding(activeExercise.id, nextLevel);
+    },
+    [scaffolding, state.codeDrafts, activeExercise, setExerciseScaffolding]
+  );
 
-  const handleUnlockAdmin = () => {
-    setIsAdmin(true);
-    try {
-      window.localStorage.setItem(ADMIN_STORAGE_KEY, "true");
-    } catch {
-      // ignore
-    }
-  };
+  const handleCodeChange = useCallback(
+    (nextCode: string) => {
+      setCode(nextCode);
+      const lessonHasExercise = getExercisesByLessonId(lesson.id).length > 0;
+      if (lessonHasExercise || activeExercise.lessonId === lesson.id) {
+        saveExerciseDraft(activeExercise.id, scaffolding, nextCode);
+      } else {
+        saveExerciseDraft(activeExercise.id, scaffolding, nextCode);
+        saveLessonDraft(lesson.id, nextCode);
+      }
+    },
+    [
+      lesson.id,
+      activeExercise.id,
+      activeExercise.lessonId,
+      scaffolding,
+      saveExerciseDraft,
+      saveLessonDraft,
+    ]
+  );
 
-  const handleLockAdmin = () => {
-    setIsAdmin(false);
-    try {
-      window.localStorage.removeItem(ADMIN_STORAGE_KEY);
-    } catch {
-      // ignore
-    }
-  };
+  const handleLoadCodeToEditor = useCallback(
+    (nextCode: string) => {
+      setCode(nextCode);
+      saveExerciseDraft(activeExercise.id, scaffolding, nextCode);
+    },
+    [activeExercise.id, scaffolding, saveExerciseDraft]
+  );
+
+  const handleRestoreTemplate = useCallback(() => {
+    const starter = activeExercise.scaffolding[scaffolding].starterCode;
+    setCode(starter);
+    resetExerciseDraft(activeExercise.id, scaffolding);
+  }, [activeExercise, scaffolding, resetExerciseDraft]);
+
+  const handleExecutionComplete = useCallback(
+    (result: ExecuteResponse, mode: "run" | "submit") => {
+      setLastExecution(result);
+      recordExerciseExecution(activeExercise.id, result, mode === "submit");
+    },
+    [activeExercise.id, recordExerciseExecution]
+  );
 
   return (
     <div className="h-screen w-screen flex flex-col bg-[#0D1117] text-[#E6EDF3] overflow-hidden">
@@ -114,7 +209,9 @@ export function IdeShell() {
         chapterTitle={`Chương ${chapter.chapter}: ${chapter.title}`}
         lessonTitle={lesson.title}
         isAdmin={isAdmin}
+        syncStatus={syncStatus}
         onOpenAdminModal={() => setAdminModalOpen(true)}
+        onLogoutAdmin={() => void logoutAdmin()}
       />
 
       <div className="flex-1 min-h-0 flex">
@@ -122,6 +219,7 @@ export function IdeShell() {
           <Sidebar
             chapters={CURRICULUM_CHAPTERS}
             activeLessonId={lesson.id}
+            completedLessonIds={state.completedLessons}
             onSelectLesson={handleSelectLesson}
             isAdmin={isAdmin}
           />
@@ -136,9 +234,11 @@ export function IdeShell() {
                 exercises={EXERCISES}
                 activeExercise={activeExercise}
                 scaffolding={scaffolding}
+                code={code}
+                lastExecution={lastExecution}
                 isAdmin={isAdmin}
                 onSelectExercise={handleSelectExercise}
-                onLoadCodeToEditor={setCode}
+                onLoadCodeToEditor={handleLoadCodeToEditor}
               />
             </Panel>
 
@@ -151,7 +251,9 @@ export function IdeShell() {
                 scaffolding={scaffolding}
                 onChangeScaffolding={handleChangeScaffolding}
                 code={code}
-                onChangeCode={setCode}
+                onChangeCode={handleCodeChange}
+                onRestoreTemplate={handleRestoreTemplate}
+                onExecutionComplete={handleExecutionComplete}
                 isAdmin={isAdmin}
               />
             </Panel>
@@ -161,11 +263,16 @@ export function IdeShell() {
 
       <AdminModal
         open={adminModalOpen}
-        isAdmin={isAdmin}
         onClose={() => setAdminModalOpen(false)}
-        onUnlock={handleUnlockAdmin}
-        onLock={handleLockAdmin}
       />
     </div>
+  );
+}
+
+export function IdeShell() {
+  return (
+    <ProgressProvider>
+      <IdeShellContent />
+    </ProgressProvider>
   );
 }

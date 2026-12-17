@@ -21,19 +21,57 @@
       ]
     },
     "level2_checkpoints": {
-      "starterCode": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    int n;\n    if (!(cin >> n)) return 0;\n    vector<int> a(n);\n    // [Checkpoint 1]: Đọc n phần tử vào mảng a\n\n    // [Checkpoint 2]: Duyệt mảng, kiểm tra phần tử chia hết cho 2 và in ra cách nhau bởi dấu cách\n\n    // [Checkpoint 3]: Nếu không tìm thấy số chẵn nào thì in NONE\n    return 0;\n}\n",
+      "starterCode": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    int n;\n    if (!(cin >> n)) return 0;\n    vector<int> a(n);\n    // [Chặng 1]: Đọc n phần tử vào mảng a\n\n    // [Chặng 2]: Duyệt mảng, kiểm tra phần tử chia hết cho 2 và in ra cách nhau bởi dấu cách\n\n    // [Chặng 3]: Nếu không tìm thấy số chẵn nào thì in NONE\n    return 0;\n}\n",
       "checkpoints": [
-        "Đọc N phần tử từ cin vào vector a",
-        "Dùng biến cờ hasEven để kiểm soát dấu cách giữa các số chẵn",
-        "In NONE khi hasEven == false"
+        {
+          "id": "cp-1",
+          "title": "Chặng 1",
+          "description": "Đọc N phần tử từ cin vào vector a bằng vòng lặp for.",
+          "requiredPatterns": ["for\\s*\\(", "cin\\s*>>\\s*a\\s*\\["],
+          "patternHint": "Cần vòng lặp for để nhập giá trị cho từng phần tử `cin >> a[i];`."
+        },
+        {
+          "id": "cp-2",
+          "title": "Chặng 2",
+          "description": "Duyệt mảng kiểm tra `a[i] % 2 == 0` và dùng cờ `hasEven` in cách nhau đúng 1 dấu cách.",
+          "requiredPatterns": ["%\\s*2\\s*==\\s*0", "cout\\s*<<"],
+          "patternHint": "Kiểm tra điều kiện `a[i] % 2 == 0` và dùng `cout` để in kết quả.",
+          "testCase": {
+            "input": "5\n1 2 3 4 6",
+            "expectedOutput": "2 4 6"
+          }
+        },
+        {
+          "id": "cp-3",
+          "title": "Chặng 3",
+          "description": "Xử lý trường hợp không có số chẵn hoặc N = 0 để in ra chuỗi `NONE`.",
+          "requiredPatterns": ["NONE"],
+          "patternHint": "Cần xử lý in ra chuỗi `\"NONE\"` khi không có phần tử chẵn nào.",
+          "testCase": {
+            "input": "4\n1 3 5 7",
+            "expectedOutput": "NONE"
+          }
+        }
       ]
     },
     "level3_progressive_hints": {
       "starterCode": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    // Viết lời giải C++14 của bạn tại đây\n    return 0;\n}\n",
       "hints": [
-        "Gợi ý 1: Trong C++, phép toán a[i] % 2 == 0 đúng với cả số dương, số 0 và số âm chẵn.",
-        "Gợi ý 2: Dùng biến bool first = true để tránh in dư dấu cách ở cuối hoặc đầu dòng.",
-        "Gợi ý 3: Xử lý trường hợp biên n == 0 để vẫn in ra NONE."
+        {
+          "tier": 1,
+          "label": "Gợi ý 1: Ý tưởng",
+          "content": "Đọc $N$ phần tử vào `vector<int> a(n)`, sau đó duyệt tuần tự từ $i = 0$ tới $n - 1$. Trong C++, phép chia lấy dư `a[i] % 2 == 0` đúng cho cả số dương, số $0$ và số âm chẵn. Dùng một biến cờ `bool hasEven = false` để biết khi nào cần in khoảng trắng và khi nào cần in `NONE`."
+        },
+        {
+          "tier": 2,
+          "label": "Gợi ý 2: Mã giả",
+          "content": "1. Đọc `n`; tạo mảng `a` kích thước `n` và đọc từng `a[i]`.\n2. Đặt `hasEven = false`.\n3. Với mỗi `i` từ `0` đến `n - 1`: nếu `a[i] % 2 == 0` thì nếu `hasEven == true` in dấu cách `' '`, in `a[i]`, rồi gán `hasEven = true`.\n4. Sau vòng lặp, nếu `!hasEven` thì in `\"NONE\"`."
+        },
+        {
+          "tier": 3,
+          "label": "Gợi ý 3: Gợi ý cú pháp C++",
+          "content": "```cpp\nbool hasEven = false;\nfor (int i = 0; i < n; ++i) {\n    if (a[i] % 2 == 0) {\n        if (hasEven) cout << \" \";\n        cout << a[i];\n        hasEven = true;\n    }\n}\nif (!hasEven) cout << \"NONE\";\n```"
+        }
       ]
     }
   },

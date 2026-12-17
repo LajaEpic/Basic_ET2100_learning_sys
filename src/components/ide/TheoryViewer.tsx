@@ -22,9 +22,11 @@ import {
   FileCode2,
   ChevronDown,
   ChevronUp,
+  CheckCircle2,
 } from "lucide-react";
 import type { CurriculumChapter, CurriculumLesson } from "@/data/curriculum";
 import { LessonVisualWorkbench } from "@/components/visualizer/LessonVisualWorkbench";
+import { useProgress } from "@/lib/storage/progressStore";
 
 interface TheoryViewerProps {
   chapter: CurriculumChapter;
@@ -214,6 +216,8 @@ export function TheoryViewer({
   onOpenVisual,
 }: TheoryViewerProps) {
   const [inlineVizOpen, setInlineVizOpen] = useState(true);
+  const { state: progressState, toggleLessonCompleted } = useProgress();
+  const isCompleted = progressState.completedLessons.includes(lesson.id);
 
   return (
     <article className="space-y-6 pb-8">
@@ -251,14 +255,29 @@ export function TheoryViewer({
             ))}
           </div>
 
-          <button
-            type="button"
-            onClick={() => onLoadCodeToEditor(lesson.starterCode)}
-            className="h-6 px-2.5 flex items-center gap-1.5 rounded-[2px] border border-[#30363D] bg-[#161B22] hover:border-[#38BDF8] text-[11px] text-[#E6EDF3] transition-colors cursor-pointer"
-          >
-            <FileCode2 className="w-3.5 h-3.5 text-[#38BDF8]" />
-            <span>Nạp Starter Code</span>
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => toggleLessonCompleted(lesson.id)}
+              className={`h-6 px-2.5 flex items-center gap-1.5 rounded-[2px] border text-[11px] transition-colors cursor-pointer ${
+                isCompleted
+                  ? "border-[#2EA043]/60 bg-[#2EA043]/15 text-[#3FB950] hover:bg-[#2EA043]/25"
+                  : "border-[#30363D] bg-[#161B22] hover:border-[#38BDF8] text-[#8B949E] hover:text-[#E6EDF3]"
+              }`}
+            >
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              <span>{isCompleted ? "Đã hoàn thành" : "Đánh dấu hoàn thành"}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onLoadCodeToEditor(lesson.starterCode)}
+              className="h-6 px-2.5 flex items-center gap-1.5 rounded-[2px] border border-[#30363D] bg-[#161B22] hover:border-[#38BDF8] text-[11px] text-[#E6EDF3] transition-colors cursor-pointer"
+            >
+              <FileCode2 className="w-3.5 h-3.5 text-[#38BDF8]" />
+              <span>Nạp Starter Code</span>
+            </button>
+          </div>
         </div>
       </header>
 

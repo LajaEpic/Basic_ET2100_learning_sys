@@ -6,13 +6,14 @@ import {
   Code2,
   PlaySquare,
   Bot,
-  Sparkles,
 } from "lucide-react";
 import type { CurriculumChapter, CurriculumLesson } from "@/data/curriculum";
 import type { ExerciseItem, ScaffoldingKey } from "@/data/exercises";
+import type { ExecuteResponse } from "@/lib/compiler/types";
 import { LessonVisualWorkbench } from "@/components/visualizer/LessonVisualWorkbench";
 import { TheoryViewer } from "./TheoryViewer";
 import { ExercisePanel } from "./ExercisePanel";
+import { AiTutorPane } from "./AiTutorPane";
 
 type LeftTab = "theory" | "exercise" | "solution_viz" | "ai_tutor";
 
@@ -22,6 +23,8 @@ interface LeftPaneProps {
   exercises: ExerciseItem[];
   activeExercise: ExerciseItem;
   scaffolding: ScaffoldingKey;
+  code: string;
+  lastExecution: ExecuteResponse | null;
   isAdmin: boolean;
   onSelectExercise: (exerciseId: string) => void;
   onLoadCodeToEditor: (code: string) => void;
@@ -40,6 +43,8 @@ export function LeftPane({
   exercises,
   activeExercise,
   scaffolding,
+  code,
+  lastExecution,
   isAdmin,
   onSelectExercise,
   onLoadCodeToEditor,
@@ -79,7 +84,11 @@ export function LeftPane({
       {/* Nội dung Tab */}
       <div
         ref={scrollContainerRef}
-        className="flex-1 overflow-y-auto p-4 text-sm leading-relaxed text-[#E6EDF3]"
+        className={`flex-1 min-h-0 text-sm leading-relaxed text-[#E6EDF3] ${
+          activeTab === "ai_tutor"
+            ? "overflow-hidden p-0"
+            : "overflow-y-auto p-4"
+        }`}
       >
         {activeTab === "theory" && (
           <TheoryViewer
@@ -131,20 +140,15 @@ export function LeftPane({
         )}
 
         {activeTab === "ai_tutor" && (
-          <div className="space-y-3">
-            <div className="border-b border-[#30363D] pb-2.5 flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-[#38BDF8]" />
-              <h2 className="text-sm font-semibold">
-                AI Tutor ET2100 (Gemini)
-              </h2>
-            </div>
-            <p className="text-xs text-[#8B949E]">
-              Trợ giảng AI bám sát bài học{" "}
-              <span className="text-[#E6EDF3] font-medium">{lesson.title}</span>
-              , đọc code C/C++ hiện tại và giải thích lỗi biên dịch sẽ được kết nối
-              qua <code>@google/genai</code> ở Phiên 6.
-            </p>
-          </div>
+          <AiTutorPane
+            chapter={chapter}
+            lesson={lesson}
+            activeExercise={activeExercise}
+            scaffolding={scaffolding}
+            code={code}
+            lastExecution={lastExecution}
+            onLoadCodeToEditor={onLoadCodeToEditor}
+          />
         )}
       </div>
     </section>

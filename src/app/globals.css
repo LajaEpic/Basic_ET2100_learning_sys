@@ -79,3 +79,13 @@ body {
   background-color: rgba(22, 27, 34, 0.72);
   opacity: 0.72;
 }
+
+.et2100-editable-line {
+  background-color: rgba(56, 189, 248, 0.06);
+  border-left: 2px solid rgba(56, 189, 248, 0.55);
+}
+
+.et2100-marker-line {
+  background-color: rgba(22, 27, 34, 0.88);
+  opacity: 0.6;
+}

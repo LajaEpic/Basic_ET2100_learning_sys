@@ -11,6 +11,24 @@ export interface ExerciseBlank {
   answer: string;
 }
 
+export interface ExerciseCheckpoint {
+  id: string;
+  title: string;
+  description: string;
+  requiredPatterns?: string[];
+  patternHint?: string;
+  testCase?: {
+    input: string;
+    expectedOutput: string;
+  };
+}
+
+export interface ExerciseProgressiveHint {
+  tier: 1 | 2 | 3;
+  label: string;
+  content: string;
+}
+
 export interface ExerciseScaffolding {
   level1_fill_blank: {
     starterCode: string;
@@ -18,11 +36,11 @@ export interface ExerciseScaffolding {
   };
   level2_checkpoints: {
     starterCode: string;
-    checkpoints: string[];
+    checkpoints: (string | ExerciseCheckpoint)[];
   };
   level3_progressive_hints: {
     starterCode: string;
-    hints: string[];
+    hints: (string | ExerciseProgressiveHint)[];
   };
 }
 

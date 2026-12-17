@@ -8,12 +8,14 @@ import {
   FileCode2,
   Search,
   X,
+  CheckCircle2,
 } from "lucide-react";
 import type { CurriculumChapter } from "@/data/curriculum";
 
 interface SidebarProps {
   chapters: CurriculumChapter[];
   activeLessonId: string;
+  completedLessonIds: string[];
   onSelectLesson: (lessonId: string) => void;
   isAdmin: boolean;
 }
@@ -29,10 +31,19 @@ function normalizeText(input: string): string {
 export function Sidebar({
   chapters,
   activeLessonId,
+  completedLessonIds,
   onSelectLesson,
   isAdmin,
 }: SidebarProps) {
   const [query, setQuery] = useState("");
+  const totalLessons = useMemo(
+    () => chapters.reduce((sum, ch) => sum + ch.lessons.length, 0),
+    [chapters]
+  );
+  const completedSet = useMemo(
+    () => new Set(completedLessonIds),
+    [completedLessonIds]
+  );
   const [expanded, setExpanded] = useState<Record<number, boolean>>({
     1: true,
     2: true,
@@ -77,9 +88,17 @@ export function Sidebar({
           <BookOpen className="w-3.5 h-3.5 text-[#38BDF8]" />
           <span>Giáo trình ET2100</span>
         </div>
-        <span className="text-[10px] font-mono text-[#8B949E] border border-[#30363D] px-1.5 py-0.5 rounded-[2px]">
-          {isAdmin ? "ADMIN" : "HUST"}
-        </span>
+        <div className="flex items-center gap-1.5">
+          <span
+            title="Số bài lý thuyết đã đánh dấu hoàn thành"
+            className="text-[10px] font-mono text-[#3FB950] border border-[#2EA043]/40 bg-[#2EA043]/10 px-1.5 py-0.5 rounded-[2px]"
+          >
+            {completedLessonIds.length}/{totalLessons}
+          </span>
+          <span className="text-[10px] font-mono text-[#8B949E] border border-[#30363D] px-1.5 py-0.5 rounded-[2px]">
+            {isAdmin ? "ADMIN" : "HUST"}
+          </span>
+        </div>
       </div>
 
       {/* Ô tìm nhanh bài học */}
@@ -156,24 +175,30 @@ export function Sidebar({
                   <div className="pb-1">
                     {ch.lessons.map((lesson) => {
                       const active = lesson.id === activeLessonId;
+                      const done = completedSet.has(lesson.id);
                       return (
                         <button
                           key={lesson.id}
                           type="button"
                           title={lesson.title}
                           onClick={() => onSelectLesson(lesson.id)}
-                          className={`w-full pl-7 pr-3 py-1.5 flex items-center gap-2 text-left text-xs transition-colors cursor-pointer border-l-2 ${
+                          className={`w-full pl-7 pr-3 py-1.5 flex items-center justify-between gap-2 text-left text-xs transition-colors cursor-pointer border-l-2 ${
                             active
                               ? "bg-[#38BDF8]/10 border-[#38BDF8] text-[#E6EDF3] font-medium"
                               : "border-transparent text-[#8B949E] hover:text-[#E6EDF3] hover:bg-[#1F242C]/60"
                           }`}
                         >
-                          <FileCode2
-                            className={`w-3.5 h-3.5 shrink-0 ${
-                              active ? "text-[#38BDF8]" : "opacity-80"
-                            }`}
-                          />
-                          <span className="truncate">{lesson.title}</span>
+                          <span className="flex items-center gap-2 min-w-0">
+                            <FileCode2
+                              className={`w-3.5 h-3.5 shrink-0 ${
+                                active ? "text-[#38BDF8]" : "opacity-80"
+                              }`}
+                            />
+                            <span className="truncate">{lesson.title}</span>
+                          </span>
+                          {done && (
+                            <CheckCircle2 className="w-3.5 h-3.5 text-[#3FB950] shrink-0" />
+                          )}
                         </button>
                       );
                     })}

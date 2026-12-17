@@ -1,13 +1,13 @@
 <!-- LIVE_STATUS_START -->
-- **Phiên hiện tại**: Phiên 5 đã hoàn tất 100% (5A & 5B) — Sẵn sàng Phiên 6 (Hệ thống bài tập Ôm sát 3 cấp, Gemini AI Tutor & Admin `Laja`)
-- **Task đang làm dở**: Không có (đã hoàn thành 8/8 tasks của Phiên 5)
+- **Phiên hiện tại**: Phiên 6 đã hoàn tất 100% — Sẵn sàng Phiên 7 (Ngân hàng bài tập ET2100 đầy đủ, Hoàn thiện & Deploy)
+- **Task đang làm dở**: Không có (đã hoàn thành 6/6 tasks của Phiên 6)
 - **File đang mở**: `docs/HANDOFF.md`
 - **Lỗi/Ngõ cụt cần tránh**:
   - Windows PowerShell chặn `npm.ps1`/`npx.ps1`: luôn dùng `npm.cmd` và `npx.cmd`.
   - File logo gốc ở thư mục root là `LajaOS_logo.webp` (WebP nền trong suốt), bản sao dùng trong web là `public/lajaos-logo.webp`.
   - Máy local cài `g++ 6.3.0 (MinGW.org)` chỉ hỗ trợ tới `-std=c++14` (không dùng cú pháp chỉ có ở C++17 như `if constexpr`, structured bindings khi viết `et2100_viz.h` ở Phiên 5).
-- **Tổng tiến độ dự án**: `72%` (33/46 tasks hoàn thành)
-- **Tiến độ từng phiên**: Phiên 1: `100%` | Phiên 2: `100%` | Phiên 3: `100%` | Phiên 4: `100%` | Phiên 5: `100%` | Phiên 6: `0%` | Phiên 7: `0%`
+- **Tổng tiến độ dự án**: `91%` (39/43 tasks hoàn thành)
+- **Tiến độ từng phiên**: Phiên 1: `100%` | Phiên 2: `100%` | Phiên 3: `100%` | Phiên 4: `100%` | Phiên 5: `100%` | Phiên 6: `100%` | Phiên 7: `0%`
 <!-- LIVE_STATUS_END -->
 
 # Tiến độ Dự án ET2100 Learning IDE (HUST)
@@ -55,26 +55,23 @@
 - [x] (5B.3) Đồng bộ 2 chiều highlight dòng đang chạy + mũi tên `glyphMargin` trên Monaco Editor (`CodeEditor.tsx` & `globals.css`) (Đã bật `glyphMargin`, `deltaDecorations` + `.et2100-debug-glyph`, tự xóa highlight khi sửa code / Reset / tắt Visual / đổi bài)
 - [x] (5B.4) Kiểm thử `tsc --noEmit`, `eslint`, luồng thực tế trên `dev` server (Mảng/Stack/DSLK/Đệ quy/CE), commit & đồng bộ `PROGRESS.md` (Phiên 5 = 100%) + `HANDOFF.md` (Pass: `tsc` 0 lỗi, `eslint` 0 lỗi, kiểm thử trình duyệt `http://localhost:3001` đạt 100% các luồng Toggle Visual, Mức 1/2, đa cấu trúc & highlight Monaco)
 
-## Phiên 6: Chế độ Ôm sát 3 cấp, AI Tutor (`@google/genai`), `localStorage` & Quyền Admin `Laja`
-- [ ] Tạo bộ bài tập Chương 1–3 trong `src/data/exercises/` (đủ 3 cấp Ôm sát + `solutionTrace`)
-- [ ] Tạo bộ bài tập Chương 4–7 trong `src/data/exercises/` (đủ 3 cấp Ôm sát + `solutionTrace`)
-- [ ] Xây dựng UI tab `Bài tập` và bộ chọn cấp độ Ôm sát (`Điền khuyết` / `Checkpoint` / `Gợi ý mở dần`)
-- [ ] Xây dựng trình chấm test case tự động (public & hidden) hiển thị tại tab `Test Cases`
-- [ ] Hoàn thiện tab `Lời giải & Visual` phát lại `solutionTrace` kèm giải thích từng bước
-- [ ] Xây dựng API route `/api/tutor` sử dụng `@google/genai` nhận ngữ cảnh bài học, code và lỗi biên dịch
-- [ ] Xây dựng giao diện chat trong tab `AI Tutor` (render Markdown + KaTeX + code block)
-- [ ] Lưu tiến độ hoàn thành bài, code nháp và cấp độ Ôm sát vào `localStorage`
-- [ ] Áp dụng phân quyền Admin `Laja` (mở khóa toàn bộ bài, xem hidden test & lời giải nhanh)
+## Phiên 6: Chế độ Ôm sát 3 cấp, Gemini AI Tutor & Hệ thống Lưu trữ độc lập + Admin `Laja`
+- [x] (6.1) Cập nhật schema & dữ liệu 3 cấp Ôm sát đầy đủ (Điền khuyết, Chia chặng, 3 nấc Gợi ý) cho 3 bài tập mẫu (`src/data/exercises/`) (Đã nâng cấp `types.ts`, `index.ts` và 3 JSON `basic`/`medium`/`advanced`)
+- [x] (6.2) Hoàn thiện Chế độ Ôm sát 3 cấp trong IDE (`CodeEditor.tsx`, `RightPane.tsx`, `ExercisePanel.tsx`): khóa vùng `EDIT`, thanh Chia chặng có kiểm tra chặng, 3 nút gợi ý tuần tự & giữ nháp riêng từng cấp (Đã hoàn thiện khóa vùng `EDIT_START/END`, thanh Chia chặng có kiểm tra chặng qua `/api/execute`, 3 nấc gợi ý tuần tự & huy hiệu tiến độ)
+- [x] (6.3) Xây dựng API streaming `/api/ai-tutor` (`@google/genai`, fallback an toàn khi thiếu key) & UI `AiTutorPane.tsx` (Markdown + KaTeX, chip ngữ cảnh IDE, 4 nút thao tác nhanh) (Đã tạo `/api/ai-tutor`, `AiTutorPane.tsx` & nối vào `LeftPane.tsx`)
+- [x] (6.4) Xây dựng `progressStore.ts` + React Context (`localStorage` độc lập, Export/Import JSON, đánh dấu hoàn thành lý thuyết/bài tập, lưu nháp theo bài & cấp Ôm sát) (Đã tạo `src/lib/storage/progressState.ts` và `src/lib/storage/progressStore.ts`)
+- [x] (6.5) Xây dựng đồng bộ Admin mã `Laja` (`/api/admin-sync`, `adminAdapter.ts` 2 chế độ Local file / GitHub Gist, `AdminModal.tsx`, `TopBar.tsx` badge + sync status + `.env.example`) (Đã tạo `adminAdapter.ts`, `/api/admin-sync`, cập nhật `AdminModal`, `TopBar`, `Sidebar`, `TheoryViewer`, `IdeShell` & `.env.example`)
+- [x] (6.6) Kiểm thử `tsc --noEmit`, API `/api/admin-sync` & `/api/ai-tutor`, `npm.cmd run dev`, commit & đồng bộ `PROGRESS.md` + `HANDOFF.md` (Pass: `tsc` 0 lỗi, `eslint` 0 lỗi, `/` 200, `/api/admin-sync` 401/200 + `data/admin-state.json`, `/api/ai-tutor` 200 fallback an toàn)
 
-## Phiên 7: Hoàn thiện, Tối ưu & Kiểm thử End-to-End
-- [ ] Bổ sung phím tắt IDE (`Ctrl+Enter` Run, chuyển tab nhanh) và rà soát độ phản hồi UI
-- [ ] Kiểm thử luồng đầy đủ: chọn bài → điền code → Run/Submit → xem Visual → hỏi AI Tutor
-- [ ] Rà soát lỗi TypeScript (`npx.cmd tsc --noEmit`) và build production (`npm.cmd run build`)
-- [ ] Chạy `npm.cmd run progress` đạt 100%, cập nhật `docs/HANDOFF.md` hoàn tất dự án
+## Phiên 7: Ngân hàng bài tập ET2100 đầy đủ, Hoàn thiện & Deploy
+- [ ] (7.1) Xây dựng bộ bài tập Chương 1–7 đầy đủ trong `src/data/exercises/` (đủ 3 cấp Ôm sát + `solutionTrace`)
+- [ ] (7.2) Bổ sung phím tắt IDE (`Ctrl+Enter` Run, chuyển tab nhanh) và rà soát độ phản hồi UI
+- [ ] (7.3) Kiểm thử luồng đầy đủ: chọn bài → điền code → Run/Submit → xem Visual → hỏi AI Tutor
+- [ ] (7.4) Rà soát `npx.cmd tsc --noEmit`, build production (`npm.cmd run build`), Deploy & chạy `npm.cmd run progress` đạt 100%
 
 <!-- AUTO_TELEMETRY_START -->
-- **Cập nhật lần cuối**: 2026-12-17 19:45:14
-- **Commit gần nhất**: e0b4a14 - feat(session-4): upgrade Monaco C++ editor, hybrid compiler /api/execute and test judging UI (2026-12-17 19:00:22 +0700)
+- **Cập nhật lần cuối**: 2026-12-17 20:23:41
+- **Commit gần nhất**: ee7c125 - feat(session-5): complete C++ trace engine, Toggle Visual, UserCodeVisualizer and Monaco sync (2026-12-17 19:45:22 +0700)
 - **Số bài học (`src/data/curriculum/`)**: 16
 - **Số bài tập (`src/data/exercises/`)**: 3
 <!-- AUTO_TELEMETRY_END -->
