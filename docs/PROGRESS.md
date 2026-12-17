@@ -1,13 +1,13 @@
 <!-- LIVE_STATUS_START -->
-- **Phiên hiện tại**: Phiên 2A đã hoàn tất — Sẵn sàng Phiên 2B (Render tab `Lý thuyết` & nối Sidebar/Breadcrumb)
-- **Task đang làm dở**: Không có (đã xong 3/5 tasks trích xuất dữ liệu của Phiên 2)
-- **File đang mở**: `src/data/curriculum/index.ts`
+- **Phiên hiện tại**: Phiên 2B đã hoàn tất — Sẵn sàng Phiên 3 (Visual Engine `ExecutionTrace` Mức 1 & Mức 2)
+- **Task đang làm dở**: Không có (đã hoàn thành 5/5 tasks của Phiên 2)
+- **File đang mở**: `src/components/ide/TheoryViewer.tsx`
 - **Lỗi/Ngõ cụt cần tránh**:
   - Windows PowerShell chặn `npm.ps1`/`npx.ps1`: luôn dùng `npm.cmd` và `npx.cmd`.
   - File logo gốc ở thư mục root là `LajaOS_logo.webp` (WebP nền trong suốt), bản sao dùng trong web là `public/lajaos-logo.webp`.
   - `g++.exe` local hiện lỗi `{Illegal System DLL Relocation}` trên máy hiện tại — Phiên 4 cần bật sẵn cloud fallback (Wandbox/OnlineCompiler.io).
-- **Tổng tiến độ dự án**: `15%` (5/33 tasks hoàn thành)
-- **Tiến độ từng phiên**: Phiên 1: `100%` | Phiên 2: `0%` | Phiên 3: `0%` | Phiên 4: `0%` | Phiên 5: `0%` | Phiên 6: `0%` | Phiên 7: `0%`
+- **Tổng tiến độ dự án**: `30%` (10/33 tasks hoàn thành)
+- **Tiến độ từng phiên**: Phiên 1: `100%` | Phiên 2: `100%` | Phiên 3: `0%` | Phiên 4: `0%` | Phiên 5: `0%` | Phiên 6: `0%` | Phiên 7: `0%`
 <!-- LIVE_STATUS_END -->
 
 # Tiến độ Dự án ET2100 Learning IDE (HUST)
@@ -23,8 +23,8 @@
 - [x] Trích xuất Chương 1 & Chương 2 (`W1`, `W2`, `W3`, `W5`) thành JSON bài học trong `src/data/curriculum/` (Đã tạo 6 bài: `ch1-overview-storage`, `ch1-complexity-analysis`, `ch2-array-sequential`, `ch2-linked-list`, `ch2-stack`, `ch2-queue`)
 - [x] Trích xuất Chương 3 & Chương 4 (`W7`, `W8-9`) thành JSON bài học trong `src/data/curriculum/` (Đã tạo 4 bài: `ch3-recursion-fundamentals`, `ch3-recursion-backtracking`, `ch4-tree-binary-tree`, `ch4-bst-balanced-tree`)
 - [x] Trích xuất Chương 5, 6, 7 (`W12`, `W13`, `W15`) thành JSON bài học trong `src/data/curriculum/` (Đã tạo 6 bài: `ch5-basic-sorting`, `ch5-advanced-sorting`, `ch6-searching-kmp`, `ch6-hashing`, `ch7-graph-traversal`, `ch7-graph-algorithms`)
-- [ ] Xây dựng component render tab `Lý thuyết` hỗ trợ Markdown, bảng độ phức tạp và công thức toán KaTeX
-- [ ] Nối dữ liệu `src/data/curriculum/` vào Sidebar và Breadcrumb của IDE
+- [x] Xây dựng component render tab `Lý thuyết` hỗ trợ Markdown, bảng độ phức tạp và công thức toán KaTeX (`src/components/ide/TheoryViewer.tsx`, `LeftPane.tsx`)
+- [x] Nối dữ liệu `src/data/curriculum/` vào Sidebar và Breadcrumb của IDE (`Sidebar.tsx`, `TopBar.tsx`, `RightPane.tsx`, `IdeShell.tsx`)
 
 ## Phiên 3: Engine Trực quan hóa `ExecutionTrace` (Mức 1 & Mức 2)
 - [ ] Định nghĩa TypeScript types chuẩn cho `ExecutionTrace`, `TraceStep` và `StructureSnapshot`
@@ -60,8 +60,8 @@
 - [ ] Chạy `npm.cmd run progress` đạt 100%, cập nhật `docs/HANDOFF.md` hoàn tất dự án
 
 <!-- AUTO_TELEMETRY_START -->
-- **Cập nhật lần cuối**: 2026-12-17 17:39:41
-- **Commit gần nhất**: bdabe13 - chore(session-1): init ET2100 IDE shell, rules, skills, and progress system (2026-12-17 17:39:33 +0700)
-- **Số bài học (`src/data/curriculum/`)**: 0
+- **Cập nhật lần cuối**: 2026-12-17 18:07:43
+- **Commit gần nhất**: 731fae3 - feat(session-2a): extract ET2100 curriculum JSON and raw exercises from 9 PDFs (2026-12-17 18:02:06 +0700)
+- **Số bài học (`src/data/curriculum/`)**: 16
 - **Số bài tập (`src/data/exercises/`)**: 0
 <!-- AUTO_TELEMETRY_END -->

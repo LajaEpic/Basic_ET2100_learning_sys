@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { PanelGroup, Panel, PanelResizeHandle } from "react-resizable-panels";
 import {
@@ -12,7 +12,12 @@ import {
   FlaskConical,
   Cpu,
 } from "lucide-react";
-import type { LessonOutline, ScaffoldingLevel } from "@/data/et2100-outline";
+import type { CurriculumLesson } from "@/data/curriculum";
+
+export type ScaffoldingLevel =
+  | "level1_fill_blank"
+  | "level2_checkpoints"
+  | "level3_progressive_hints";
 
 const MonacoEditor = dynamic(() => import("@monaco-editor/react"), {
   ssr: false,
@@ -26,7 +31,7 @@ const MonacoEditor = dynamic(() => import("@monaco-editor/react"), {
 type BottomTab = "test_cases" | "my_visual" | "console";
 
 interface RightPaneProps {
-  lesson: LessonOutline;
+  lesson: CurriculumLesson;
   scaffolding: ScaffoldingLevel;
   onChangeScaffolding: (level: ScaffoldingLevel) => void;
   code: string;
@@ -51,6 +56,12 @@ export function RightPane({
   const [consoleLog, setConsoleLog] = useState<string>(
     `[LajaOS IDE] Sẵn sàng biên dịch C/C++ cho bài: ${lesson.title}`
   );
+
+  useEffect(() => {
+    setConsoleLog(
+      `[LajaOS IDE] Đã nạp starterCode cho bài: ${lesson.title} (${lesson.id})`
+    );
+  }, [lesson.id, lesson.title]);
 
   const handleRun = () => {
     setBottomTab("console");
@@ -219,7 +230,7 @@ export function RightPane({
               <div className="font-medium text-[#E6EDF3]">
                 Visual Code của tôi · Cấu trúc:{" "}
                 <span className="text-[#38BDF8] font-mono">
-                  {lesson.structureType}
+                  {lesson.visualConfig.structureType}
                 </span>
               </div>
               <p>

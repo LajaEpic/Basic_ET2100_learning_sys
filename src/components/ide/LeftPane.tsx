@@ -1,22 +1,23 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   BookText,
   Code2,
   PlaySquare,
   Bot,
-  FileText,
   Sparkles,
 } from "lucide-react";
-import type { ChapterOutline, LessonOutline } from "@/data/et2100-outline";
+import type { CurriculumChapter, CurriculumLesson } from "@/data/curriculum";
+import { TheoryViewer } from "./TheoryViewer";
 
 type LeftTab = "theory" | "exercise" | "solution_viz" | "ai_tutor";
 
 interface LeftPaneProps {
-  chapter: ChapterOutline;
-  lesson: LessonOutline;
+  chapter: CurriculumChapter;
+  lesson: CurriculumLesson;
   isAdmin: boolean;
+  onLoadCodeToEditor: (code: string) => void;
 }
 
 const TABS: { id: LeftTab; label: string; icon: typeof BookText }[] = [
@@ -26,8 +27,18 @@ const TABS: { id: LeftTab; label: string; icon: typeof BookText }[] = [
   { id: "ai_tutor", label: "AI Tutor", icon: Bot },
 ];
 
-export function LeftPane({ chapter, lesson, isAdmin }: LeftPaneProps) {
+export function LeftPane({
+  chapter,
+  lesson,
+  isAdmin,
+  onLoadCodeToEditor,
+}: LeftPaneProps) {
   const [activeTab, setActiveTab] = useState<LeftTab>("theory");
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    scrollContainerRef.current?.scrollTo({ top: 0 });
+  }, [lesson.id]);
 
   return (
     <section className="h-full flex flex-col bg-[#0D1117] min-w-0">
@@ -55,39 +66,17 @@ export function LeftPane({ chapter, lesson, isAdmin }: LeftPaneProps) {
       </div>
 
       {/* Nội dung Tab */}
-      <div className="flex-1 overflow-y-auto p-4 text-sm leading-relaxed text-[#E6EDF3]">
+      <div
+        ref={scrollContainerRef}
+        className="flex-1 overflow-y-auto p-4 text-sm leading-relaxed text-[#E6EDF3]"
+      >
         {activeTab === "theory" && (
-          <div className="space-y-4">
-            <div className="border-b border-[#30363D] pb-3">
-              <div className="text-[11px] font-mono text-[#38BDF8] mb-1">
-                CHƯƠNG {chapter.chapter} · {lesson.sourceRef}
-              </div>
-              <h1 className="text-base font-semibold text-[#E6EDF3]">
-                {lesson.title}
-              </h1>
-              <p className="mt-1.5 text-xs text-[#8B949E]">{lesson.summary}</p>
-            </div>
-
-            <div className="border border-[#30363D] bg-[#161B22] rounded-[3px] p-3">
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-[#E6EDF3] mb-1.5">
-                <FileText className="w-3.5 h-3.5 text-[#38BDF8]" />
-                <span>Tài liệu nguồn ET2100 (Sources_gốc)</span>
-              </div>
-              <ul className="list-disc list-inside text-xs text-[#8B949E] font-mono space-y-0.5">
-                {chapter.sourceFiles.map((file) => (
-                  <li key={file}>{file}</li>
-                ))}
-              </ul>
-              <p className="mt-2.5 text-xs text-[#8B949E]">
-                Nội dung lý thuyết chi tiết (khái niệm, ký pháp, bảng độ phức tạp
-                KaTeX và kiến thức nền bổ sung) sẽ được nạp từ{" "}
-                <code className="text-[#E6EDF3] font-mono">
-                  src/data/curriculum/
-                </code>{" "}
-                ở Phiên 2.
-              </p>
-            </div>
-          </div>
+          <TheoryViewer
+            chapter={chapter}
+            lesson={lesson}
+            onLoadCodeToEditor={onLoadCodeToEditor}
+            onOpenVisual={() => setActiveTab("solution_viz")}
+          />
         )}
 
         {activeTab === "exercise" && (
@@ -118,7 +107,7 @@ export function LeftPane({ chapter, lesson, isAdmin }: LeftPaneProps) {
           <div className="space-y-3">
             <div className="border-b border-[#30363D] pb-2.5 flex items-center justify-between">
               <h2 className="text-sm font-semibold">
-                Lời giải mẫu & Trình mô phỏng ({lesson.structureType})
+                Lời giải mẫu & Trình mô phỏng ({lesson.visualConfig.structureType})
               </h2>
               {isAdmin && (
                 <span className="text-[11px] font-mono px-2 py-0.5 border border-[#2EA043]/50 bg-[#2EA043]/15 text-[#3FB950] rounded-[2px]">
@@ -129,8 +118,10 @@ export function LeftPane({ chapter, lesson, isAdmin }: LeftPaneProps) {
             <p className="text-xs text-[#8B949E]">
               Engine phát lại từng bước <code>ExecutionTrace</code> (Mức 1:
               Biến & Call Stack; Mức 2: Cấu trúc{" "}
-              <code className="text-[#38BDF8]">{lesson.structureType}</code>) sẽ
-              hoạt động tại đây ở Phiên 3.
+              <code className="text-[#38BDF8]">
+                {lesson.visualConfig.structureType}
+              </code>
+              ) sẽ hoạt động tại đây ở Phiên 3.
             </p>
           </div>
         )}

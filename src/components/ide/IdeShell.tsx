@@ -2,11 +2,15 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { PanelGroup, Panel, PanelResizeHandle } from "react-resizable-panels";
-import { ET2100_CHAPTERS, type ScaffoldingLevel } from "@/data/et2100-outline";
+import {
+  CURRICULUM_CHAPTERS,
+  getChapterByLessonId,
+  getLessonById,
+} from "@/data/curriculum";
 import { TopBar } from "./TopBar";
 import { Sidebar } from "./Sidebar";
 import { LeftPane } from "./LeftPane";
-import { RightPane } from "./RightPane";
+import { RightPane, type ScaffoldingLevel } from "./RightPane";
 import { AdminModal } from "./AdminModal";
 
 const ADMIN_STORAGE_KEY = "et2100_admin_mode";
@@ -14,7 +18,7 @@ const ADMIN_STORAGE_KEY = "et2100_admin_mode";
 export function IdeShell() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [activeLessonId, setActiveLessonId] = useState(
-    ET2100_CHAPTERS[0].lessons[0].id
+    CURRICULUM_CHAPTERS[0].lessons[0].id
   );
   const [scaffolding, setScaffolding] =
     useState<ScaffoldingLevel>("level1_fill_blank");
@@ -22,17 +26,14 @@ export function IdeShell() {
   const [adminModalOpen, setAdminModalOpen] = useState(false);
 
   const { chapter, lesson } = useMemo(() => {
-    for (const ch of ET2100_CHAPTERS) {
-      const found = ch.lessons.find((l) => l.id === activeLessonId);
-      if (found) return { chapter: ch, lesson: found };
-    }
-    return {
-      chapter: ET2100_CHAPTERS[0],
-      lesson: ET2100_CHAPTERS[0].lessons[0],
-    };
+    const foundLesson =
+      getLessonById(activeLessonId) ?? CURRICULUM_CHAPTERS[0].lessons[0];
+    const foundChapter =
+      getChapterByLessonId(foundLesson.id) ?? CURRICULUM_CHAPTERS[0];
+    return { chapter: foundChapter, lesson: foundLesson };
   }, [activeLessonId]);
 
-  const [code, setCode] = useState(lesson.starterSnippets[scaffolding]);
+  const [code, setCode] = useState(lesson.starterCode);
 
   useEffect(() => {
     try {
@@ -45,18 +46,14 @@ export function IdeShell() {
 
   const handleSelectLesson = (lessonId: string) => {
     setActiveLessonId(lessonId);
-    for (const ch of ET2100_CHAPTERS) {
-      const found = ch.lessons.find((l) => l.id === lessonId);
-      if (found) {
-        setCode(found.starterSnippets[scaffolding]);
-        break;
-      }
+    const found = getLessonById(lessonId);
+    if (found) {
+      setCode(found.starterCode);
     }
   };
 
   const handleChangeScaffolding = (nextLevel: ScaffoldingLevel) => {
     setScaffolding(nextLevel);
-    setCode(lesson.starterSnippets[nextLevel]);
   };
 
   const handleUnlockAdmin = () => {
@@ -91,7 +88,7 @@ export function IdeShell() {
       <div className="flex-1 min-h-0 flex">
         {sidebarOpen && (
           <Sidebar
-            chapters={ET2100_CHAPTERS}
+            chapters={CURRICULUM_CHAPTERS}
             activeLessonId={lesson.id}
             onSelectLesson={handleSelectLesson}
             isAdmin={isAdmin}
@@ -101,7 +98,12 @@ export function IdeShell() {
         <main className="flex-1 min-w-0 h-full">
           <PanelGroup direction="horizontal" className="h-full w-full">
             <Panel defaultSize={44} minSize={24} className="min-w-0">
-              <LeftPane chapter={chapter} lesson={lesson} isAdmin={isAdmin} />
+              <LeftPane
+                chapter={chapter}
+                lesson={lesson}
+                isAdmin={isAdmin}
+                onLoadCodeToEditor={setCode}
+              />
             </Panel>
 
             <PanelResizeHandle className="w-[3px] bg-[#30363D] hover:bg-[#38BDF8] transition-colors cursor-col-resize" />

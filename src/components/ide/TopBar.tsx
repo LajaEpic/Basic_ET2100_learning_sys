@@ -36,19 +36,28 @@ export function TopBar({
           )}
         </button>
 
-        <div className="flex items-center gap-1.5 text-xs min-w-0 truncate">
+        <nav
+          aria-label="Breadcrumb"
+          className="flex items-center gap-1.5 text-xs min-w-0 truncate"
+        >
           <span className="font-mono font-semibold text-[#38BDF8] shrink-0">
             ET2100
           </span>
           <span className="text-[#484F58] shrink-0">/</span>
-          <span className="text-[#8B949E] truncate hidden sm:inline">
+          <span
+            title={chapterTitle}
+            className="text-[#8B949E] truncate hidden sm:inline max-w-[260px]"
+          >
             {chapterTitle}
           </span>
           <span className="text-[#484F58] hidden sm:inline shrink-0">/</span>
-          <span className="text-[#E6EDF3] font-medium truncate">
+          <span
+            title={lessonTitle}
+            className="text-[#E6EDF3] font-medium truncate"
+          >
             {lessonTitle}
           </span>
-        </div>
+        </nav>
       </div>
 
       {/* Phải: Branding LajaOS + Nút Admin */}
