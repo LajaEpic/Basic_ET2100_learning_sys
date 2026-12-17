@@ -1,13 +1,13 @@
 <!-- LIVE_STATUS_START -->
-- **Phiên hiện tại**: Phiên 2B đã hoàn tất — Sẵn sàng Phiên 3 (Visual Engine `ExecutionTrace` Mức 1 & Mức 2)
-- **Task đang làm dở**: Không có (đã hoàn thành 5/5 tasks của Phiên 2)
-- **File đang mở**: `src/components/ide/TheoryViewer.tsx`
+- **Phiên hiện tại**: Phiên 3A đã hoàn tất — Sẵn sàng Phiên 3B (Nạp kịch bản `ExecutionTrace` cho 16 bài học)
+- **Task đang làm dở**: Không có (đã hoàn thành 5/5 tasks của Phiên 3A)
+- **File đang mở**: `src/components/visualizer/VisualizerPlayer.tsx`
 - **Lỗi/Ngõ cụt cần tránh**:
   - Windows PowerShell chặn `npm.ps1`/`npx.ps1`: luôn dùng `npm.cmd` và `npx.cmd`.
   - File logo gốc ở thư mục root là `LajaOS_logo.webp` (WebP nền trong suốt), bản sao dùng trong web là `public/lajaos-logo.webp`.
   - `g++.exe` local hiện lỗi `{Illegal System DLL Relocation}` trên máy hiện tại — Phiên 4 cần bật sẵn cloud fallback (Wandbox/OnlineCompiler.io).
-- **Tổng tiến độ dự án**: `30%` (10/33 tasks hoàn thành)
-- **Tiến độ từng phiên**: Phiên 1: `100%` | Phiên 2: `100%` | Phiên 3: `0%` | Phiên 4: `0%` | Phiên 5: `0%` | Phiên 6: `0%` | Phiên 7: `0%`
+- **Tổng tiến độ dự án**: `44%` (15/34 tasks hoàn thành)
+- **Tiến độ từng phiên**: Phiên 1: `100%` | Phiên 2: `100%` | Phiên 3: `83%` | Phiên 4: `0%` | Phiên 5: `0%` | Phiên 6: `0%` | Phiên 7: `0%`
 <!-- LIVE_STATUS_END -->
 
 # Tiến độ Dự án ET2100 Learning IDE (HUST)
@@ -27,11 +27,12 @@
 - [x] Nối dữ liệu `src/data/curriculum/` vào Sidebar và Breadcrumb của IDE (`Sidebar.tsx`, `TopBar.tsx`, `RightPane.tsx`, `IdeShell.tsx`)
 
 ## Phiên 3: Engine Trực quan hóa `ExecutionTrace` (Mức 1 & Mức 2)
-- [ ] Định nghĩa TypeScript types chuẩn cho `ExecutionTrace`, `TraceStep` và `StructureSnapshot`
-- [ ] Xây dựng trình phát Step-by-Step (Play/Pause, Step Forward/Back, thanh tua, tốc độ, đồng bộ highlight dòng code)
-- [ ] Xây dựng bộ render Mức 1 (Biến cục bộ, Call Stack, Console trace)
-- [ ] Xây dựng bộ render Mức 2 cho `array`, `linked_list`, `stack`, `queue`
-- [ ] Xây dựng bộ render Mức 2 cho `tree` và `graph`
+- [x] (3A) Định nghĩa TypeScript types chuẩn cho `ExecutionTrace`, `TraceStep` và 6 `StructureSnapshot` (`src/lib/viz/types.ts`)
+- [x] (3A) Xây dựng trình phát `VisualizerPlayer` (Play/Pause, Step Back/Forward, Reset, timeline, tốc độ, Zoom/Pan & highlight code) kèm bộ render Mức 1 (Biến & Call Stack) (`src/components/visualizer/VisualizerPlayer.tsx`, `Level1Inspector.tsx`)
+- [x] (3A) Xây dựng 4 bộ SVG Renderer: `ArrayVisualizer`, `LinkedListVisualizer`, `StackQueueVisualizer`, `RecursionVisualizer` (`src/components/visualizer/renderers/`)
+- [x] (3A) Xây dựng 2 bộ SVG Renderer: `TreeVisualizer` (Binary/Expr/BST/AVL) và `GraphVisualizer` (có/vô hướng, trọng số, danh sách kề/aux) (`src/components/visualizer/renderers/`, `SnapshotRenderer.tsx`)
+- [x] (3A) Tạo `src/lib/viz/mockDemos.ts` kiểm thử 6 cấu trúc và xác minh `npx.cmd tsc --noEmit` 0 lỗi (`tsc` 0 lỗi, `eslint` 0 lỗi)
+- [ ] (3B) Tạo kịch bản `ExecutionTrace` cho 16 bài học và tích hợp `VisualizerPlayer` vào `LeftPane`/`RightPane`
 
 ## Phiên 4: Hybrid C/C++ Compiler & Macro `et2100_viz.h`
 - [ ] Tạo header C/C++ `et2100_viz.h` theo skill `cpp-viz-instrumentor`
@@ -60,8 +61,8 @@
 - [ ] Chạy `npm.cmd run progress` đạt 100%, cập nhật `docs/HANDOFF.md` hoàn tất dự án
 
 <!-- AUTO_TELEMETRY_START -->
-- **Cập nhật lần cuối**: 2026-12-17 18:07:43
-- **Commit gần nhất**: 731fae3 - feat(session-2a): extract ET2100 curriculum JSON and raw exercises from 9 PDFs (2026-12-17 18:02:06 +0700)
+- **Cập nhật lần cuối**: 2026-12-17 18:19:54
+- **Commit gần nhất**: bda8f0f - feat(session-2b): build TheoryViewer Markdown+KaTeX and wire curriculum to IDE (2026-12-17 18:07:47 +0700)
 - **Số bài học (`src/data/curriculum/`)**: 16
 - **Số bài tập (`src/data/exercises/`)**: 0
 <!-- AUTO_TELEMETRY_END -->
