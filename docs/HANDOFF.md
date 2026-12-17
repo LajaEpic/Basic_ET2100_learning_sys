@@ -1,19 +1,19 @@
 # HANDOFF — Bàn giao Phiên
 
-- **Phiên vừa xong**: Phiên 3B — Bộ sinh `ExecutionTrace` động cho 16 bài học & tích hợp vào IDE (`Phiên 3: 100%`)
-- **Phiên tiếp theo**: Phiên 4 — Hybrid C/C++ Compiler (`g++` local + Wandbox/OnlineCompiler.io fallback) & Macro `et2100_viz.h`
-- **Kiến trúc Bộ sinh Visual (`src/lib/viz/`)**:
-  - Ánh xạ 100% 16 bài học: [`src/lib/viz/lessonVisualRegistry.ts`](src/lib/viz/lessonVisualRegistry.ts) (`getLessonVisualSpec`, `getUnmappedLessonIds`)
-  - Helper ghi bước & parser đầu vào: [`src/lib/viz/generators/helpers.ts`](src/lib/viz/generators/helpers.ts) (`MAX_TRACE_STEPS = 120`, `parseNumberList`, `parseGraphInput`, `createTraceRecorder`)
-  - Chương 1–3: [`ch1Algorithms.ts`](src/lib/viz/generators/ch1Algorithms.ts), [`ch2LinearStructures.ts`](src/lib/viz/generators/ch2LinearStructures.ts), [`ch3Recursion.ts`](src/lib/viz/generators/ch3Recursion.ts)
-  - Chương 4–7: [`ch4Trees.ts`](src/lib/viz/generators/ch4Trees.ts), [`ch5Sorting.ts`](src/lib/viz/generators/ch5Sorting.ts), [`ch6SearchHash.ts`](src/lib/viz/generators/ch6SearchHash.ts), [`ch7Graphs.ts`](src/lib/viz/generators/ch7Graphs.ts)
-- **Tích hợp UI IDE**:
-  - [`src/components/visualizer/LessonVisualWorkbench.tsx`](src/components/visualizer/LessonVisualWorkbench.tsx): thanh chọn thao tác, nhập dữ liệu mẫu tùy chỉnh, nút `Chạy mô phỏng` & `VisualizerPlayer` (tự reset khi đổi `lessonId`, hủy timer sạch).
-  - Đã nhúng vào [`TheoryViewer.tsx`](src/components/ide/TheoryViewer.tsx) (mục `04`), [`LeftPane.tsx`](src/components/ide/LeftPane.tsx) (`Lời giải & Visual`), và [`RightPane.tsx`](src/components/ide/RightPane.tsx) (`Visual Code của tôi`).
-  - Đã xóa `src/lib/viz/mockDemos.ts`.
-- **Trạng thái kiểm thử Phiên 3B**:
-  - `npx.cmd tsc --noEmit`: Pass (0 lỗi); `npx.cmd eslint src`: Pass (0 lỗi).
-  - `npm.cmd run dev` (HTTP 200): đã kiểm thử trực tiếp trên trình duyệt (chuyển bài, nhập dãy `30, 20, 40, 10, 25, 50, 45` chạy AVL xoay RL, Dijkstra, không lỗi console/hydration).
-- **Lưu ý Phiên 4**:
-  - `g++.exe` local lỗi `{Illegal System DLL Relocation}` trên máy hiện tại → `/api/compile` cần phát hiện lỗi môi trường và fallback sang cloud compiler.
-  - Chuẩn marker stdout: `<<<ET2100_TRACE_START>>>` ... NDJSON `TraceStep` ... `<<<ET2100_TRACE_END>>>` (`MAX_VIZ_STEPS = 300`).
+- **Phiên vừa xong**: Phiên 4 — Monaco Editor C/C++, Backend Biên dịch Hybrid & Hệ thống Chấm Test Case (`Phiên 4: 100%`)
+- **Phiên tiếp theo**: Phiên 5 — Visual Code người dùng (`et2100_viz.h`), Bộ bài tập đầy đủ & `solutionTrace`
+- **Editor C/C++ ([`CodeEditor.tsx`](src/components/editor/CodeEditor.tsx))**:
+  - Theme `"et2100-dark"` (`#0D1117` / `#161B22`), phím tắt `Ctrl+Enter` (`onRun`) & `Ctrl+Shift+Enter` (`onSubmit`).
+  - Props sẵn sàng cho Phiên 5 & 6: `highlightedLine?: number | null`, `lockedRanges?: LockedRange[]`, `enforceEditMarkers?: boolean` (khóa ngoài `// [EDIT_START]`..`// [EDIT_END]`), `diagnostics?: EditorDiagnostic[]` (`setModelMarkers`), và ref `jumpToLine(line, column)`.
+- **Backend Biên dịch Hybrid (`src/lib/compiler/` & [`route.ts`](src/app/api/execute/route.ts))**:
+  - `POST /api/execute` nhận `{ code, testCases?, customInput?, timeoutMs? }` → trả `{ status: 'AC'|'WA'|'TLE'|'CE'|'RE', engineUsed: 'local-g++'|'onlinecompiler'|'wandbox', cppStandard, compileError?, errorLine?, diagnostics?, score, maxScore, totalRuntimeMs, results, stdout?, stderr?, fallbackNotice? }`.
+  - `COMPILER_MODE` (`auto` | `local` | `online`, cấu hình mẫu trong [`.env.example`](.env.example)): Local `g++` tự dò version (`< 7` dùng `-std=c++14`, `>= 7` dùng `-std=c++17`), TLE 2000ms diệt cây tiến trình qua `taskkill /pid <pid> /T /F`; Online ưu tiên `OnlineCompiler.io` (khi có `ONLINECOMPILER_API_KEY`) và tự fallback sang `Wandbox`.
+  - Chuẩn hóa output (`\r\n` → `\n`, trim cuối dòng và dòng trống cuối) trong [`utils.ts`](src/lib/compiler/utils.ts).
+- **UI & Dữ liệu kiểm thử**:
+  - [`RightPane.tsx`](src/components/ide/RightPane.tsx): Tab `Test Cases` (Custom Input, điểm số, ẩn chi tiết hidden test khi chưa Admin `Laja`, nhãn engine) & Tab `Console` (nút nhảy tới dòng lỗi).
+  - [`ExercisePanel.tsx`](src/components/ide/ExercisePanel.tsx) & `src/data/exercises/`: 3 bài mẫu (`ex-ch2-array-even.json`, `ex-ch2-linked-list-sum.json`, `ex-ch3-recursion-fibo.json`).
+- **Trạng thái kiểm thử Phiên 4**:
+  - `npx.cmd tsc --noEmit` & `npx.cmd eslint src`: 0 lỗi.
+  - Đã kiểm thử thực tế `POST /api/execute`: `1-AC` (`6/6`), `2-WA` (`0/6`), `3-CE` (`errorLine: 5`, `diagnosticsCount: 2`), `4-TLE` (`while(true){}` trả `TLE` ~2.5s, không sót `main.exe`).
+- **Lưu ý quan trọng cho Phiên 5 (`et2100_viz.h`)**:
+  - Máy local cài `g++ 6.3.0 (MinGW.org)` không hỗ trợ `-std=c++17` nên Local Engine biên dịch bằng `-std=c++14`. Khi viết `et2100_viz.h` tuyệt đối **không dùng cú pháp chỉ có ở C++17** (như `if constexpr`, structured bindings, `std::string_view`, `std::optional`).

@@ -1,0 +1,82 @@
+{
+  "id": "ex-ch2-array-even",
+  "lessonId": "ch2-array-sequential",
+  "title": "Lọc các số chẵn trong mảng N phần tử",
+  "difficulty": "basic",
+  "statementMarkdown": "Cho mảng số nguyên `a` gồm $N$ phần tử ($0 \\le N \\le 10^4$). Hãy duyệt mảng theo thứ tự từ đầu đến cuối và in ra **tất cả các số chẵn** (kể cả số $0$ và số âm chẵn), cách nhau bởi một khoảng trắng.\n\nNếu mảng không có số chẵn nào (hoặc $N = 0$), in ra chuỗi `NONE`.",
+  "constraints": [
+    "$0 \\le N \\le 10^4$",
+    "$-10^9 \\le a[i] \\le 10^9$",
+    "Độ phức tạp thời gian: $O(N)$, bộ nhớ phụ: $O(N)$"
+  ],
+  "scaffolding": {
+    "level1_fill_blank": {
+      "starterCode": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    int n;\n    if (!(cin >> n)) return 0;\n    vector<int> a(n);\n    for (int i = 0; i < n; ++i) {\n        cin >> a[i];\n    }\n\n    bool hasEven = false;\n// [EDIT_START]\n    for (int i = 0; i < n; ++i) {\n        if (/* __BLANK_1__ */) {\n            if (hasEven) cout << \" \";\n            cout << a[i];\n            hasEven = true;\n        }\n    }\n// [EDIT_END]\n    if (!hasEven) cout << \"NONE\";\n    return 0;\n}\n",
+      "blanks": [
+        {
+          "id": "BLANK_1",
+          "hint": "Kiểm tra số dư khi chia cho 2 bằng 0 (a[i] % 2 == 0)",
+          "answer": "a[i] % 2 == 0"
+        }
+      ]
+    },
+    "level2_checkpoints": {
+      "starterCode": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    int n;\n    if (!(cin >> n)) return 0;\n    vector<int> a(n);\n    // [Checkpoint 1]: Đọc n phần tử vào mảng a\n\n    // [Checkpoint 2]: Duyệt mảng, kiểm tra phần tử chia hết cho 2 và in ra cách nhau bởi dấu cách\n\n    // [Checkpoint 3]: Nếu không tìm thấy số chẵn nào thì in NONE\n    return 0;\n}\n",
+      "checkpoints": [
+        "Đọc N phần tử từ cin vào vector a",
+        "Dùng biến cờ hasEven để kiểm soát dấu cách giữa các số chẵn",
+        "In NONE khi hasEven == false"
+      ]
+    },
+    "level3_progressive_hints": {
+      "starterCode": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    // Viết lời giải C++14 của bạn tại đây\n    return 0;\n}\n",
+      "hints": [
+        "Gợi ý 1: Trong C++, phép toán a[i] % 2 == 0 đúng với cả số dương, số 0 và số âm chẵn.",
+        "Gợi ý 2: Dùng biến bool first = true để tránh in dư dấu cách ở cuối hoặc đầu dòng.",
+        "Gợi ý 3: Xử lý trường hợp biên n == 0 để vẫn in ra NONE."
+      ]
+    }
+  },
+  "publicTestCases": [
+    {
+      "id": "pub-1",
+      "input": "5\n1 2 3 4 6",
+      "expectedOutput": "2 4 6",
+      "explanation": "Các số chẵn theo đúng thứ tự xuất hiện là 2, 4, 6."
+    },
+    {
+      "id": "pub-2",
+      "input": "4\n1 3 5 7",
+      "expectedOutput": "NONE",
+      "explanation": "Mảng toàn số lẻ nên in NONE."
+    },
+    {
+      "id": "pub-3",
+      "input": "6\n-4 0 3 -2 9 10",
+      "expectedOutput": "-4 0 -2 10",
+      "explanation": "Số 0 và số âm chia hết cho 2 (-4, -2) đều là số chẵn."
+    }
+  ],
+  "hiddenTestCases": [
+    {
+      "id": "hid-1",
+      "input": "0",
+      "expectedOutput": "NONE"
+    },
+    {
+      "id": "hid-2",
+      "input": "1\n8",
+      "expectedOutput": "8"
+    },
+    {
+      "id": "hid-3",
+      "input": "1\n-7",
+      "expectedOutput": "NONE"
+    }
+  ],
+  "solutionCode": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    int n;\n    if (!(cin >> n)) return 0;\n    vector<int> a(n);\n    for (int i = 0; i < n; ++i) {\n        cin >> a[i];\n    }\n\n    bool hasEven = false;\n    for (int i = 0; i < n; ++i) {\n        if (a[i] % 2 == 0) {\n            if (hasEven) cout << \" \";\n            cout << a[i];\n            hasEven = true;\n        }\n    }\n    if (!hasEven) cout << \"NONE\";\n    return 0;\n}\n",
+  "solutionTrace": {
+    "version": "1.0",
+    "steps": []
+  }
+}

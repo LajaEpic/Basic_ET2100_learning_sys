@@ -9,15 +9,21 @@ import {
   Sparkles,
 } from "lucide-react";
 import type { CurriculumChapter, CurriculumLesson } from "@/data/curriculum";
+import type { ExerciseItem, ScaffoldingKey } from "@/data/exercises";
 import { LessonVisualWorkbench } from "@/components/visualizer/LessonVisualWorkbench";
 import { TheoryViewer } from "./TheoryViewer";
+import { ExercisePanel } from "./ExercisePanel";
 
 type LeftTab = "theory" | "exercise" | "solution_viz" | "ai_tutor";
 
 interface LeftPaneProps {
   chapter: CurriculumChapter;
   lesson: CurriculumLesson;
+  exercises: ExerciseItem[];
+  activeExercise: ExerciseItem;
+  scaffolding: ScaffoldingKey;
   isAdmin: boolean;
+  onSelectExercise: (exerciseId: string) => void;
   onLoadCodeToEditor: (code: string) => void;
 }
 
@@ -31,7 +37,11 @@ const TABS: { id: LeftTab; label: string; icon: typeof BookText }[] = [
 export function LeftPane({
   chapter,
   lesson,
+  exercises,
+  activeExercise,
+  scaffolding,
   isAdmin,
+  onSelectExercise,
   onLoadCodeToEditor,
 }: LeftPaneProps) {
   const [activeTab, setActiveTab] = useState<LeftTab>("theory");
@@ -81,27 +91,16 @@ export function LeftPane({
         )}
 
         {activeTab === "exercise" && (
-          <div className="space-y-3">
-            <div className="border-b border-[#30363D] pb-2.5 flex items-center justify-between">
-              <h2 className="text-sm font-semibold">
-                Bài tập thực hành — {lesson.title}
-              </h2>
-              <span className="text-[11px] font-mono px-2 py-0.5 border border-[#30363D] bg-[#161B22] rounded-[2px] text-[#8B949E]">
-                C/C++
-              </span>
-            </div>
-            <p className="text-xs text-[#8B949E]">
-              Chọn chế độ Ôm sát trên thanh công cụ bên phải để chuyển đổi giữa{" "}
-              <span className="text-[#E6EDF3]">Điền khuyết (Cấp 1)</span>,{" "}
-              <span className="text-[#E6EDF3]">Checkpoint (Cấp 2)</span> và{" "}
-              <span className="text-[#E6EDF3]">Gợi ý mở dần (Cấp 3)</span>.
-            </p>
-            <div className="border border-[#30363D] bg-[#161B22] rounded-[3px] p-3 text-xs text-[#8B949E]">
-              Bộ đề bài 3 mức độ khó (<code>basic</code>, <code>medium</code>,{" "}
-              <code>advanced</code>) kèm test cases public/hidden sẽ được nạp từ{" "}
-              <code className="text-[#E6EDF3]">src/data/exercises/</code> ở Phiên 5.
-            </div>
-          </div>
+          <ExercisePanel
+            exercises={exercises}
+            activeExercise={activeExercise}
+            activeLessonId={lesson.id}
+            scaffolding={scaffolding}
+            isAdmin={isAdmin}
+            onSelectExercise={onSelectExercise}
+            onLoadStarterCode={onLoadCodeToEditor}
+            onLoadSolutionCode={onLoadCodeToEditor}
+          />
         )}
 
         {activeTab === "solution_viz" && (

@@ -7,6 +7,11 @@ import {
   getChapterByLessonId,
   getLessonById,
 } from "@/data/curriculum";
+import {
+  EXERCISES,
+  getExerciseById,
+  getExercisesByLessonId,
+} from "@/data/exercises";
 import { TopBar } from "./TopBar";
 import { Sidebar } from "./Sidebar";
 import { LeftPane } from "./LeftPane";
@@ -22,6 +27,9 @@ export function IdeShell() {
   );
   const [scaffolding, setScaffolding] =
     useState<ScaffoldingLevel>("level1_fill_blank");
+  const [activeExerciseId, setActiveExerciseId] = useState<string>(
+    EXERCISES[0].id
+  );
   const [isAdmin, setIsAdmin] = useState(false);
   const [adminModalOpen, setAdminModalOpen] = useState(false);
 
@@ -33,7 +41,13 @@ export function IdeShell() {
     return { chapter: foundChapter, lesson: foundLesson };
   }, [activeLessonId]);
 
-  const [code, setCode] = useState(lesson.starterCode);
+  const activeExercise = useMemo(() => {
+    return getExerciseById(activeExerciseId) ?? EXERCISES[0];
+  }, [activeExerciseId]);
+
+  const [code, setCode] = useState(
+    EXERCISES[0].scaffolding.level1_fill_blank.starterCode
+  );
 
   useEffect(() => {
     try {
@@ -46,14 +60,32 @@ export function IdeShell() {
 
   const handleSelectLesson = (lessonId: string) => {
     setActiveLessonId(lessonId);
+    const matchedExercise = getExercisesByLessonId(lessonId)[0];
+    if (matchedExercise) {
+      setActiveExerciseId(matchedExercise.id);
+      setCode(matchedExercise.scaffolding[scaffolding].starterCode);
+      return;
+    }
     const found = getLessonById(lessonId);
     if (found) {
       setCode(found.starterCode);
     }
   };
 
+  const handleSelectExercise = (exerciseId: string) => {
+    const ex = getExerciseById(exerciseId);
+    if (!ex) return;
+    setActiveExerciseId(ex.id);
+    setCode(ex.scaffolding[scaffolding].starterCode);
+  };
+
   const handleChangeScaffolding = (nextLevel: ScaffoldingLevel) => {
+    const prevStarter = activeExercise.scaffolding[scaffolding].starterCode;
+    const nextStarter = activeExercise.scaffolding[nextLevel].starterCode;
     setScaffolding(nextLevel);
+    if (code === prevStarter) {
+      setCode(nextStarter);
+    }
   };
 
   const handleUnlockAdmin = () => {
@@ -101,7 +133,11 @@ export function IdeShell() {
               <LeftPane
                 chapter={chapter}
                 lesson={lesson}
+                exercises={EXERCISES}
+                activeExercise={activeExercise}
+                scaffolding={scaffolding}
                 isAdmin={isAdmin}
+                onSelectExercise={handleSelectExercise}
                 onLoadCodeToEditor={setCode}
               />
             </Panel>
@@ -111,10 +147,12 @@ export function IdeShell() {
             <Panel defaultSize={56} minSize={30} className="min-w-0">
               <RightPane
                 lesson={lesson}
+                activeExercise={activeExercise}
                 scaffolding={scaffolding}
                 onChangeScaffolding={handleChangeScaffolding}
                 code={code}
                 onChangeCode={setCode}
+                isAdmin={isAdmin}
               />
             </Panel>
           </PanelGroup>

@@ -55,3 +55,14 @@ body {
   overflow-x: auto;
   overflow-y: hidden;
 }
+
+/* Monaco Editor custom decorations (Phiên 4/5/6) */
+.et2100-highlighted-line {
+  background-color: rgba(56, 189, 248, 0.16);
+  border-left: 2px solid #38bdf8;
+}
+
+.et2100-locked-line {
+  background-color: rgba(22, 27, 34, 0.72);
+  opacity: 0.72;
+}

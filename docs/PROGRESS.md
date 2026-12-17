@@ -1,13 +1,13 @@
 <!-- LIVE_STATUS_START -->
-- **Phiên hiện tại**: Phiên 3 (3A + 3B) đã hoàn tất 100% — Sẵn sàng Phiên 4 (Hybrid C/C++ Compiler & `et2100_viz.h`)
-- **Task đang làm dở**: Không có (đã hoàn thành 10/10 tasks của Phiên 3)
-- **File đang mở**: `src/lib/viz/lessonVisualRegistry.ts`
+- **Phiên hiện tại**: Phiên 4 đã hoàn tất 100% — Sẵn sàng Phiên 5 (Visual Code người dùng & `et2100_viz.h`)
+- **Task đang làm dở**: Không có (đã hoàn thành 5/5 tasks của Phiên 4)
+- **File đang mở**: `docs/HANDOFF.md`
 - **Lỗi/Ngõ cụt cần tránh**:
   - Windows PowerShell chặn `npm.ps1`/`npx.ps1`: luôn dùng `npm.cmd` và `npx.cmd`.
   - File logo gốc ở thư mục root là `LajaOS_logo.webp` (WebP nền trong suốt), bản sao dùng trong web là `public/lajaos-logo.webp`.
-  - `g++.exe` local hiện lỗi `{Illegal System DLL Relocation}` trên máy hiện tại — Phiên 4 cần bật sẵn cloud fallback (Wandbox/OnlineCompiler.io).
-- **Tổng tiến độ dự án**: `53%` (20/38 tasks hoàn thành)
-- **Tiến độ từng phiên**: Phiên 1: `100%` | Phiên 2: `100%` | Phiên 3: `100%` | Phiên 4: `0%` | Phiên 5: `0%` | Phiên 6: `0%` | Phiên 7: `0%`
+  - Máy local cài `g++ 6.3.0 (MinGW.org)` chỉ hỗ trợ tới `-std=c++14` (không dùng cú pháp chỉ có ở C++17 như `if constexpr`, structured bindings khi viết `et2100_viz.h` ở Phiên 5).
+- **Tổng tiến độ dự án**: `66%` (25/38 tasks hoàn thành)
+- **Tiến độ từng phiên**: Phiên 1: `100%` | Phiên 2: `100%` | Phiên 3: `100%` | Phiên 4: `100%` | Phiên 5: `0%` | Phiên 6: `0%` | Phiên 7: `0%`
 <!-- LIVE_STATUS_END -->
 
 # Tiến độ Dự án ET2100 Learning IDE (HUST)
@@ -38,12 +38,12 @@
 - [x] (3B.4) Tích hợp `LessonVisualWorkbench` & `VisualizerPlayer` vào `TheoryViewer`, `LeftPane`, `RightPane`
 - [x] (3B.5) Xóa `mockDemos.ts`, kiểm tra `tsc --noEmit` & `npm.cmd run dev`, chốt sổ Phiên 3 (Đã xóa `mockDemos.ts`, `tsc --noEmit` 0 lỗi, dev server HTTP 200 không lỗi console/hydration)
 
-## Phiên 4: Hybrid C/C++ Compiler & Macro `et2100_viz.h`
-- [ ] Tạo header C/C++ `et2100_viz.h` theo skill `cpp-viz-instrumentor`
-- [ ] Xây dựng API route `/api/compile` hỗ trợ `g++` local (kèm timeout & phát hiện lỗi môi trường)
-- [ ] Tích hợp cloud fallback (Wandbox / OnlineCompiler.io) vào `/api/compile`
-- [ ] Xây dựng parser tách `stdout` thuần và khối `<<<ET2100_TRACE_START>>>` thành `ExecutionTrace`
-- [ ] Kết nối nút `Run`, `Submit` và Toggle Visual với tab `Console` và `Visual Code của tôi`
+## Phiên 4: Monaco Editor C/C++, Backend Biên dịch Hybrid & Hệ thống Chấm Test Case
+- [x] Nâng cấp Monaco Editor C/C++ (`src/components/editor/CodeEditor.tsx`) với custom dark theme, phím tắt và cơ chế highlight/lock/markers (đã tạo `CodeEditor.tsx` + CSS decorations `globals.css`)
+- [x] Xây dựng Backend Biên dịch Hybrid (`src/lib/compiler/`) hỗ trợ Local `g++` (tự dò C++14/C++17, TLE taskkill Windows) & Online fallback (OnlineCompiler.io / Wandbox) + `.env.example` (đã tạo `types.ts`, `utils.ts`, `localEngine.ts`, `onlineEngine.ts`, `compilerService.ts`, `.env.example`)
+- [x] Tạo API route `POST /api/execute` chuẩn hóa chấm điểm AC/WA/TLE/CE/RE và chuẩn hóa output Windows (đã tạo `src/app/api/execute/route.ts`)
+- [x] Dựng UI `Test Cases`, `Console` (nhảy dòng lỗi) trong `RightPane` và 3 bài tập mẫu ET2100 trong `src/data/exercises/` + `LeftPane` (đã tạo `ExercisePanel.tsx`, 3 bài tập JSON và nối `IdeShell`, `LeftPane`, `RightPane`)
+- [x] Kiểm thử `npx.cmd tsc --noEmit`, 4 kịch bản `/api/execute` (AC/WA/CE/TLE), commit và đồng bộ `PROGRESS.md` + `HANDOFF.md` (Pass: `tsc` 0 lỗi, `eslint` 0 lỗi, 4/4 kịch bản AC/WA/CE/TLE chuẩn `local-g++` C++14 không treo tiến trình)
 
 ## Phiên 5: Hệ thống Bài tập Ôm sát 3 cấp & Bộ Test Cases
 - [ ] Tạo bộ bài tập Chương 1–3 trong `src/data/exercises/` (đủ 3 cấp Ôm sát + `solutionTrace`)
@@ -65,8 +65,8 @@
 - [ ] Chạy `npm.cmd run progress` đạt 100%, cập nhật `docs/HANDOFF.md` hoàn tất dự án
 
 <!-- AUTO_TELEMETRY_START -->
-- **Cập nhật lần cuối**: 2026-12-17 18:42:22
-- **Commit gần nhất**: c7e9390 - feat(session-3a): build ExecutionTrace schema, VisualizerPlayer and 6 SVG renderers (2026-12-17 18:19:59 +0700)
+- **Cập nhật lần cuối**: 2026-12-17 19:00:17
+- **Commit gần nhất**: 45671bc - feat(session-3b): build dynamic trace generators for all 16 lessons and integrate VisualizerPlayer into IDE (2026-12-17 18:42:37 +0700)
 - **Số bài học (`src/data/curriculum/`)**: 16
-- **Số bài tập (`src/data/exercises/`)**: 0
+- **Số bài tập (`src/data/exercises/`)**: 3
 <!-- AUTO_TELEMETRY_END -->
