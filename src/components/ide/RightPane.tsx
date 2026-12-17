@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import { PanelGroup, Panel, PanelResizeHandle } from "react-resizable-panels";
 import {
@@ -13,6 +13,8 @@ import {
   Cpu,
 } from "lucide-react";
 import type { CurriculumLesson } from "@/data/curriculum";
+import { getLessonVisualSpec } from "@/lib/viz/lessonVisualRegistry";
+import { VisualizerPlayer } from "@/components/visualizer/VisualizerPlayer";
 
 export type ScaffoldingLevel =
   | "level1_fill_blank"
@@ -62,6 +64,16 @@ export function RightPane({
       `[LajaOS IDE] Đã nạp starterCode cho bài: ${lesson.title} (${lesson.id})`
     );
   }, [lesson.id, lesson.title]);
+
+  const previewTrace = useMemo(() => {
+    const spec = getLessonVisualSpec(lesson.id);
+    const first = spec.operations[0];
+    return first.generate(
+      first.defaultInput,
+      first.defaultParam,
+      first.defaultSecondParam
+    );
+  }, [lesson.id]);
 
   const handleRun = () => {
     setBottomTab("console");
@@ -226,18 +238,38 @@ export function RightPane({
           )}
 
           {bottomTab === "my_visual" && (
-            <div className="text-[#8B949E] space-y-2">
-              <div className="font-medium text-[#E6EDF3]">
-                Visual Code của tôi · Cấu trúc:{" "}
-                <span className="text-[#38BDF8] font-mono">
-                  {lesson.visualConfig.structureType}
-                </span>
-              </div>
-              <p>
-                Khi bật <span className="text-[#E6EDF3]">Visual: Bật</span> và
-                chạy code C/C++, trace thực thi từ <code>et2100_viz.h</code> sẽ
-                được dựng hình từng bước tại pane này (Phiên 3–4).
-              </p>
+            <div className="h-full flex flex-col gap-2">
+              {!visualMode ? (
+                <div className="text-[#8B949E] space-y-2">
+                  <div className="font-medium text-[#E6EDF3]">
+                    Chế độ Visual đang tắt
+                  </div>
+                  <p>
+                    Bật nút <span className="text-[#38BDF8]">Visual: Bật</span>{" "}
+                    trên thanh công cụ Editor để theo dõi trực quan từng bước.
+                  </p>
+                </div>
+              ) : (
+                <>
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#8B949E] shrink-0">
+                    <span>
+                      Đang hiển thị mô phỏng mẫu của bài{" "}
+                      <span className="text-[#E6EDF3] font-medium">
+                        {lesson.title}
+                      </span>{" "}
+                      (sẽ nhận <code>userTrace</code> trực tiếp từ{" "}
+                      <code>et2100_viz.h</code> khi chạy Run ở Phiên 4).
+                    </span>
+                  </div>
+                  <div className="flex-1 min-h-[260px]">
+                    <VisualizerPlayer
+                      key={`right-viz-${lesson.id}`}
+                      trace={previewTrace}
+                      defaultSidePanelOpen={false}
+                    />
+                  </div>
+                </>
+              )}
             </div>
           )}
 

@@ -395,7 +395,7 @@ export function VisualizerPlayer({
 
         {/* Cột phụ bên cạnh: Mức 1 (Biến + Call Stack + Code Lines) */}
         {sideOpen && (
-          <aside className="w-full md:w-[270px] lg:w-[300px] shrink-0 border-t md:border-t-0 md:border-l border-[#30363D] max-h-[260px] md:max-h-none overflow-hidden">
+          <aside className="w-full md:w-[225px] xl:w-[255px] shrink-0 border-t md:border-t-0 md:border-l border-[#30363D] max-h-[260px] md:max-h-none overflow-hidden">
             <Level1Inspector
               step={currentStep}
               prevStep={prevStep}

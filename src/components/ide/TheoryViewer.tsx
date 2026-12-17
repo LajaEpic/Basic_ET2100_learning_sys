@@ -20,8 +20,11 @@ import {
   AlertCircle,
   Sparkles,
   FileCode2,
+  ChevronDown,
+  ChevronUp,
 } from "lucide-react";
 import type { CurriculumChapter, CurriculumLesson } from "@/data/curriculum";
+import { LessonVisualWorkbench } from "@/components/visualizer/LessonVisualWorkbench";
 
 interface TheoryViewerProps {
   chapter: CurriculumChapter;
@@ -210,6 +213,8 @@ export function TheoryViewer({
   onLoadCodeToEditor,
   onOpenVisual,
 }: TheoryViewerProps) {
+  const [inlineVizOpen, setInlineVizOpen] = useState(true);
+
   return (
     <article className="space-y-6 pb-8">
       {/* Tiêu đề bài học & metadata giáo trình */}
@@ -356,15 +361,30 @@ export function TheoryViewer({
             </h2>
           </div>
 
-          <button
-            type="button"
-            onClick={onOpenVisual}
-            title="Chuyển sang trình mô phỏng trực quan (hoàn thiện ở Phiên 3)"
-            className="h-6 px-2.5 flex items-center gap-1.5 rounded-[2px] border border-[#38BDF8]/60 bg-[#38BDF8]/10 hover:bg-[#38BDF8]/20 text-[11px] font-medium text-[#38BDF8] transition-colors cursor-pointer shrink-0"
-          >
-            <Play className="w-3 h-3" />
-            <span>Xem Visual minh họa</span>
-          </button>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => setInlineVizOpen((v) => !v)}
+              className="h-6 px-2 flex items-center gap-1 rounded-[2px] border border-[#30363D] bg-[#161B22] hover:border-[#484F58] text-[11px] text-[#8B949E] hover:text-[#E6EDF3] transition-colors cursor-pointer"
+            >
+              {inlineVizOpen ? (
+                <ChevronUp className="w-3 h-3" />
+              ) : (
+                <ChevronDown className="w-3 h-3" />
+              )}
+              <span>{inlineVizOpen ? "Thu gọn" : "Hiện mô phỏng"}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onOpenVisual}
+              title="Mở trình mô phỏng trực quan ở tab Lời giải & Visual"
+              className="h-6 px-2.5 flex items-center gap-1.5 rounded-[2px] border border-[#38BDF8]/60 bg-[#38BDF8]/10 hover:bg-[#38BDF8]/20 text-[11px] font-medium text-[#38BDF8] transition-colors cursor-pointer"
+            >
+              <Play className="w-3 h-3" />
+              <span>Mở tab Visual</span>
+            </button>
+          </div>
         </div>
 
         <ol className="space-y-2">
@@ -382,6 +402,17 @@ export function TheoryViewer({
             </li>
           ))}
         </ol>
+
+        {inlineVizOpen && (
+          <div className="pt-2">
+            <LessonVisualWorkbench
+              key={`theory-viz-${lesson.id}`}
+              lessonId={lesson.id}
+              compact
+              defaultSidePanelOpen={false}
+            />
+          </div>
+        )}
       </section>
 
       {/* 05. Vòng đời C/C++ (4 pha) */}

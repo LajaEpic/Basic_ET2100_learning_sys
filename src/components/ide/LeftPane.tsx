@@ -9,6 +9,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import type { CurriculumChapter, CurriculumLesson } from "@/data/curriculum";
+import { LessonVisualWorkbench } from "@/components/visualizer/LessonVisualWorkbench";
 import { TheoryViewer } from "./TheoryViewer";
 
 type LeftTab = "theory" | "exercise" | "solution_viz" | "ai_tutor";
@@ -105,24 +106,28 @@ export function LeftPane({
 
         {activeTab === "solution_viz" && (
           <div className="space-y-3">
-            <div className="border-b border-[#30363D] pb-2.5 flex items-center justify-between">
-              <h2 className="text-sm font-semibold">
-                Lời giải mẫu & Trình mô phỏng ({lesson.visualConfig.structureType})
-              </h2>
+            <div className="border-b border-[#30363D] pb-2.5 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-sm font-semibold">
+                  Lời giải & Trình mô phỏng trực quan ({lesson.visualConfig.structureType})
+                </h2>
+                <p className="text-[11px] text-[#8B949E] mt-0.5">
+                  Chọn thao tác minh họa hoặc nhập bộ dữ liệu mới để quan sát Mức 1 (Biến, Call Stack, Code) & Mức 2 (Cấu trúc SVG) từng vòng lặp.
+                </p>
+              </div>
               {isAdmin && (
                 <span className="text-[11px] font-mono px-2 py-0.5 border border-[#2EA043]/50 bg-[#2EA043]/15 text-[#3FB950] rounded-[2px]">
                   Đã mở khóa Admin
                 </span>
               )}
             </div>
-            <p className="text-xs text-[#8B949E]">
-              Engine phát lại từng bước <code>ExecutionTrace</code> (Mức 1:
-              Biến & Call Stack; Mức 2: Cấu trúc{" "}
-              <code className="text-[#38BDF8]">
-                {lesson.visualConfig.structureType}
-              </code>
-              ) sẽ hoạt động tại đây ở Phiên 3.
-            </p>
+
+            <LessonVisualWorkbench
+              key={`left-viz-${lesson.id}`}
+              lessonId={lesson.id}
+              defaultSidePanelOpen={true}
+              heightClassName="h-[520px]"
+            />
           </div>
         )}
 
