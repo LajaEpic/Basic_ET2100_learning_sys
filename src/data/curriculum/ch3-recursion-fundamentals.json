@@ -1,0 +1,180 @@
+{
+  "id": "ch3-recursion-fundamentals",
+  "chapter": 3,
+  "order": 7,
+  "title": "Giải thuật Đệ quy, Ngăn xếp lời gọi & Khử đệ quy",
+  "summary": "Định nghĩa đệ quy, hai thành phần bắt buộc (trường hợp cơ sở và trường hợp đệ quy), cơ chế Call Stack (suy diễn đệ quy & quay lui), phân loại đệ quy và kỹ thuật khử đệ quy bằng vòng lặp hoặc Stack.",
+  "sourceFiles": [
+    "W7.Chuong3_GiaiThuatDeQuy.pdf"
+  ],
+  "sourceRef": "W7 (tr. 1–32, 48, 51–52) · Chương 3",
+  "concepts": [
+    {
+      "term": "Định nghĩa đệ quy (Recursive Definition)",
+      "definition": "Một đối tượng gọi là đệ quy nếu nó bao gồm chính nó như một bộ phận hoặc được định nghĩa thông qua chính nó với quy mô nhỏ hơn. Gồm **quy tắc cơ sở** (basic rules) và **quy tắc quy nạp** (inductive rules)."
+    },
+    {
+      "term": "Trường hợp cơ sở & Trường hợp đệ quy",
+      "definition": "**Trường hợp cơ sở (Base case)** là bài toán đủ nhỏ để giải trực tiếp, quyết định tính dừng. **Trường hợp đệ quy** thu nhỏ quy mô bài toán về dạng tương tự tiến dần về trường hợp cơ sở."
+    },
+    {
+      "term": "Hai giai đoạn thực thi & Ngăn xếp hệ thống (Call Stack)",
+      "definition": "Mỗi lần gọi hàm đệ quy, hệ thống đẩy khung lời gọi (tham số, địa chỉ trả về) vào **ngăn xếp**: (1) **Giai đoạn suy diễn đệ quy** đi sâu tới điểm dừng; (2) **Giai đoạn quay lui (suy diễn ngược)** rút từng khung từ đỉnh ngăn xếp để tính kết quả theo trật tự ngược lại."
+    },
+    {
+      "term": "Phân loại & Khử đệ quy (Recursion Elimination)",
+      "definition": "Gồm đệ quy trực tiếp/gián tiếp, **đệ quy đuôi (tail recursion)** vs không đuôi, đệ quy tuyến tính, nhị phân và lồng. **Khử đệ quy** thay lời gọi đệ quy bằng vòng lặp (`for`/`while`) hoặc `std::stack` tự quản lý để tiết kiệm bộ nhớ stack và tránh tràn stack."
+    }
+  ],
+  "notations": [
+    {
+      "symbol": "$n! = n \\cdot (n - 1)!,\\; 0! = 1$",
+      "meaning": "Định nghĩa đệ quy kinh điển của giai thừa (đệ quy tuyến tính)."
+    },
+    {
+      "symbol": "$F(n) = F(n-1) + F(n-2),\\; F(1)=F(2)=1$",
+      "meaning": "Dãy Fibonacci — ví dụ đệ quy nhị phân (nếu cài trực tiếp không nhớ có độ phức tạp hàm mũ $O(2^n)$)."
+    },
+    {
+      "symbol": "$\\gcd(m, n) = \\gcd(n, m \\bmod n),\\; \\gcd(m, 0) = m$",
+      "meaning": "Thuật toán Euclid tìm USCLN — ví dụ chuẩn của **đệ quy đuôi**, khử trực tiếp thành vòng `while`."
+    }
+  ],
+  "usage": {
+    "whenToUse": [
+      "Bài toán có cấu trúc phân rã tự nhiên thành bài toán con cùng bản chất (cây, đồ thị, chia để trị, Tháp Hà Nội).",
+      "Ưu tiên mã nguồn ngắn gọn, dễ chứng minh tính đúng đắn bằng quy nạp."
+    ],
+    "avoidWhen": [
+      "Độ sâu đệ quy quá lớn có thể gây tràn ngăn xếp (`Stack Overflow` / `maximum recursion depth exceeded`).",
+      "Các bài toán con trùng lặp nhiều lần như `Fibo(n)` ngây thơ ($O(2^n)$) — nên khử đệ quy bằng vòng lặp ($O(n)$)."
+    ]
+  },
+  "mechanismSteps": [
+    "Bước 1 (Thiết kế 4 bước từ W7): Tổng quát hóa bài toán $\\rightarrow$ chọn tham số kích thước $\\rightarrow$ xác định trường hợp cơ sở (biên/suy biến) $\\rightarrow$ viết bước thu nhỏ bài toán.",
+    "Bước 2 (Giai đoạn gọi đệ quy): Nếu chưa đạt điều kiện cơ sở, lưu trạng thái cục bộ lên Call Stack và gọi đệ quy với tham số nhỏ hơn (ví dụ `Fact(3)` $\\rightarrow$ `Fact(2)` $\\rightarrow$ `Fact(1)`).",
+    "Bước 3 (Điểm dừng): Gặp trường hợp cơ sở (`n <= 1`), trả về giá trị trực tiếp (`1`) mà không gọi thêm.",
+    "Bước 4 (Giai đoạn quay lui / Khử bằng Stack): Pop lần lượt trạng thái từ Stack theo thứ tự ngược lại (`1 -> 2 -> 3`) để hoàn tất phép tính và trả kết quả về lời gọi đầu tiên."
+  ],
+  "lifecycle": {
+    "declaration": {
+      "title": "Khai báo hàm đệ quy và hàm khử đệ quy dùng std::stack",
+      "description": "Minh họa chuyển đổi trực tiếp từ định nghĩa giai thừa và Fibonacci sang C++17 (W7 tr. 20, 25–28).",
+      "code": "#include <iostream>\n#include <stack>\nusing namespace std;\n\nlong long factRecursive(int n);\nlong long factWithStack(int n);\nint gcdIterative(int m, int n);\nlong long fiboIterative(int n);"
+    },
+    "init": "Truyền tham số đầu vào hợp lệ (ví dụ $n \\ge 0$) và chuẩn bị ngăn xếp rỗng (nếu khử đệ quy bằng `std::stack`).",
+    "initCode": "int n = 7;\nstd::stack<int> callStack;",
+    "operations": [
+      "factRecursive (đệ quy tuyến tính tính n!)",
+      "factWithStack (khử đệ quy mô phỏng 2 pha gọi & quay lui)",
+      "gcdIterative (khử đệ quy đuôi USCLN)",
+      "fiboIterative (khử đệ quy nhị phân Fibonacci)"
+    ],
+    "operationDetails": [
+      {
+        "title": "Đệ quy giai thừa vs Khử đệ quy bằng Stack",
+        "description": "Pha 1 đẩy `n` vào stack đến khi gặp điều kiện cơ sở; pha 2 pop ra và nhân tích lũy.",
+        "code": "long long factRecursive(int n) {\n    if (n <= 1) return 1;\n    return n * factRecursive(n - 1);\n}\n\nlong long factWithStack(int n) {\n    stack<int> st;\n    while (n > 1) {\n        st.push(n);\n        n--;\n    }\n    long long res = 1;\n    while (!st.empty()) {\n        res *= st.top();\n        st.pop();\n    }\n    return res;\n}"
+      },
+      {
+        "title": "Khử đệ quy đuôi (USCLN) & Đệ quy nhị phân (Fibonacci)",
+        "description": "Chuyển trực tiếp sang vòng lặp `while` và `for` đạt không gian phụ $O(1)$.",
+        "code": "int gcdIterative(int m, int n) {\n    while (n != 0) {\n        int temp = m % n;\n        m = n;\n        n = temp;\n    }\n    return m;\n}\n\nlong long fiboIterative(int n) {\n    if (n <= 2) return 1;\n    long long f1 = 1, f2 = 1, f = 1;\n    for (int i = 3; i <= n; ++i) {\n        f = f1 + f2;\n        f1 = f2;\n        f2 = f;\n    }\n    return f;\n}"
+      }
+    ],
+    "cleanup": "Khi hàm đệ quy quay lui xong tới khung đầu tiên, toàn bộ khung stack tự động thu hồi; biến `std::stack` cục bộ cũng tự giải phóng khi thoát hàm.",
+    "cleanupCode": "// Call Stack và std::stack cục bộ được giải phóng tự động khi hàm trả về."
+  },
+  "properties": [
+    "Mọi hàm đệ quy bắt buộc phải có ít nhất một **trường hợp cơ sở** và mỗi bước gọi đệ quy phải tiến gần hơn về trường hợp cơ sở đó.",
+    "Đệ quy đuôi (lời gọi đệ quy là lệnh cuối cùng trước `return`) luôn khử được sang vòng lặp với không gian phụ $O(1)$.",
+    "So sánh thực nghiệm trong slide W7 (tr. 30–31): phiên bản lặp của `Fibo(17)` nhanh hơn đệ quy nhị phân gần $200$ lần vì tránh tính lặp lại các bài toán con."
+  ],
+  "complexityTable": [
+    {
+      "operation": "Giai thừa đệ quy `factRecursive(n)`",
+      "best": "$O(n)$",
+      "average": "$O(n)$",
+      "worst": "$O(n)$",
+      "space": "$O(n)$",
+      "note": "Chiều sâu Call Stack là $n$"
+    },
+    {
+      "operation": "Giai thừa lặp `factIterative(n)`",
+      "best": "$O(n)$",
+      "average": "$O(n)$",
+      "worst": "$O(n)$",
+      "space": "$O(1)$"
+    },
+    {
+      "operation": "Fibonacci đệ quy nhị phân `Fibo1(n)`",
+      "best": "$O(1)$",
+      "average": "$O(2^n)$",
+      "worst": "$O(2^n)$",
+      "space": "$O(n)$",
+      "note": "Bùng nổ số lần gọi trùng lặp"
+    },
+    {
+      "operation": "Fibonacci lặp `Fibo2(n)`",
+      "best": "$O(1)$",
+      "average": "$O(n)$",
+      "worst": "$O(n)$",
+      "space": "$O(1)$"
+    },
+    {
+      "operation": "USCLN Euclid `gcd(m, n)` (lặp)",
+      "best": "$O(1)$",
+      "average": "$O(\\log(\\min(m,n)))$",
+      "worst": "$O(\\log(\\min(m,n)))$",
+      "space": "$O(1)$"
+    }
+  ],
+  "missingFundamentalsAdded": [
+    {
+      "topic": "Tràn kiểu `int` và số âm đầu vào ở hàm đệ quy",
+      "explanation": "Slide W7 dùng kiểu `int` cho giai thừa và Fibonacci, nhưng $13!$ đã vượt quá giới hạn `int` $32$-bit ($2^{31}-1$). Nên dùng `long long` và chặn biên `n < 0` ở điều kiện cơ sở để tránh lặp vô hạn khi người dùng truyền số âm."
+    },
+    {
+      "topic": "Lỗi dùng biến `f` chưa khởi tạo trong `Fibo2` nếu `n <= 2` nhưng sai nhánh",
+      "explanation": "Luôn đảm bảo nhánh `if (n <= 2) return 1;` được kiểm tra trước khi vào vòng lặp từ `3..n`, đồng thời chú ý `gcd(m, n)` với số âm nên lấy `abs` nếu đề không giới hạn số dương."
+    }
+  ],
+  "visualConfig": {
+    "structureType": "stack",
+    "defaultInput": [5, 4, 3, 2, 1],
+    "supportedOperations": ["pushCallFrame", "popReturnFrame", "factorial", "gcd"]
+  },
+  "starterCode": "#include <iostream>\nusing namespace std;\n\nlong long fact(int n) {\n    if (n <= 1) return 1;\n    return n * fact(n - 1);\n}\n\nint gcd(int m, int n) {\n    if (n == 0) return m;\n    return gcd(n, m % n);\n}\n\nint main() {\n    cout << \"5! = \" << fact(5) << \"\\n\";\n    cout << \"USCLN(48, 18) = \" << gcd(48, 18) << \"\\n\";\n    return 0;\n}",
+  "originalExercises": [
+    {
+      "id": "w7-ex-1",
+      "title": "Tính tổng các phần tử mảng bằng đệ quy",
+      "statement": "Viết thủ tục đệ quy tính tổng của các phần tử trong một mảng.",
+      "sourceRef": "W7.Chuong3_GiaiThuatDeQuy.pdf - Trang 48"
+    },
+    {
+      "id": "w7-ex-2",
+      "title": "Tính tổng các chữ số của số nguyên",
+      "statement": "Viết thủ tục đệ quy tính tổng các chữ số biểu diễn một số nguyên có $n$ chữ số.",
+      "sourceRef": "W7.Chuong3_GiaiThuatDeQuy.pdf - Trang 48"
+    },
+    {
+      "id": "w7-ex-3",
+      "title": "Tìm số nhỏ nhất trong dãy N số bằng đệ quy",
+      "statement": "Viết thủ tục đệ quy tìm số nhỏ nhất trong một dãy $N$ số.",
+      "sourceRef": "W7.Chuong3_GiaiThuatDeQuy.pdf - Trang 48"
+    },
+    {
+      "id": "w7-ex-4",
+      "title": "Tìm ước chung lớn nhất bằng đệ quy",
+      "statement": "Viết thủ tục đệ quy tìm ước chung lớn nhất của $2$ số nguyên.",
+      "sourceRef": "W7.Chuong3_GiaiThuatDeQuy.pdf - Trang 48"
+    },
+    {
+      "id": "w7-ex-5",
+      "title": "Tính lũy thừa x^y bằng đệ quy",
+      "statement": "Viết thủ tục đệ quy tính $x^y$.",
+      "sourceRef": "W7.Chuong3_GiaiThuatDeQuy.pdf - Trang 48"
+    }
+  ]
+}

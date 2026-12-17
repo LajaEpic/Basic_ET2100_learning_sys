@@ -1,0 +1,170 @@
+{
+  "id": "ch2-stack",
+  "chapter": 2,
+  "order": 5,
+  "title": "Ngăn xếp (Stack — LIFO) & Ứng dụng",
+  "summary": "Nguyên tắc vào sau – ra trước (LIFO), hai cách cài đặt Stack bằng cấu trúc lưu trữ tuần tự (mảng) và cấu trúc móc nối (DSLK), cùng các ứng dụng kiểm tra ngoặc, đổi cơ số và lịch sử duyệt web.",
+  "sourceFiles": [
+    "W3.Chuong2_Array_List.pdf",
+    "W5.Chuong2_Array_List.pdf"
+  ],
+  "sourceRef": "W3 (tr. 43–57, 75) & W5 (tr. 32–35, 40) · Chương 2",
+  "concepts": [
+    {
+      "term": "Ngăn xếp (Stack — LIFO)",
+      "definition": "Là danh sách tuyến tính đặc biệt hoạt động theo nguyên tắc **vào sau – ra trước (Last In, First Out — LIFO)**: mọi thao tác bổ sung (`Push`) và loại bỏ (`Pop`) đều chỉ thực hiện ở một đầu duy nhất gọi là **đỉnh (top)**."
+    },
+    {
+      "term": "Cài đặt Stack bằng CTLT tuần tự (Mảng)",
+      "definition": "Sử dụng mảng `info[MAX]` và biến đếm phần tử `n` (hoặc chỉ số đỉnh `top`). Khi dùng `n`, ngăn xếp rỗng khi `n == 0`, đầy khi `n == MAX`, phần tử đỉnh nằm tại `info[n - 1]`."
+    },
+    {
+      "term": "Cài đặt Stack bằng CTLT móc nối (DSLK)",
+      "definition": "Sử dụng một con trỏ đỉnh duy nhất `S` (trỏ tới đầu danh sách liên kết). Thao tác `Push` chính là chèn đầu (`O(1)`), `Pop` là xóa đầu (`O(1)`), không giới hạn kích thước cố định `MAX`."
+    }
+  ],
+  "notations": [
+    {
+      "symbol": "$\\text{LIFO}$",
+      "meaning": "Last In, First Out — Phần tử đưa vào sau cùng sẽ được lấy ra đầu tiên."
+    },
+    {
+      "symbol": "$\\text{Push}(x),\\; \\text{Pop}(),\\; \\text{Top}()$",
+      "meaning": "Ba phép toán cốt lõi: đẩy $x$ lên đỉnh, lấy và xóa đỉnh, đọc giá trị đỉnh mà không xóa."
+    },
+    {
+      "symbol": "`S == nullptr` / `S.n == 0`",
+      "meaning": "Điều kiện ngăn xếp rỗng tương ứng với cài đặt móc nối và cài đặt mảng tuần tự."
+    }
+  ],
+  "usage": {
+    "whenToUse": [
+      "Quản lý thứ tự lời gọi hàm và triển khai hàm đệ quy trong hệ thống.",
+      "Tính năng hoàn tác (`Undo`) trong trình soạn thảo và nút `Back/Forward` trên trình duyệt.",
+      "Đảo ngược dãy số, chuyển số sang hệ nhị phân, kiểm tra tính hợp lệ của các cặp dấu ngoặc `{}`, `[]`, `()`."
+    ],
+    "avoidWhen": [
+      "Cần xử lý công bằng theo thứ tự đến trước phục vụ trước (dùng Hàng đợi FIFO).",
+      "Cần truy cập hoặc tìm kiếm phần tử nằm ở giữa ngăn xếp."
+    ]
+  },
+  "mechanismSteps": [
+    "Bước 1 (`Push(x)` trên DSLK): Cấp phát nút mới `P = new Node(x)`. Gán `P->next = S` rồi cập nhật đỉnh mới `S = P`.",
+    "Bước 2 (`Pop()` trên DSLK): Kiểm tra `if (isEmpty(S))` báo rỗng. Lưu `x = S->info`, giữ `Node* tmp = S`, dịch đỉnh `S = S->next`, giải phóng `delete tmp` và trả về `x`.",
+    "Bước 3 (`Push(x)` trên mảng $0$-based): Kiểm tra `n < MAX`; gán `info[n] = x` rồi tăng `n++`.",
+    "Bước 4 (`Pop()` trên mảng $0$-based): Kiểm tra `n > 0`; giảm `n--` và trả về `info[n]`."
+  ],
+  "lifecycle": {
+    "declaration": {
+      "title": "Khai báo Stack (phiên bản mảng tuần tự & móc nối)",
+      "description": "Minh họa cả hai cách biểu diễn trong W3 (mảng) và W5 (con trỏ móc nối).",
+      "code": "#include <iostream>\nusing namespace std;\n\nconst int MAX = 100;\nstruct ArrayStack {\n    int info[MAX];\n    int n;\n};\n\nstruct Node {\n    int info;\n    Node* next;\n    Node(int v) : info(v), next(nullptr) {}\n};\ntypedef Node* LinkedStack;"
+    },
+    "init": "Đặt `n = 0` với mảng tuần tự hoặc `S = nullptr` với ngăn xếp móc nối.",
+    "initCode": "void initArrayStack(ArrayStack& S) { S.n = 0; }\nvoid initLinkedStack(LinkedStack& S) { S = nullptr; }",
+    "operations": [
+      "isEmpty / isFull (kiểm tra trạng thái)",
+      "Push (thêm phần tử vào đỉnh)",
+      "Pop (lấy và loại bỏ phần tử ở đỉnh)",
+      "Top (xem giá trị đỉnh)"
+    ],
+    "operationDetails": [
+      {
+        "title": "Các thao tác trên Stack mảng tuần tự (chuẩn 0-based)",
+        "description": "Ghi `info[n++]` khi Push và đọc `info[--n]` khi Pop để đảm bảo đỉnh luôn là `info[n - 1]`.",
+        "code": "bool isEmpty(const ArrayStack& S) { return S.n == 0; }\nbool isFull(const ArrayStack& S) { return S.n == MAX; }\n\nbool push(ArrayStack& S, int x) {\n    if (isFull(S)) return false;\n    S.info[S.n++] = x;\n    return true;\n}\n\nbool pop(ArrayStack& S, int& out) {\n    if (isEmpty(S)) return false;\n    out = S.info[--S.n];\n    return true;\n}"
+      },
+      {
+        "title": "Các thao tác trên Stack móc nối",
+        "description": "Mọi thao tác đẩy và rút thực hiện trực tiếp tại con trỏ đỉnh `S` trong $O(1)$.",
+        "code": "void pushLinked(LinkedStack& S, int x) {\n    Node* p = new Node(x);\n    p->next = S;\n    S = p;\n}\n\nbool popLinked(LinkedStack& S, int& out) {\n    if (S == nullptr) return false;\n    Node* tmp = S;\n    out = tmp->info;\n    S = S->next;\n    delete tmp;\n    return true;\n}"
+      }
+    ],
+    "cleanup": "Với Stack móc nối, lặp `Pop` hoặc duyệt xóa từng nút cho đến khi `S == nullptr` để tránh rò rỉ bộ nhớ.",
+    "cleanupCode": "void clearLinkedStack(LinkedStack& S) {\n    while (S != nullptr) {\n        Node* tmp = S;\n        S = S->next;\n        delete tmp;\n    }\n}"
+  },
+  "properties": [
+    "Mọi thao tác `Push`, `Pop`, `Top`, `isEmpty` đều có độ phức tạp thời gian $O(1)$ ở cả hai cách cài đặt.",
+    "Stack dùng mảng có nguy cơ tràn ngăn xếp (`Stack Overflow`) khi `n == MAX`; Stack móc nối chỉ đầy khi hết bộ nhớ heap.",
+    "Trong C++ STL có sẵn thư viện `<stack>` với `std::stack<T>` hỗ trợ `.push()`, `.pop()`, `.top()`, `.empty()`, `.size()`."
+  ],
+  "complexityTable": [
+    {
+      "operation": "Push (thêm vào đỉnh)",
+      "best": "$O(1)$",
+      "average": "$O(1)$",
+      "worst": "$O(1)$",
+      "space": "$O(1)$"
+    },
+    {
+      "operation": "Pop (loại bỏ đỉnh)",
+      "best": "$O(1)$",
+      "average": "$O(1)$",
+      "worst": "$O(1)$",
+      "space": "$O(1)$"
+    },
+    {
+      "operation": "Top / Peek (xem đỉnh)",
+      "best": "$O(1)$",
+      "average": "$O(1)$",
+      "worst": "$O(1)$",
+      "space": "$O(1)$"
+    },
+    {
+      "operation": "isEmpty / isFull",
+      "best": "$O(1)$",
+      "average": "$O(1)$",
+      "worst": "$O(1)$",
+      "space": "$O(1)$"
+    },
+    {
+      "operation": "Lưu trữ $n$ phần tử",
+      "best": "$O(n)$",
+      "average": "$O(n)$",
+      "worst": "$O(n)$",
+      "space": "$O(n)$"
+    }
+  ],
+  "missingFundamentalsAdded": [
+    {
+      "topic": "Sửa lệch chỉ số trong slide W3 (`S->n++` trước khi gán `S->info[S->n]`)",
+      "explanation": "Slide W3 trang 50 ghi chú đỉnh là `n - 1` nhưng code trang 55 lại viết `S->n++; S->info[S->n] = K;` (bỏ trống `info[0]` và sẽ tràn mảng khi `n == MAX`). Trong C/C++ chuẩn $0$-based, phải gán `S.info[S.n++] = K` khi `Push` và đọc `S.info[--S.n]` khi `Pop`."
+    },
+    {
+      "topic": "Giải phóng nút khi `Pop` và không trả về `NULL` cho kiểu `int`",
+      "explanation": "Slide W5 viết `return NULL;` trong hàm `Pop` và chưa gọi `delete` nút bị lấy ra. Trong C++, cần truyền tham số đầu ra `int& out` (hoặc ném ngoại lệ) và giải phóng nút đã rút để tránh rò rỉ bộ nhớ."
+    }
+  ],
+  "visualConfig": {
+    "structureType": "stack",
+    "defaultInput": [10, 20, 30, 40],
+    "supportedOperations": ["push", "pop", "top", "isEmpty"]
+  },
+  "starterCode": "#include <iostream>\n#include <stack>\n#include <string>\nusing namespace std;\n\nbool isValidBrackets(const string& s) {\n    stack<char> st;\n    for (char c : s) {\n        if (c == '(' || c == '[' || c == '{') {\n            st.push(c);\n        } else {\n            if (st.empty()) return false;\n            char t = st.top();\n            st.pop();\n            if ((c == ')' && t != '(') || (c == ']' && t != '[') || (c == '}' && t != '{'))\n                return false;\n        }\n    }\n    return st.empty();\n}\n\nint main() {\n    cout << (isValidBrackets(\"({[]})\") ? \"Hop le\" : \"Khong hop le\") << \"\\n\";\n    return 0;\n}",
+  "originalExercises": [
+    {
+      "id": "w3-ex-5",
+      "title": "Đảo ngược dãy số bằng Stack tuần tự",
+      "statement": "Viết chương trình đảo ngược $1$ dãy số do người dùng nhập vào sử dụng stack lưu trữ tuần tự.",
+      "sourceRef": "W3.Chuong2_Array_List.pdf - Trang 57"
+    },
+    {
+      "id": "w3-ex-stack-1",
+      "title": "Đổi số nguyên không âm sang nhị phân",
+      "statement": "Sử dụng Stack để in giá trị số nguyên $x$ không âm dưới dạng nhị phân.",
+      "sourceRef": "W3.Chuong2_Array_List.pdf - Trang 75"
+    },
+    {
+      "id": "w3-ex-stack-2",
+      "title": "Kiểm tra tính hợp lệ của dấu ngoặc",
+      "statement": "Kiểm tra tính hợp lệ về các cặp `{}`, `[]` và `()` trong một biểu thức.",
+      "sourceRef": "W3.Chuong2_Array_List.pdf - Trang 75"
+    },
+    {
+      "id": "w3-ex-stack-3",
+      "title": "Mô phỏng Back/Forward trình duyệt web",
+      "statement": "Sử dụng Stack mô phỏng thao tác back/forward của các trình duyệt web.",
+      "sourceRef": "W3.Chuong2_Array_List.pdf - Trang 75"
+    }
+  ]
+}

@@ -1,0 +1,154 @@
+{
+  "id": "ch4-bst-balanced-tree",
+  "chapter": 4,
+  "order": 10,
+  "title": "Cây tìm kiếm nhị phân (BST) & Cây cân bằng (AVL, DSW)",
+  "summary": "Tính chất và các thao tác Tìm kiếm, Chèn, Xóa (3 trường hợp) trên Cây nhị phân tìm kiếm (BST); khái niệm cây cân bằng AVL, yếu tố cân bằng, các phép quay đơn/kép và giải thuật DSW.",
+  "sourceFiles": [
+    "W8-9.Chuong4_CauTrucCay.pdf"
+  ],
+  "sourceRef": "W8-9 (tr. 45–54, 74–86, 88–91) · Chương 4",
+  "concepts": [
+    {
+      "term": "Cây nhị phân tìm kiếm (Binary Search Tree — BST)",
+      "definition": "Là cây nhị phân thỏa mãn tại mọi nút `A`: khóa của mọi nút thuộc cây con trái $< \\text{Key}(A)$ và khóa của mọi nút thuộc cây con phải $> \\text{Key}(A)$ (hoặc $\\le$, $\\ge$ tùy quy ước trùng khóa). Duyệt **Inorder** trên BST cho dãy khóa tăng dần."
+    },
+    {
+      "term": "Xóa nút trên BST (3 trường hợp)",
+      "definition": "(1) Nút lá: xóa trực tiếp; (2) Nút có $1$ cây con: nối cha trực tiếp sang con duy nhất; (3) Nút có $2$ cây con: thay giá trị nút cần xóa bằng **phần tử thế mạng** là `Max(LTree)` (lớn nhất cây con trái) hoặc `Min(RTree)` (nhỏ nhất cây con phải), rồi xóa nút thế mạng."
+    },
+    {
+      "term": "Cây cân bằng AVL & Yếu tố cân bằng",
+      "definition": "Cây BST có độ chênh lệch chiều cao hai cây con tại mọi nút không vượt quá $1$: $\\text{BF}(A) = h(A_R) - h(A_L) \\in \\{-1, 0, 1\\}$. Đảm bảo thao tác tìm kiếm luôn giữ ở $O(\\log_2 N)$, tránh suy biến thành danh sách $O(N)$."
+    },
+    {
+      "term": "Phép quay (Rotation) & Giải thuật DSW",
+      "definition": "AVL dùng **quay đơn** (trái/phải khi lệch LL hoặc RR) và **quay kép** (trái-phải khi lệch LR, phải-trái khi lệch RL) để tái cân bằng ngay sau khi thêm/xóa. Giải thuật **DSW** (Day–Stout–Warren) chuyển BST bất kỳ thành cây suy biến dạng xương sống phải rồi thực hiện $M$ phép quay trái để thu được cây cân bằng hoàn chỉnh."
+    }
+  ],
+  "notations": [
+    {
+      "symbol": "$\\text{Key}(L) < \\text{Key}(\\text{Root}) < \\text{Key}(R)$",
+      "meaning": "Bất biến thứ tự cốt lõi của Cây nhị phân tìm kiếm (BST)."
+    },
+    {
+      "symbol": "$\\text{BF}(A) = h(A_R) - h(A_L) \\in \\{-1, 0, 1\\}$",
+      "meaning": "Hệ số cân bằng (Balance Factor) hợp lệ của mọi nút trong cây AVL."
+    },
+    {
+      "symbol": "$O(\\log_2 N)$ vs $O(N)$",
+      "meaning": "Độ phức tạp tìm kiếm trên BST cân bằng so với BST suy biến."
+    }
+  ],
+  "usage": {
+    "whenToUse": [
+      "Cần tập dữ liệu động hỗ trợ cả tìm kiếm, chèn, xóa và lấy phần tử theo thứ tự tăng dần (duyệt Inorder).",
+      "Dùng **AVL** khi dữ liệu chèn có nguy cơ tăng/giảm đơn điệu làm BST thường bị lệch."
+    ],
+    "avoidWhen": [
+      "Dữ liệu chèn vào BST thường đã sắp xếp sẵn (ví dụ `1, 2, 3, ..., n`) mà không cân bằng lại: cây sẽ suy biến thành danh sách liên kết dài $n$, khiến thao tác tụt xuống $O(n)$."
+    ]
+  },
+  "mechanismSteps": [
+    "Bước 1 (`SearchT(Root, x)`): Nếu `Root == nullptr` trả về `nullptr`; nếu `x == Root->key` trả về `Root`; nếu `x < Root->key` đi nhánh trái, ngược lại đi nhánh phải.",
+    "Bước 2 (`InsertT(Root, x)`): Đi theo nhánh trái/phải như `SearchT` cho đến khi gặp con trỏ `nullptr`, cấp phát nút mới gắn vào vị trí đó.",
+    "Bước 3 (`DeleteT(Root, x)` — Trường hợp 2 con): Khi tìm thấy nút `P` có đủ hai con, đặt `Q = P->LP` rồi đi hết sang phải (`while (Q->RP != nullptr)`) để tìm `Max(LTree)` cùng cha `R` của `Q`.",
+    "Bước 4 (Hoàn tất xóa & Quay cân bằng AVL): Gán `P->key = Q->key`, nối con trái `Q->LP` lên thay vị trí `Q`, rồi `delete Q`. Với AVL, đi ngược từ điểm chèn/xóa lên gốc, gặp nút đầu tiên mất cân bằng (`|BF| == 2`) thì quay đơn hoặc quay kép."
+  ],
+  "lifecycle": {
+    "declaration": {
+      "title": "Khai báo nút BST và nút AVL (kèm chiều cao)",
+      "description": "Định nghĩa `BSTNode` (W8-9 tr. 47) và mở rộng thêm `height` để thực hiện phép quay AVL.",
+      "code": "#include <iostream>\n#include <algorithm>\nusing namespace std;\n\nstruct BSTNode {\n    int key;\n    BSTNode *LP, *RP;\n    BSTNode(int k) : key(k), LP(nullptr), RP(nullptr) {}\n};\ntypedef BSTNode* BSearchTree;"
+    },
+    "init": "Khởi tạo cây BST rỗng bằng `Root = nullptr`.",
+    "initCode": "BSearchTree root = nullptr;",
+    "operations": [
+      "searchBST (tìm kiếm nhị phân trên BST)",
+      "insertBST (chèn khóa mới bảo toàn tính chất BST)",
+      "deleteBST (xóa nút đủ 3 trường hợp dùng Max(LTree))",
+      "rotateLeft / rotateRight (phép quay cân bằng cây)"
+    ],
+    "operationDetails": [
+      {
+        "title": "Tìm kiếm và Chèn nút trên BST",
+        "description": "Truyền tham chiếu `BSearchTree& root` để gắn nút mới trực tiếp vào nhánh cha.",
+        "code": "BSTNode* searchBST(BSearchTree root, int x) {\n    if (root == nullptr || root->key == x) return root;\n    return (x < root->key) ? searchBST(root->LP, x) : searchBST(root->RP, x);\n}\n\nvoid insertBST(BSearchTree& root, int x) {\n    if (root == nullptr) {\n        root = new BSTNode(x);\n        return;\n    }\n    if (x < root->key) insertBST(root->LP, x);\n    else if (x > root->key) insertBST(root->RP, x);\n}"
+      },
+      {
+        "title": "Xóa nút trên BST & Phép quay phải/trái",
+        "description": "Cài đặt `delNode` (sửa lỗi `=` thành `==` từ slide W8-9 tr. 53) và phép quay phải dùng trong AVL/DSW.",
+        "code": "void delNode(BSearchTree& p) {\n    BSTNode* q;\n    if (p->LP == nullptr) {\n        q = p; p = p->RP;\n    } else if (p->RP == nullptr) {\n        q = p; p = p->LP;\n    } else {\n        q = p->LP;\n        if (q->RP == nullptr) {\n            p->key = q->key;\n            p->LP = q->LP;\n        } else {\n            BSTNode* r = q;\n            while (q->RP != nullptr) { r = q; q = q->RP; }\n            p->key = q->key;\n            r->RP = q->LP;\n        }\n    }\n    delete q;\n}\n\nvoid deleteBST(BSearchTree& root, int x) {\n    if (root == nullptr) return;\n    if (x < root->key) deleteBST(root->LP, x);\n    else if (x > root->key) deleteBST(root->RP, x);\n    else delNode(root);\n}\n\nBSTNode* rotateRight(BSTNode* y) {\n    BSTNode* x = y->LP;\n    y->LP = x->RP;\n    x->RP = y;\n    return x;\n}"
+      }
+    ],
+    "cleanup": "Giải phóng toàn bộ các nút BST theo thứ tự hậu tự (Postorder) rồi đặt `root = nullptr`.",
+    "cleanupCode": "void clearBST(BSearchTree& root) {\n    if (!root) return;\n    clearBST(root->LP);\n    clearBST(root->RP);\n    delete root;\n    root = nullptr;\n}"
+  },
+  "properties": [
+    "Duyệt trung tự (Inorder) một cây BST bất kỳ luôn thu được dãy khóa sắp xếp tăng dần; đây là dấu hiệu kiểm tra nhanh tính hợp lệ của BST.",
+    "Phần tử nhỏ nhất nằm ở nút trái ngoài cùng (`findSmallest`), lớn nhất nằm ở nút phải ngoài cùng (`findLargest`).",
+    "Phép quay trái/phải bảo toàn hoàn toàn tính chất thứ tự BST của mọi nút trong cây trong thời gian $O(1)$."
+  ],
+  "complexityTable": [
+    {
+      "operation": "Tìm kiếm trên BST (`searchBST`)",
+      "best": "$O(1)$",
+      "average": "$O(\\log n)$",
+      "worst": "$O(n)$",
+      "space": "$O(h)$",
+      "note": "Trường hợp xấu nhất xảy ra khi cây suy biến thành đường thẳng"
+    },
+    {
+      "operation": "Chèn / Xóa trên BST",
+      "best": "$O(1)$",
+      "average": "$O(\\log n)$",
+      "worst": "$O(n)$",
+      "space": "$O(h)$"
+    },
+    {
+      "operation": "Tìm kiếm / Chèn / Xóa trên cây AVL",
+      "best": "$O(\\log n)$",
+      "average": "$O(\\log n)$",
+      "worst": "$O(\\log n)$",
+      "space": "$O(\\log n)$",
+      "note": "Chiều cao luôn bị chặn ở $O(\\log n)$ nhờ phép quay"
+    },
+    {
+      "operation": "Phép quay đơn / quay kép (AVL)",
+      "best": "$O(1)$",
+      "average": "$O(1)$",
+      "worst": "$O(1)$",
+      "space": "$O(1)$"
+    }
+  ],
+  "missingFundamentalsAdded": [
+    {
+      "topic": "Sửa bug nghiêm trọng trong slide W8-9 trang 53 (`P->RP = NULL`)",
+      "explanation": "Slide gốc viết `else if (P->RP = NULL)` (dùng phép gán `=` thay vì `==` và sai tên trường `Root->key` vs `Root->Key`). Trong C++, `P->RP = NULL` gán mất cây con phải thành rỗng và luôn cho kết quả `false`! Phải viết chính xác là `else if (p->RP == nullptr)`."
+    },
+    {
+      "topic": "Phân biệt 4 trường hợp lệch của AVL để chọn quay đơn vs quay kép",
+      "explanation": "Nếu nút thêm mới gây mất cân bằng nằm ở nhánh *trái-của-trái* (LL) hoặc *phải-của-phải* (RR) thì dùng $1$ phép quay đơn; nếu nằm ở nhánh *trái-của-phải* (RL) hoặc *phải-của-trái* (LR) thì phải dùng quay kép (quay nút con trước rồi quay nút gốc mất cân bằng)."
+    }
+  ],
+  "visualConfig": {
+    "structureType": "tree",
+    "defaultInput": [30, 20, 40, 10, 25, 35, 50],
+    "supportedOperations": ["insertBST", "searchBST", "deleteBST", "inorder"]
+  },
+  "starterCode": "#include <iostream>\nusing namespace std;\n\nstruct BSTNode {\n    int key;\n    BSTNode *LP, *RP;\n    BSTNode(int k) : key(k), LP(nullptr), RP(nullptr) {}\n};\n\nvoid insertBST(BSTNode*& root, int x) {\n    if (!root) { root = new BSTNode(x); return; }\n    if (x < root->key) insertBST(root->LP, x);\n    else if (x > root->key) insertBST(root->RP, x);\n}\n\nvoid inorder(BSTNode* root) {\n    if (!root) return;\n    inorder(root->LP);\n    cout << root->key << \" \";\n    inorder(root->RP);\n}\n\nint main() {\n    BSTNode* root = nullptr;\n    int keys[] = {3, 4, 1, 6, 2, 7, 5};\n    for (int k : keys) insertBST(root, k);\n    inorder(root);\n    return 0;\n}",
+  "originalExercises": [
+    {
+      "id": "w8-ex-1",
+      "title": "Cài đặt đầy đủ các thao tác trên Cây tìm kiếm nhị phân",
+      "statement": "Viết chương trình C/C++ tạo cây tìm kiếm nhị phân với `struct node { int data; struct node *left; struct node *right; };` và cài đặt đủ: `insertElement`, `preorderTraversal`, `inorderTraversal`, `postorderTraversal`, `findSmallestElement`, `findLargestElement`, `deleteElement`, `totalNodes`, `Height`, `deleteTree`.",
+      "sourceRef": "W8-9.Chuong4_CauTrucCay.pdf - Trang 86"
+    },
+    {
+      "id": "w8-ex-4",
+      "title": "Cài đặt thao tác chèn trong cây cân bằng AVL",
+      "statement": "Viết chương trình thực hiện thao tác chèn phần tử vào cây cân bằng AVL (tự động quay đơn/quay kép để duy trì cân bằng).",
+      "sourceRef": "W8-9.Chuong4_CauTrucCay.pdf - Trang 88"
+    }
+  ]
+}

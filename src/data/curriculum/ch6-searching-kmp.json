@@ -1,0 +1,151 @@
+{
+  "id": "ch6-searching-kmp",
+  "chapter": 6,
+  "order": 13,
+  "title": "Tìm kiếm so sánh (Tuần tự, Nhị phân) & Tìm kiếm chuỗi con (KMP)",
+  "summary": "Tìm kiếm tuần tự $O(n)$, tìm kiếm nhị phân $O(\\log_2 n)$ trên dãy đã sắp xếp, và bài toán tìm kiếm xâu mẫu trong văn bản bằng Brute-Force $O(M \\cdot N)$ vs thuật toán Knuth-Morris-Pratt (KMP) $O(M + N)$.",
+  "sourceFiles": [
+    "W13.Chuong6_TimKiem.pdf"
+  ],
+  "sourceRef": "W13 (tr. 1–19, 40) · Chương 6",
+  "concepts": [
+    {
+      "term": "Tìm kiếm tuần tự (Sequential Search)",
+      "definition": "So sánh khóa $K$ lần lượt với từng phần tử $a_0, a_1, \\dots, a_{N-1}$ cho tới khi tìm thấy hoặc hết dãy. Không yêu cầu dãy phải sắp xếp trước."
+    },
+    {
+      "term": "Tìm kiếm nhị phân (Binary Search)",
+      "definition": "Áp dụng trên dãy đã sắp xếp tăng dần. So sánh $K$ với phần tử giữa $a_m$ ($m = \\lfloor(b+e)/2\\rfloor$): nếu bằng thì trả về $m$; nếu $K < a_m$ thu hẹp sang nửa trái $[b, m-1]$; nếu $K > a_m$ thu hẹp sang nửa phải $[m+1, e]$."
+    },
+    {
+      "term": "Tìm kiếm chuỗi con thô (Brute-Force String Matching)",
+      "definition": "So khớp mẫu $P$ độ dài $M$ với văn bản $V$ độ dài $N$ từ trái sang phải; khi gặp ký tự không khớp, dịch toàn bộ mẫu $P$ sang phải $1$ vị trí và so khớp lại từ $p_0$."
+    },
+    {
+      "term": "Giải thuật Knuth-Morris-Pratt (KMP)",
+      "definition": "Cải tiến Brute-Force bằng cách tiền xử lý mẫu $P$ thành bảng dịch chuyển `next[j] = k`: khi $v_i \\neq p_j$, không lùi $i$ trên văn bản $V$ mà nhảy $j$ về vị trí $k < j$ lớn nhất sao cho tiền tố $p_0 \\dots p_{k-1}$ trùng với hậu tố $p_{j-k} \\dots p_{j-1}$ và $p_k \\neq p_j$."
+    }
+  ],
+  "notations": [
+    {
+      "symbol": "$m = b + \\lfloor (e - b) / 2 \\rfloor$",
+      "meaning": "Chỉ số giữa đoạn tìm kiếm nhị phân $[b, e]$ (cách viết an toàn tránh tràn số nguyên)."
+    },
+    {
+      "symbol": "$p_0 p_1 \\dots p_{k-1} = p_{j-k} p_{j-k+1} \\dots p_{j-1},\\; p_k \\neq p_j$",
+      "meaning": "Điều kiện xác định giá trị bảng `next[j] = k` trong thuật toán KMP."
+    }
+  ],
+  "usage": {
+    "whenToUse": [
+      "Dùng **Tìm kiếm tuần tự** khi dãy kích thước nhỏ hoặc chưa được sắp xếp.",
+      "Dùng **Tìm kiếm nhị phân** khi dãy đã được sắp xếp và hỗ trợ truy cập ngẫu nhiên theo chỉ số (mảng/vector).",
+      "Dùng **KMP** khi cần tìm chuỗi mẫu dài trong văn bản lớn hoặc dữ liệu có nhiều tiền tố lặp lại (như chuỗi ADN, nhị phân `10110111`)."
+    ],
+    "avoidWhen": [
+      "Không áp dụng Tìm kiếm nhị phân trực tiếp lên dãy chưa sắp xếp hoặc danh sách liên kết (truy cập giữa tốn $O(n)$).",
+      "Không dùng Brute-Force trên văn bản có nhiều mẫu lặp gần giống nhau (rơi vào trường hợp xấu $O(M \\cdot N)$)."
+    ]
+  },
+  "mechanismSteps": [
+    "Bước 1 (Binary Search lặp): Đặt `l = 0, r = n - 1`. Chừng nào `l <= r`: tính `m = l + (r - l) / 2`; nếu `a[m] == K` trả về `m`; nếu `K < a[m]` đặt `r = m - 1`, ngược lại đặt `l = m + 1`.",
+    "Bước 2 (KMP — Tính mảng `next[]`): Với mỗi `j` từ `1` đến `M - 1`, tìm độ dài tiền tố-hậu tố khớp lớn nhất $k < j$ sao cho `P[0..k-1] == P[j-k..j-1]` (ưu tiên `P[k] != P[j]`).",
+    "Bước 3 (KMP — So khớp trên $V$): Khởi tạo `i = 0, j = 0`. Lặp khi `i < N && j < M`: nếu `V[i] == P[j]` tăng đồng thời `i++, j++`.",
+    "Bước 4 (KMP — Xử lý sai khớp): Nếu `V[i] != P[j]`: khi `j == 0` tăng `i++` (dịch trên văn bản); khi `j > 0` chỉ đặt `j = next[j]` (không lùi `i`). Nếu `j == M`, trả về vị trí khớp `i - M`."
+  ],
+  "lifecycle": {
+    "declaration": {
+      "title": "Khai báo hàm Tìm kiếm tuần tự, Nhị phân và KMP",
+      "description": "Định nghĩa đầy đủ giao diện hàm tìm kiếm số trong `vector<int>` và tìm kiếm xâu con `string` theo W13.",
+      "code": "#include <iostream>\n#include <string>\n#include <vector>\nusing namespace std;\n\nint sequentialSearch(const vector<int>& a, int k);\nint binarySearch(const vector<int>& a, int k);\nvector<int> buildKmpNext(const string& p);\nint kmpSearch(const string& v, const string& p);"
+    },
+    "init": "Chuẩn bị dãy đầu vào `a` (đã sắp xếp cho Binary Search) hoặc cặp văn bản `V`, mẫu `P` cho KMP.",
+    "initCode": "vector<int> sortedArr = {2, 5, 8, 12, 16, 23, 38};\nstring V = \"abdcababdcabdcb\";\nstring P = \"bdcabdcb\";",
+    "operations": [
+      "sequentialSearch (tìm kiếm tuần tự)",
+      "binarySearch (tìm kiếm nhị phân)",
+      "buildKmpNext (tiền xử lý bảng next[] của mẫu P)",
+      "kmpSearch (so khớp chuỗi KMP)"
+    ],
+    "operationDetails": [
+      {
+        "title": "Tìm kiếm tuần tự & Tìm kiếm nhị phân",
+        "description": "Phiên bản lặp của Binary Search giúp tiết kiệm $O(\\log n)$ bộ nhớ ngăn xếp so với đệ quy.",
+        "code": "int sequentialSearch(const vector<int>& a, int k) {\n    for (int i = 0; i < (int)a.size(); ++i) {\n        if (a[i] == k) return i;\n    }\n    return -1;\n}\n\nint binarySearch(const vector<int>& a, int k) {\n    int l = 0, r = (int)a.size() - 1;\n    while (l <= r) {\n        int m = l + (r - l) / 2;\n        if (a[m] == k) return m;\n        if (k < a[m]) r = m - 1;\n        else l = m + 1;\n    }\n    return -1;\n}"
+      },
+      {
+        "title": "Thuật toán KMP (`buildKmpNext` & `kmpSearch`)",
+        "description": "Xây dựng bảng `next[]` và so khớp tuyến tính $O(M + N)$ (sửa lỗi điều kiện dừng khi mẫu nằm ở cuối văn bản).",
+        "code": "vector<int> buildKmpNext(const string& p) {\n    int m = (int)p.size();\n    vector<int> next(m, 0);\n    for (int j = 2; j < m; ++j) {\n        for (int k = j - 1; k > 0; --k) {\n            if (p[k] == p[j]) continue;\n            bool match = true;\n            for (int t = 0; t < k; ++t) {\n                if (p[t] != p[j - k + t]) { match = false; break; }\n            }\n            if (match) { next[j] = k; break; }\n        }\n    }\n    return next;\n}\n\nint kmpSearch(const string& v, const string& p) {\n    int n = (int)v.size(), m = (int)p.size();\n    if (m == 0) return 0;\n    if (n < m) return -1;\n    vector<int> next = buildKmpNext(p);\n    int i = 0, j = 0;\n    while (i < n && j < m) {\n        if (v[i] == p[j]) {\n            i++; j++;\n        } else if (j == 0) {\n            i++;\n        } else {\n            j = next[j];\n        }\n    }\n    return (j == m) ? (i - m) : -1;\n}"
+      }
+    ],
+    "cleanup": "Dùng `std::vector` và `std::string` nên bộ nhớ mảng `next` tự thu hồi khi hàm trả về.",
+    "cleanupCode": "// Không cần delete[] thủ công với std::vector<int>."
+  },
+  "properties": [
+    "Tìm kiếm nhị phân giảm một nửa không gian tìm kiếm sau mỗi bước nên chỉ cần tối đa $\\lfloor \\log_2 N \\rfloor + 1$ phép so sánh.",
+    "Bảng `next[]` của KMP chỉ phụ thuộc vào mẫu $P$, hoàn toàn độc lập với nội dung văn bản $V$.",
+    "Trong KMP, con trỏ `i` trên văn bản $V$ chỉ tiến lên (tối đa $N$ bước) nên tổng số phép so khớp bị chặn bởi $O(N + M)$."
+  ],
+  "complexityTable": [
+    {
+      "operation": "Tìm kiếm tuần tự (`sequentialSearch`)",
+      "best": "$O(1)$",
+      "average": "$O(n)$",
+      "worst": "$O(n)$",
+      "space": "$O(1)$"
+    },
+    {
+      "operation": "Tìm kiếm nhị phân (`binarySearch` — lặp)",
+      "best": "$O(1)$",
+      "average": "$O(\\log_2 n)$",
+      "worst": "$O(\\log_2 n)$",
+      "space": "$O(1)$"
+    },
+    {
+      "operation": "Tìm kiếm chuỗi Brute-Force",
+      "best": "$O(M)$",
+      "average": "$O(N + M)$",
+      "worst": "$O(M \\cdot N)$",
+      "space": "$O(1)$"
+    },
+    {
+      "operation": "Tìm kiếm chuỗi KMP (`kmpSearch`)",
+      "best": "$O(M)$",
+      "average": "$O(N + M)$",
+      "worst": "$O(N + M)$",
+      "space": "$O(M)$",
+      "note": "Lưu bảng `next[]` kích thước $M$"
+    }
+  ],
+  "missingFundamentalsAdded": [
+    {
+      "topic": "Sửa lỗi điều kiện vòng lặp `i <= N - M` trong `KMPSearch` của slide W13 tr. 19",
+      "explanation": "Slide viết `while (i <= N - M && j < M)`. Khi mẫu $P$ xuất hiện ở phần **cuối** của văn bản $V$ (ví dụ bài tập 3 trang 40: `V = \"abdcababdcabdcb\"`, `P = \"bdcabdcb\"` khớp tại chỉ số 7 với $N=15, M=8$), ngay khi `i` vượt qua `N - M = 7` trong lúc đang khớp dở (`j > 0`), vòng lặp sẽ thoát sớm và trả về `-1` sai! Điều kiện đúng phải là `while (i < N && j < M)`."
+    },
+    {
+      "topic": "Tránh tràn số nguyên ở phép tính trung điểm `(b + e) / 2`",
+      "explanation": "Khi `b` và `e` lớn, `b + e` có thể vượt quá `INT_MAX`. Luôn tính `m = b + (e - b) / 2`."
+    }
+  ],
+  "visualConfig": {
+    "structureType": "array",
+    "defaultInput": [2, 5, 8, 12, 16, 23, 38],
+    "supportedOperations": ["binarySearch", "sequentialSearch", "kmpSearch"]
+  },
+  "starterCode": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nint binarySearch(const vector<int>& a, int target) {\n    int l = 0, r = (int)a.size() - 1;\n    while (l <= r) {\n        int mid = l + (r - l) / 2;\n        if (a[mid] == target) return mid;\n        if (a[mid] < target) l = mid + 1;\n        else r = mid - 1;\n    }\n    return -1;\n}\n\nint main() {\n    vector<int> a = {2, 5, 8, 12, 16, 23, 38};\n    cout << \"Vi tri cua 16: \" << binarySearch(a, 16) << \"\\n\";\n    return 0;\n}",
+  "originalExercises": [
+    {
+      "id": "w13-ex-1",
+      "title": "Chương trình tìm kiếm nhị phân",
+      "statement": "Viết chương trình tìm kiếm $1$ phần tử trong một dãy số nguyên bất kỳ (đã sắp xếp hoặc sắp xếp trước), dùng phương pháp tìm kiếm nhị phân.",
+      "sourceRef": "W13.Chuong6_TimKiem.pdf - Trang 40"
+    },
+    {
+      "id": "w13-ex-3",
+      "title": "Tìm kiếm chuỗi con bằng KMP",
+      "statement": "Thực hiện tìm kiếm chuỗi con $P$ trong chuỗi văn bản $V$ bằng giải thuật Knuth-Morris-Pratt, với $V = \\text{abdcababdcabdcb}$ và $P = \\text{bdcabdcb}$.",
+      "sourceRef": "W13.Chuong6_TimKiem.pdf - Trang 40"
+    }
+  ]
+}

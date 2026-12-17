@@ -1,0 +1,137 @@
+{
+  "id": "ch5-basic-sorting",
+  "chapter": 5,
+  "order": 11,
+  "title": "Các giải thuật Sắp xếp cơ bản (Selection, Bubble, Insertion)",
+  "summary": "Bài toán sắp xếp tăng dần, phân loại sắp xếp (cơ bản/nâng cao, trong/ngoài, nhiều khóa) và cài đặt, phân tích 3 giải thuật $O(n^2)$: Sắp xếp chọn, Sắp xếp nổi bọt (kèm tối ưu cờ dừng) và Sắp xếp chèn.",
+  "sourceFiles": [
+    "W12.Chuong5_SapXep.pdf"
+  ],
+  "sourceRef": "W12 (tr. 1–27, 55–56) · Chương 5",
+  "concepts": [
+    {
+      "term": "Bài toán Sắp xếp & Phân loại",
+      "definition": "Bố trí lại $N$ phần tử $a_1, a_2, \\dots, a_N$ theo trật tự xác định (thường tăng dần). Chia thành **sắp xếp trong** (dữ liệu nằm trong RAM) vs **sắp xếp ngoài** (dữ liệu lớn trên file); **sắp xếp cơ bản** $O(n^2)$ vs **sắp xếp nâng cao** $O(n\\log n)$."
+    },
+    {
+      "term": "Sắp xếp chọn (Selection Sort)",
+      "definition": "Thực hiện $N-1$ bước ($i = 0 \\dots N-2$): tại bước $i$, tìm phần tử nhỏ nhất $a_m$ trong đoạn chưa sắp $[i \\dots N-1]$ rồi hoán đổi $a_i$ và $a_m$."
+    },
+    {
+      "term": "Sắp xếp nổi bọt (Bubble / Exchange Sort)",
+      "definition": "So sánh các cặp kề nhau $(a_k, a_{k+1})$ từ cuối dãy đi lên (hoặc từ đầu đi xuống) và hoán đổi nếu nghịch thứ tự để đẩy phần tử nhỏ nhất nổi lên đầu đoạn chưa sắp. Phiên bản cải tiến dùng cờ `sorted` để dừng sớm nếu một lượt không có phép hoán đổi nào."
+    },
+    {
+      "term": "Sắp xếp chèn (Insertion Sort)",
+      "definition": "Mỗi bước $i$, lấy phần tử `key = a[i]` chèn vào đúng vị trí trong đoạn $[0 \\dots i-1]$ đã sắp xếp bằng cách dịch các phần tử lớn hơn `key` sang phải $1$ vị trí. Rất hiệu quả khi dãy gần như đã sắp xếp hoặc xử lý dữ liệu đến trực tuyến (online)."
+    }
+  ],
+  "notations": [
+    {
+      "symbol": "$a_0 \\le a_1 \\le \\dots \\le a_{N-1}$",
+      "meaning": "Trật tự tăng dần chuẩn đầu ra của dãy $N$ phần tử."
+    },
+    {
+      "symbol": "$\\frac{n(n-1)}{2} = O(n^2)$",
+      "meaning": "Tổng số phép so sánh trong trường hợp xấu nhất của cả $3$ thuật toán cơ bản."
+    }
+  ],
+  "usage": {
+    "whenToUse": [
+      "Dữ liệu có kích thước nhỏ ($N$ vài chục đến vài trăm phần tử).",
+      "Dùng **Insertion Sort** khi dãy gần như đã có thứ tự (độ phức tạp tiến về $O(n)$) hoặc cần chèn dần phần tử mới (online).",
+      "Dùng **Selection Sort** khi chi phí ghi/hoán đổi bộ nhớ đắt (tối đa chỉ $N-1$ lần hoán đổi)."
+    ],
+    "avoidWhen": [
+      "Dữ liệu lớn ($N \\ge 10^4$) vì thời gian $O(n^2)$ tăng rất nhanh — chuyển sang QuickSort, MergeSort hoặc HeapSort."
+    ]
+  },
+  "mechanismSteps": [
+    "Bước 1 (Selection Sort): Với `i = 0 .. N - 2`, đặt `m = i`; duyệt `k = i + 1 .. N - 1`, nếu `A[k] < A[m]` cập nhật `m = k`; cuối lượt nếu `m != i` hoán đổi `A[i]` và `A[m]`.",
+    "Bước 2 (Bubble Sort có cờ dừng): Đặt `sorted = false`; ở mỗi lượt `i`, duyệt `k` từ `N - 2` lùi về `i`, nếu `A[k] > A[k + 1]` thì hoán đổi và đặt `sorted = false`; nếu cả lượt `sorted == true` thì dừng ngay.",
+    "Bước 3 (Insertion Sort): Với `i = 1 .. N - 1`, lưu `key = A[i]` và đặt `k = i - 1`.",
+    "Bước 4 (Dịch chuyển chèn): Trong khi `k >= 0 && A[k] > key`, dịch `A[k + 1] = A[k]` và giảm `k--`; kết thúc vòng lặp, đặt `A[k + 1] = key`."
+  ],
+  "lifecycle": {
+    "declaration": {
+      "title": "Khai báo dữ liệu mảng và hàm hoán đổi",
+      "description": "Chuẩn bị mảng `vector<int>` (hoặc `int A[]`) cho cả 3 thuật toán sắp xếp cơ bản từ W12.",
+      "code": "#include <iostream>\n#include <vector>\n#include <utility>\nusing namespace std;\n\nvoid selectionSort(vector<int>& A);\nvoid bubbleSort(vector<int>& A);\nvoid insertionSort(vector<int>& A);"
+    },
+    "init": "Khởi tạo dãy đầu vào `A` có $N$ phần tử chưa sắp xếp.",
+    "initCode": "vector<int> A = {3, 2, 4, 5, 1, 7, 6};",
+    "operations": [
+      "selectionSort (tìm min đoạn sau đưa về đầu)",
+      "bubbleSort (đẩy cặp nghịch thế kèm cờ dừng sớm)",
+      "insertionSort (chèn phần tử vào đoạn đầu đã sắp)"
+    ],
+    "operationDetails": [
+      {
+        "title": "Cài đặt Selection Sort & Bubble Sort cải tiến",
+        "description": "Bám sát mã C++ trong slide W12 trang 14 và trang 20.",
+        "code": "void selectionSort(vector<int>& A) {\n    int n = (int)A.size();\n    for (int i = 0; i < n - 1; ++i) {\n        int m = i;\n        for (int k = i + 1; k < n; ++k) {\n            if (A[k] < A[m]) m = k;\n        }\n        if (m != i) swap(A[i], A[m]);\n    }\n}\n\nvoid bubbleSort(vector<int>& A) {\n    int n = (int)A.size();\n    bool sorted = false;\n    for (int i = 0; !sorted && i < n - 1; ++i) {\n        sorted = true;\n        for (int k = n - 2; k >= i; --k) {\n            if (A[k] > A[k + 1]) {\n                swap(A[k], A[k + 1]);\n                sorted = false;\n            }\n        }\n    }\n}"
+      },
+      {
+        "title": "Cài đặt Insertion Sort",
+        "description": "Dịch dần các phần tử lớn hơn `key` sang phải một ô trước khi chèn `key` vào `k + 1`.",
+        "code": "void insertionSort(vector<int>& A) {\n    int n = (int)A.size();\n    for (int i = 1; i < n; ++i) {\n        int key = A[i];\n        int k = i - 1;\n        while (k >= 0 && A[k] > key) {\n            A[k + 1] = A[k];\n            k--;\n        }\n        A[k + 1] = key;\n    }\n}"
+      }
+    ],
+    "cleanup": "Cả 3 thuật toán sắp xếp tại chỗ (in-place) trên chính mảng đầu vào nên không cần giải phóng bộ nhớ phụ.",
+    "cleanupCode": "// Không cấp phát bộ nhớ động phụ; không gian phụ O(1)."
+  },
+  "properties": [
+    "Cả 3 thuật toán đều sắp xếp **tại chỗ (in-place)** với bộ nhớ phụ $O(1)$.",
+    "Bubble Sort cải tiến và Insertion Sort đạt $O(n)$ trong trường hợp tốt nhất (dãy đã sắp xếp sẵn), còn Selection Sort luôn chạy $O(n^2)$ phép so sánh trong mọi trường hợp.",
+    "Theo đánh giá thực nghiệm trên slide W12 (tr. 27): Insertion Sort thường nhanh hơn Selection Sort khoảng $1.4\\times$ và nhanh hơn Bubble Sort khoảng $2\\times$ trên dữ liệu ngẫu nhiên nhỏ."
+  ],
+  "complexityTable": [
+    {
+      "operation": "Selection Sort",
+      "best": "$O(n^2)$",
+      "average": "$O(n^2)$",
+      "worst": "$O(n^2)$",
+      "space": "$O(1)$",
+      "note": "Tối đa $n-1$ phép hoán đổi"
+    },
+    {
+      "operation": "Bubble Sort (có cờ `sorted`)",
+      "best": "$O(n)$",
+      "average": "$O(n^2)$",
+      "worst": "$O(n^2)$",
+      "space": "$O(1)$"
+    },
+    {
+      "operation": "Insertion Sort",
+      "best": "$O(n)$",
+      "average": "$O(n^2)$",
+      "worst": "$O(n^2)$",
+      "space": "$O(1)$",
+      "note": "Hỗ trợ sắp xếp online; chạy nhanh nhất trong nhóm $O(n^2)$"
+    }
+  ],
+  "missingFundamentalsAdded": [
+    {
+      "topic": "Tính ổn định (Stability) khi sắp xếp nhiều khóa",
+      "explanation": "Slide W12 trang 8 đề cập bài toán sắp xếp nhiều khóa (khóa chính rồi đến khóa phụ). **Insertion Sort** và **Bubble Sort** (chỉ đổi khi `>` nghiêm ngặt) giữ nguyên thứ tự tương đối của các phần tử bằng khóa (**ổn định**), còn **Selection Sort** thông thường có thể làm đảo thứ tự các phần tử bằng nhau."
+    },
+    {
+      "topic": "Lưu ý thứ tự điều kiện trong `while (k >= 0 && A[k] > key)`",
+      "explanation": "Phải đặt `k >= 0` ở vế **trước** của toán tử `&&` nhờ cơ chế đánh giá đoản mạch (short-circuit); nếu đảo thành `A[k] > key && k >= 0`, khi `k = -1` chương trình sẽ đọc `A[-1]` gây lỗi truy cập ngoài mảng."
+    }
+  ],
+  "visualConfig": {
+    "structureType": "array",
+    "defaultInput": [3, 2, 5, 4, 1, 7, 6],
+    "supportedOperations": ["selectionSort", "bubbleSort", "insertionSort"]
+  },
+  "starterCode": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nvoid insertionSort(vector<int>& a) {\n    for (int i = 1; i < (int)a.size(); ++i) {\n        int key = a[i], k = i - 1;\n        while (k >= 0 && a[k] > key) {\n            a[k + 1] = a[k];\n            k--;\n        }\n        a[k + 1] = key;\n    }\n}\n\nint main() {\n    vector<int> a = {3, 2, 5, 4, 1, 7, 6};\n    insertionSort(a);\n    for (int x : a) cout << x << \" \";\n    return 0;\n}",
+  "originalExercises": [
+    {
+      "id": "w12-ex-1",
+      "title": "Cài đặt 3 thuật toán sắp xếp cơ bản trên DSLK đơn",
+      "statement": "Cài đặt $3$ giải thuật sắp xếp cơ bản (Selection Sort, Bubble Sort, Insertion Sort) cho một danh sách được cài đặt bằng cấu trúc móc nối đơn thẳng.",
+      "sourceRef": "W12.Chuong5_SapXep.pdf - Trang 56"
+    }
+  ]
+}

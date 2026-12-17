@@ -1,0 +1,141 @@
+{
+  "id": "ch6-hashing",
+  "chapter": 6,
+  "order": 14,
+  "title": "Tìm kiếm trực tiếp & Bảng băm (Hash Table)",
+  "summary": "Nguyên lý tìm kiếm trực tiếp qua hàm băm $y = h(k)$, các phương pháp xây dựng hàm băm (chia, nhân, trung bình bình phương, phân đoạn tách/gấp), hiện tượng đụng độ và chiến lược xử lý (Móc nối & Địa chỉ mở).",
+  "sourceFiles": [
+    "W13.Chuong6_TimKiem.pdf"
+  ],
+  "sourceRef": "W13 (tr. 20–40) · Chương 6",
+  "concepts": [
+    {
+      "term": "Tìm kiếm trực tiếp & Hàm băm (Hash Function)",
+      "definition": "Thay vì so sánh khóa, dùng hàm băm $h: D \\to P$ ánh xạ trực tiếp giá trị khóa $k$ thành chỉ số ô nhớ $y = h(k)$ trong bảng băm kích thước $m$. Hàm băm tốt cần tính nhanh, phủ đầy bảng và phân bổ đều để giảm thiểu đụng độ."
+    },
+    {
+      "term": "Các phương pháp xây dựng hàm băm",
+      "definition": "**Phương pháp chia**: $h(k) = k \\bmod m$ (nên chọn $m$ nguyên tố); **Phương pháp nhân**: $h(k) = \\lfloor m \\cdot ((k \\cdot A) \\bmod 1) \\rfloor$ với $A_{\\text{Knuth}} = (\\sqrt{5}-1)/2$; **Trung bình bình phương**: lấy $r$ chữ số ở giữa của $k^2$; **Phân đoạn**: tách (`splitting`) hoặc gấp biên (`folding`) khóa lớn rồi cộng các đoạn."
+    },
+    {
+      "term": "Đụng độ (Collision) & Biện pháp móc nối (Separate Chaining)",
+      "definition": "Đụng độ xảy ra khi $\\exists k_1 \\neq k_2$ nhưng $h(k_1) = h(k_2)$. **Móc nối ngoài** lưu mỗi ô bảng băm một con trỏ đầu tới danh sách liên kết các khóa có cùng giá trị băm; bảng không bao giờ đầy nhưng tốn thêm bộ nhớ con trỏ."
+    },
+    {
+      "term": "Biện pháp địa chỉ mở (Open Addressing)",
+      "definition": "Lưu tất cả khóa ngay trong mảng bảng băm kích thước $m$; khi đụng độ thì dò theo dãy $h(k, i)$ với $i = 0 \\dots m-1$: **Dò tuyến tính** $(h'(k) + i) \\bmod m$ (dễ bị hội tụ cụm *clustering*); **Dò bậc hai** $(h'(k) + c_1 i + c_2 i^2) \\bmod m$; **Băm kép** $(h_1(k) + i \\cdot h_2(k)) \\bmod m$; hoặc **Băm lại (Rehashing)** sang bảng lớn hơn."
+    }
+  ],
+  "notations": [
+    {
+      "symbol": "$h(k) = k \\bmod m$",
+      "meaning": "Hàm băm theo phương pháp chia (thường chọn $m$ hoặc $m^*$ là số nguyên tố lớn nhất $\\le m$)."
+    },
+    {
+      "symbol": "$\\alpha = \\frac{n}{m}$ (hoặc $\\frac{n}{m+1}$)",
+      "meaning": "Hệ số tải trọng (Load Factor) phản ánh mật độ lấp đầy của bảng băm có $n$ khóa trên $m$ ô."
+    },
+    {
+      "symbol": "$h(k, i) = (h'(k) + i) \\bmod m$",
+      "meaning": "Công thức dò tuyến tính ở bước thử thứ $i$ ($0 \\le i < m$)."
+    }
+  ],
+  "usage": {
+    "whenToUse": [
+      "Cần tìm kiếm, thêm, xóa trung bình trong thời gian hằng số $O(1)$ theo khóa.",
+      "Dùng **Separate Chaining** khi chưa biết trước số lượng khóa hay tần suất chèn/xóa nhiều.",
+      "Dùng **Open Addressing** khi biết trước giới hạn số khóa, cần tối ưu hiệu năng bộ đệm (cache locality) và không muốn cấp phát con trỏ."
+    ],
+    "avoidWhen": [
+      "Cần duyệt dữ liệu theo thứ tự tăng dần hoặc tìm kiếm theo khoảng $[L, R]$ (nên dùng BST/AVL).",
+      "Bảng băm dùng địa chỉ mở có hệ số tải trọng $\\alpha$ tiến gần $1$ mà không băm lại (rehashing) — thời gian dò suy biến về $O(n)$."
+    ]
+  },
+  "mechanismSteps": [
+    "Bước 1 (Separate Chaining — Thêm khóa `k`): Tính chỉ số bucket `idx = h(k) = k % m`. Kiểm tra xem `k` đã tồn tại trong danh sách liên kết `buckets[idx]` chưa; nếu chưa, chèn nút mới chứa `k` vào danh sách đó.",
+    "Bước 2 (Separate Chaining — Tìm & Xóa `k`): Tính `idx = k % m`, duyệt danh sách tại `buckets[idx]` để so sánh `node->key == k`. Nếu xóa, nối lại con trỏ trước-sau và `delete` nút.",
+    "Bước 3 (Linear Probing — Thêm khóa `k`): Đặt `i = 0`. Tính `pos = (k % m + i) % m`. Nếu ô `table[pos]` trống (giá trị đánh dấu `-1`), ghi `table[pos] = k` và dừng.",
+    "Bước 4 (Linear Probing — Xử lý đụng độ): Nếu `table[pos]` đã bị chiếm, tăng `i++` và lặp lại đến tối đa $m$ lần; nếu hết bảng vẫn không còn ô trống thì báo tràn bảng (`overflow`)."
+  ],
+  "lifecycle": {
+    "declaration": {
+      "title": "Khai báo Bảng băm dùng Separate Chaining",
+      "description": "Kết hợp mảng `buckets` kích thước $m$ với danh sách liên kết đơn cho mỗi bucket (W13 tr. 30–31, 40).",
+      "code": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nstruct HashNode {\n    int key;\n    HashNode* next;\n    HashNode(int k) : key(k), next(nullptr) {}\n};\n\nstruct HashTable {\n    int m;\n    vector<HashNode*> buckets;\n    HashTable(int size) : m(size), buckets(size, nullptr) {}\n};"
+    },
+    "init": "Khởi tạo bảng băm kích thước `m` (nên chọn số nguyên tố) với toàn bộ con trỏ `buckets[i] = nullptr`.",
+    "initCode": "HashTable ht(7); // Kích thước m = 7 theo ví dụ W13 tr. 31",
+    "operations": [
+      "hashFunc (tính chỉ số bucket k % m)",
+      "insertKey (thêm khóa xử lý đụng độ bằng móc nối)",
+      "searchKey (tìm khóa trong bucket tương ứng)",
+      "removeKey (xóa khóa khỏi danh sách liên kết của bucket)"
+    ],
+    "operationDetails": [
+      {
+        "title": "Hàm băm, Thêm & Tìm kiếm trên Hash Table móc nối",
+        "description": "Cài đặt đầy đủ yêu cầu Bài tập 2 trang 40 của W13.",
+        "code": "int hashFunc(const HashTable& ht, int key) {\n    int r = key % ht.m;\n    return (r < 0) ? r + ht.m : r;\n}\n\nbool searchKey(const HashTable& ht, int key) {\n    int idx = hashFunc(ht, key);\n    for (HashNode* p = ht.buckets[idx]; p != nullptr; p = p->next) {\n        if (p->key == key) return true;\n    }\n    return false;\n}\n\nvoid insertKey(HashTable& ht, int key) {\n    if (searchKey(ht, key)) return;\n    int idx = hashFunc(ht, key);\n    HashNode* node = new HashNode(key);\n    node->next = ht.buckets[idx];\n    ht.buckets[idx] = node;\n}"
+      },
+      {
+        "title": "Xóa khóa khỏi Hash Table móc nối",
+        "description": "Tìm nút cần xóa tại bucket `idx`, cập nhật liên kết nút đứng trước (hoặc đầu bucket) và `delete`.",
+        "code": "bool removeKey(HashTable& ht, int key) {\n    int idx = hashFunc(ht, key);\n    HashNode *cur = ht.buckets[idx], *prev = nullptr;\n    while (cur != nullptr && cur->key != key) {\n        prev = cur;\n        cur = cur->next;\n    }\n    if (cur == nullptr) return false;\n    if (prev == nullptr) ht.buckets[idx] = cur->next;\n    else prev->next = cur->next;\n    delete cur;\n    return true;\n}"
+      }
+    ],
+    "cleanup": "Duyệt qua từng bucket `0 .. m - 1` và giải phóng toàn bộ các `HashNode` trong mỗi danh sách liên kết.",
+    "cleanupCode": "void destroyHashTable(HashTable& ht) {\n    for (int i = 0; i < ht.m; ++i) {\n        while (ht.buckets[i] != nullptr) {\n            HashNode* tmp = ht.buckets[i];\n            ht.buckets[i] = ht.buckets[i]->next;\n            delete tmp;\n        }\n    }\n}"
+  },
+  "properties": [
+    "Với bảng băm phân bổ đều và hệ số tải trọng $\\alpha$ nhỏ, thời gian tìm kiếm/thêm/xóa trung bình đạt $O(1)$.",
+    "Khi mọi khóa bị băm vào cùng $1$ bucket (xấu nhất), tìm kiếm suy biến thành $O(n)$.",
+    "Công thức ước lượng số bước thử trung bình (W13 tr. 38): móc nối ngoài $E \\approx 1 + \\alpha / 2$ (hoặc $\\alpha$ phụ thuộc chuẩn xét); địa chỉ mở dò ngẫu nhiên $E = -\\frac{1}{\\alpha}\\ln(1-\\alpha)$, dò tuyến tính $E = \\frac{1}{2}(1 + \\frac{1}{1-\\alpha})$."
+  ],
+  "complexityTable": [
+    {
+      "operation": "Tìm kiếm (`searchKey`)",
+      "best": "$O(1)$",
+      "average": "$O(1)$",
+      "worst": "$O(n)$",
+      "space": "$O(n + m)$"
+    },
+    {
+      "operation": "Thêm khóa (`insertKey`)",
+      "best": "$O(1)$",
+      "average": "$O(1)$",
+      "worst": "$O(n)$",
+      "space": "$O(1)$"
+    },
+    {
+      "operation": "Xóa khóa (`removeKey`)",
+      "best": "$O(1)$",
+      "average": "$O(1)$",
+      "worst": "$O(n)$",
+      "space": "$O(1)$"
+    }
+  ],
+  "missingFundamentalsAdded": [
+    {
+      "topic": "Phép chia lấy dư `%` với khóa âm trong C/C++",
+      "explanation": "Trong C/C++, biểu thức `-5 % 7` trả về `-5` (âm), gây truy cập ngoài biên mảng `buckets[-5]`. Luôn chuẩn hóa `((key % m) + m) % m` để đảm bảo chỉ số luôn nằm trong `[0, m - 1]`."
+    },
+    {
+      "topic": "Xóa phần tử trong Địa chỉ mở (Tombstone / Deleted marker)",
+      "explanation": "Trong dò tuyến tính (Open Addressing), nếu xóa phần tử bằng cách đặt lại `-1` (trống hoàn toàn), quá trình tìm kiếm các khóa đụng độ nằm phía sau ô đó sẽ dừng sớm và báo không thấy. Phải dùng một giá trị đánh dấu riêng `DELETED` (ví dụ `-2`) khác với `EMPTY` (`-1`)."
+    }
+  ],
+  "visualConfig": {
+    "structureType": "array",
+    "defaultInput": [72, 27, 36, 24, 63, 81, 92],
+    "supportedOperations": ["hashInsert", "hashSearch", "hashRemove"]
+  },
+  "starterCode": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    const int m = 10;\n    vector<int> table(m, -1);\n    vector<int> keys = {72, 27, 36, 24, 63, 81, 92};\n\n    for (int k : keys) {\n        int idx = ((k % m) + m) % m;\n        while (table[idx] != -1) idx = (idx + 1) % m;\n        table[idx] = k;\n    }\n    for (int i = 0; i < m; ++i) {\n        cout << i << \": \" << table[i] << \"\\n\";\n    }\n    return 0;\n}",
+  "originalExercises": [
+    {
+      "id": "w13-ex-2",
+      "title": "Cài đặt bảng băm khắc phục đụng độ bằng móc nối",
+      "statement": "Viết các hàm khởi tạo, thêm, xóa, tìm kiếm $1$ giá trị khóa trong một bảng băm áp dụng phương pháp khắc phục đụng độ dạng móc nối.",
+      "sourceRef": "W13.Chuong6_TimKiem.pdf - Trang 40"
+    }
+  ]
+}

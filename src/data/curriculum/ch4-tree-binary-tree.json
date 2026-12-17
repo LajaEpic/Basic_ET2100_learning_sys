@@ -1,0 +1,159 @@
+{
+  "id": "ch4-tree-binary-tree",
+  "chapter": 4,
+  "order": 9,
+  "title": "Cấu trúc Cây, Cây nhị phân, Phép duyệt & Cây biểu thức",
+  "summary": "Khái niệm và các thông số cơ bản của cây, cây nhị phân (suy biến, đầy đủ, hoàn chỉnh), cài đặt bằng mảng và con trỏ, 4 phép duyệt cây (Preorder, Inorder, Postorder, Level-order), cây tổng quát và cây biểu thức.",
+  "sourceFiles": [
+    "W8-9.Chuong4_CauTrucCay.pdf"
+  ],
+  "sourceRef": "W8-9 (tr. 4–44, 55–73, 87–88) · Chương 4",
+  "concepts": [
+    {
+      "term": "Cây (Tree) — Cấu trúc phi tuyến phân cấp",
+      "definition": "Tập hữu hạn các nút có quan hệ cha-con từ một **nút gốc (root)**. Mọi nút khác gốc có đúng $1$ cha; tồn tại duy nhất một đường đi từ gốc tới mỗi nút; số nút bằng số nhánh cộng $1$."
+    },
+    {
+      "term": "Các thông số trên cây",
+      "definition": "**Kích thước** $S(T)$: tổng số nút; **Cấp (degree)** $d(A)$: số con của nút $A$; **Nút lá (leaf)** có $d=0$; **Độ sâu (depth)** của nút là độ dài đường đi từ gốc tới nó (gốc có độ sâu $0$); **Chiều cao (height)** $h(T)$ là khoảng cách từ gốc tới nút lá sâu nhất."
+    },
+    {
+      "term": "Cây nhị phân (Binary Tree)",
+      "definition": "Cây có thứ tự cấp $2$: mỗi nút có tối đa $2$ con phân biệt rõ **con trái (`LP`)** và **con phải (`RP`)**. Gồm các dạng đặc biệt: **cây suy biến** (mỗi nút $\\le 1$ con), **cây đầy đủ** ($S(T) = 2^{h+1}-1$), **cây hoàn chỉnh** (đầy đủ đến độ sâu $h-1$, mức $h$ dồn về bên trái)."
+    },
+    {
+      "term": "Phép duyệt cây (Tree Traversal)",
+      "definition": "Thăm mỗi nút đúng $1$ lần: **Tiền tự (Preorder)**: Gốc–Trái–Phải; **Trung tự (Inorder)**: Trái–Gốc–Phải; **Hậu tự (Postorder)**: Trái–Phải–Gốc; **Theo mức (Level-order / BFS)**: dùng hàng đợi `Queue` thăm từng tầng."
+    },
+    {
+      "term": "Cây tổng quát & Cây biểu thức",
+      "definition": "Cây tổng quát có thể chuyển thành **cây nhị phân tương đương** bằng quy tắc: con trái là *con cả (leftmost child)*, con phải là *em kế cận (next sibling)*. Trên **cây biểu thức**, nút trong là phép toán, nút lá là toán hạng; duyệt Pre/In/Postorder cho ra biểu thức Prefix/Infix/Postfix."
+    }
+  ],
+  "notations": [
+    {
+      "symbol": "$\\log_2(n + 1) \\le h + 1 \\le n$",
+      "meaning": "Quan hệ giữa chiều cao $h$ (gốc tại độ sâu $0$) và số nút $n$ của cây nhị phân."
+    },
+    {
+      "symbol": "$\\text{Left}(i) = 2i,\\; \\text{Right}(i) = 2i + 1,\\; \\text{Parent}(j) = \\lfloor j/2 \\rfloor$",
+      "meaning": "Công thức chỉ số $1$-based khi lưu cây hoàn chỉnh/đầy đủ trong mảng."
+    },
+    {
+      "symbol": "$N + 1$",
+      "meaning": "Số con trỏ rỗng (`nullptr`) trong cây nhị phân móc nối có $N$ nút."
+    }
+  ],
+  "usage": {
+    "whenToUse": [
+      "Biểu diễn dữ liệu phân cấp (hệ thống thư mục `Folder/File`, mục lục tài liệu, cây quyết định).",
+      "Biểu diễn và tính giá trị biểu thức số học qua cây biểu thức.",
+      "Dùng lưu trữ mảng chỉ số $2i, 2i+1$ cho cây nhị phân đầy đủ/hoàn chỉnh; dùng con trỏ `LP, RP` cho cây bất kỳ."
+    ],
+    "avoidWhen": [
+      "Tránh lưu cây nhị phân lệch/thưa bằng mảng tuần tự vì gây lãng phí bộ nhớ lũy thừa $O(2^h)$."
+    ]
+  },
+  "mechanismSteps": [
+    "Bước 1 (Duyệt đệ quy Pre/In/Postorder): Kiểm tra điểm dừng `if (T == nullptr) return;`. Đặt lệnh xử lý nút `visit(T)` trước (Preorder), giữa (Inorder) hoặc sau (Postorder) hai lời gọi đệ quy `T->LP` và `T->RP`.",
+    "Bước 2 (Duyệt theo mức — Level-order): Khởi tạo hàng đợi `Q`, đẩy `root` vào `Q` (nếu khác `nullptr`).",
+    "Bước 3 (Vòng lặp `Queue`): Khi `Q` chưa rỗng, lấy nút `P = Q.front(); Q.pop();`, thăm `P`.",
+    "Bước 4 (Mở rộng tầng dưới): Nếu `P->LP != nullptr` đẩy vào `Q`; nếu `P->RP != nullptr` đẩy vào `Q`."
+  ],
+  "lifecycle": {
+    "declaration": {
+      "title": "Khai báo nút Cây nhị phân bằng cấu trúc móc nối",
+      "description": "Khai báo theo chuẩn slide W8-9 trang 36–37.",
+      "code": "#include <iostream>\n#include <queue>\nusing namespace std;\n\nstruct TreeNode {\n    int info;\n    TreeNode *LP, *RP;\n    TreeNode(int val) : info(val), LP(nullptr), RP(nullptr) {}\n};\ntypedef TreeNode* BinaryTree;"
+    },
+    "init": "Khởi tạo cây nhị phân rỗng bằng `T = nullptr`.",
+    "initCode": "void initTree(BinaryTree& T) {\n    T = nullptr;\n}",
+    "operations": [
+      "preorder / inorder / postorder (duyệt chiều sâu đệ quy)",
+      "levelOrder (duyệt theo tầng dùng Queue)",
+      "findNode (tìm khóa K trên cây nhị phân thường)",
+      "countNodes & treeHeight (tính kích thước và chiều cao)"
+    ],
+    "operationDetails": [
+      {
+        "title": "Duyệt Tiền tự, Trung tự, Hậu tự & Theo mức",
+        "description": "Cài đặt đầy đủ cả 4 phương pháp duyệt từ W8-9 trang 40–43.",
+        "code": "void preorder(BinaryTree T) {\n    if (T == nullptr) return;\n    cout << T->info << \" \";\n    preorder(T->LP);\n    preorder(T->RP);\n}\n\nvoid inorder(BinaryTree T) {\n    if (T == nullptr) return;\n    inorder(T->LP);\n    cout << T->info << \" \";\n    inorder(T->RP);\n}\n\nvoid postorder(BinaryTree T) {\n    if (T == nullptr) return;\n    postorder(T->LP);\n    postorder(T->RP);\n    cout << T->info << \" \";\n}\n\nvoid levelOrder(BinaryTree T) {\n    if (T == nullptr) return;\n    queue<BinaryTree> q;\n    q.push(T);\n    while (!q.empty()) {\n        BinaryTree p = q.front(); q.pop();\n        cout << p->info << \" \";\n        if (p->LP) q.push(p->LP);\n        if (p->RP) q.push(p->RP);\n    }\n}"
+      },
+      {
+        "title": "Tìm kiếm và Tính chiều cao cây",
+        "description": "Trên cây nhị phân thường (chưa có thứ tự BST), phải tìm trên cả cây con trái và phải.",
+        "code": "BinaryTree findNode(BinaryTree T, int k) {\n    if (T == nullptr) return nullptr;\n    if (T->info == k) return T;\n    BinaryTree leftRes = findNode(T->LP, k);\n    return (leftRes != nullptr) ? leftRes : findNode(T->RP, k);\n}"
+      }
+    ],
+    "cleanup": "Hủy cây theo thứ tự **hậu tự (Postorder)**: giải phóng hết cây con trái và cây con phải trước rồi mới `delete T` để không mất con trỏ con.",
+    "cleanupCode": "void deleteTree(BinaryTree& T) {\n    if (T == nullptr) return;\n    deleteTree(T->LP);\n    deleteTree(T->RP);\n    delete T;\n    T = nullptr;\n}"
+  },
+  "properties": [
+    "Trong cây nhị phân có $N$ nút luôn tồn tại chính xác $N + 1$ con trỏ `nullptr`.",
+    "Duyệt `Preorder`, `Inorder`, `Postorder`, `LevelOrder` đều thăm mỗi nút đúng $1$ lần nên thời gian chạy là $O(N)$.",
+    "Cây tổng quát kích thước $N$, cấp $d$ nếu cài trực tiếp bằng mảng $d$ con trỏ ở mỗi nút sẽ dư tới $N(d-1)+1$ con trỏ `nullptr` — chuyển sang cây nhị phân *con cả – em kế* giúp giảm xuống còn $2$ con trỏ mỗi nút."
+  ],
+  "complexityTable": [
+    {
+      "operation": "Duyệt Preorder / Inorder / Postorder",
+      "best": "$O(N)$",
+      "average": "$O(N)$",
+      "worst": "$O(N)$",
+      "space": "$O(h)$",
+      "note": "Phụ thuộc chiều cao $h$ ($O(\\log N)$ nếu cân bằng, $O(N)$ nếu suy biến)"
+    },
+    {
+      "operation": "Duyệt theo mức (Level-order dùng Queue)",
+      "best": "$O(N)$",
+      "average": "$O(N)$",
+      "worst": "$O(N)$",
+      "space": "$O(W)$",
+      "note": "$W$ là bề rộng lớn nhất của một tầng trên cây"
+    },
+    {
+      "operation": "Tìm kiếm trên cây nhị phân thường",
+      "best": "$O(1)$",
+      "average": "$O(N)$",
+      "worst": "$O(N)$",
+      "space": "$O(h)$"
+    },
+    {
+      "operation": "Giải phóng toàn bộ cây (`deleteTree`)",
+      "best": "$O(N)$",
+      "average": "$O(N)$",
+      "worst": "$O(N)$",
+      "space": "$O(h)$"
+    }
+  ],
+  "missingFundamentalsAdded": [
+    {
+      "topic": "Thứ tự xóa cây an toàn (Postorder Deletion)",
+      "explanation": "Không được gọi `delete T` trước khi giải phóng `T->LP` và `T->RP`, vì sau `delete T`, việc truy cập `T->LP` là hành vi không xác định (Use-After-Free). Luôn đệ quy xóa hai nhánh con trước rồi mới xóa `T` và gán `T = nullptr`."
+    },
+    {
+      "topic": "Truyền tham chiếu `BinaryTree& T` khi khởi tạo hoặc xóa cây",
+      "explanation": "Slide W8-9 trang 39 viết `void InitBT(BinaryTree T)`. Trong C++, cần sửa thành `BinaryTree& T` để con trỏ gốc bên ngoài thực sự nhận giá trị `nullptr`."
+    }
+  ],
+  "visualConfig": {
+    "structureType": "tree",
+    "defaultInput": [1, 2, 3, 4, 5, 6],
+    "supportedOperations": ["preorder", "inorder", "postorder", "levelOrder"]
+  },
+  "starterCode": "#include <iostream>\n#include <queue>\nusing namespace std;\n\nstruct TreeNode {\n    int info;\n    TreeNode *LP, *RP;\n    TreeNode(int v) : info(v), LP(nullptr), RP(nullptr) {}\n};\n\nvoid inorder(TreeNode* T) {\n    if (!T) return;\n    inorder(T->LP);\n    cout << T->info << \" \";\n    inorder(T->RP);\n}\n\nint main() {\n    TreeNode* root = new TreeNode(1);\n    root->LP = new TreeNode(2);\n    root->RP = new TreeNode(3);\n    root->LP->LP = new TreeNode(4);\n    root->LP->RP = new TreeNode(5);\n    cout << \"Inorder: \"; inorder(root); cout << \"\\n\";\n    return 0;\n}",
+  "originalExercises": [
+    {
+      "id": "w8-ex-2",
+      "title": "Xây dựng class Folder biểu diễn cây thư mục tổng quát",
+      "statement": "Xây dựng một class `Folder` biểu diễn cây thư mục (chứa nhiều `File` và `SubFolder`) với các thao tác: thêm cùng mức, thêm làm con, duyệt in cây thư mục và tìm kiếm trả về con trỏ.",
+      "sourceRef": "W8-9.Chuong4_CauTrucCay.pdf - Trang 87"
+    },
+    {
+      "id": "w8-ex-3",
+      "title": "Dựng và duyệt Cây biểu thức từ chuỗi toán học",
+      "statement": "Viết chương trình biến đổi biểu thức toán học dạng chuỗi (gồm `+`, `-`, `*`, `/`, toán hạng $1$ ký tự và ngoặc) sang cây biểu thức, sau đó duyệt Preorder, Inorder, Postorder và in kết quả.",
+      "sourceRef": "W8-9.Chuong4_CauTrucCay.pdf - Trang 88"
+    }
+  ]
+}

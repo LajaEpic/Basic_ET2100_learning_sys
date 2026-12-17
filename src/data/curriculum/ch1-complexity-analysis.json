@@ -1,0 +1,165 @@
+{
+  "id": "ch1-complexity-analysis",
+  "chapter": 1,
+  "order": 2,
+  "title": "Đánh giá giải thuật & Phân tích độ phức tạp (Big-O)",
+  "summary": "Đánh giá tính đúng đắn, ước lượng độ phức tạp thời gian $T(n)$ và bộ nhớ, 3 trường hợp tốt/xấu/trung bình, định nghĩa hình thức ký pháp $O$-lớn cùng các quy tắc cộng/nhân.",
+  "sourceFiles": [
+    "W2.Chuong1_TongQuanCTDLvaGT.pdf"
+  ],
+  "sourceRef": "W2 (tr. 16–41) · Chương 1",
+  "concepts": [
+    {
+      "term": "Tính đúng đắn & Tài nguyên của giải thuật",
+      "definition": "Đánh giá giải thuật gồm hai mục đích: kiểm chứng **tính đúng đắn** (cho kết quả đúng với mọi dữ liệu đầu vào hợp lệ, chứng minh bằng *quy nạp* hoặc bác bỏ bằng *phản ví dụ*) và ước lượng **tài nguyên sử dụng** (thời gian chạy và dung lượng bộ nhớ)."
+    },
+    {
+      "term": "Hàm thời gian thực hiện $T(n)$",
+      "definition": "Trên mô hình máy tính trừu tượng coi mỗi phép toán cơ bản tốn $1$ đơn vị thời gian, $T_A(n)$ (viết tắt $T(n)$) biểu thị tổng số thao tác cơ bản giải thuật $A$ thực hiện theo kích thước đầu vào $n$, độc lập với phần cứng hay ngôn ngữ."
+    },
+    {
+      "term": "Ba trường hợp phân tích: $T_{\\text{tn}}(n)$, $T_{\\text{xn}}(n)$, $T_{\\text{tb}}(n)$",
+      "definition": "**Trường hợp tốt nhất** $T_{\\text{tn}}(n)$ yêu cầu ít thao tác nhất; **trường hợp xấu nhất** $T_{\\text{xn}}(n)$ yêu cầu nhiều thao tác nhất (được quan tâm nhất để đảm bảo ngưỡng trên); **trường hợp trung bình** $T_{\\text{tb}}(n)$ là trung bình cộng trên mọi đầu vào kích thước $n$."
+    },
+    {
+      "term": "Ký pháp $O$-lớn (Big-O)",
+      "definition": "Với $n \\ge 0$ và $T(n), f(n) \\ge 0$, ta nói $T(n) = O(f(n))$ nếu và chỉ nếu tồn tại hằng số $C > 0$ và $n_0$ sao cho với mọi $n \\ge n_0$, ta có $T(n) \\le C \\cdot f(n)$. Khi đó $C \\cdot f(n)$ là tiệm cận trên của $T(n)$ khi $n$ rất lớn."
+    },
+    {
+      "term": "Quy tắc loại bỏ hạng tử bậc thấp & hằng số",
+      "definition": "Khi xác định cấp độ phức tạp từ đa thức $T(n)$, giữ lại số hạng tăng nhanh nhất khi $n \\to \\infty$ và bỏ hệ số hằng số (ví dụ $T(n) = 8n^2 \\log n + 5n^2 + n \\Rightarrow O(n^2 \\log n)$)."
+    }
+  ],
+  "notations": [
+    {
+      "symbol": "$T(n) = O(f(n))$",
+      "meaning": "Độ phức tạp thời gian $T(n)$ bị chặn trên tiệm cận bởi $C \\cdot f(n)$ với mọi $n \\ge n_0$."
+    },
+    {
+      "symbol": "$T_{\\text{tn}}(n),\\; T_{\\text{tb}}(n),\\; T_{\\text{xn}}(n)$",
+      "meaning": "Thời gian chạy trong trường hợp tốt nhất, trung bình và xấu nhất."
+    },
+    {
+      "symbol": "$O(1) < O(\\log n) < O(\\sqrt{n}) < O(n) < O(n\\log n) < O(n^2) < O(2^n) < O(n!)$",
+      "meaning": "Thứ tự tăng trưởng phổ biến từ tối ưu nhất đến bùng nổ tổ hợp."
+    }
+  ],
+  "usage": {
+    "whenToUse": [
+      "Dự đoán tốc độ tăng thời gian chạy khi kích thước dữ liệu $n$ tăng lên rất lớn.",
+      "So sánh nhiều giải thuật cùng giải một bài toán (ví dụ tìm kiếm tuyến tính $O(n)$ vs tìm kiếm nhị phân $O(\\log n)$, nhân cổ điển $O(n^2)$ vs Karatsuba)."
+    ],
+    "avoidWhen": [
+      "Không dùng ký pháp $O$-lớn thông qua quy tắc cộng/nhân tuần tự đơn giản cho hàm đệ quy trực tiếp; với chương trình đệ quy phải thiết lập công thức truy hồi (Cách 1 tính trực tiếp $T(n)$)."
+    ]
+  },
+  "mechanismSteps": [
+    "Bước 1: Xác định đại lượng đặc trưng cho kích thước đầu vào (thường là $n$, số phần tử hoặc số chữ số).",
+    "Bước 2: Chọn phương pháp: Cách 1 tính biểu thức $T(n)$ cho toàn chương trình (áp dụng cho cả đệ quy); Cách 2 chia chương trình thành các đoạn không đệ quy, tính $O(f_i(n))$ cho từng đoạn.",
+    "Bước 3: Áp dụng 3 hệ quả cấu trúc: lệnh tuần tự dùng **quy tắc cộng** ($\\max$ các đoạn); lệnh rẽ nhánh lấy độ phức tạp của nhánh lớn nhất; vòng lặp lấy tổng số lần lặp nhân thân vòng lặp (**quy tắc nhân**).",
+    "Bước 4: Loại bỏ hằng số nhân và các hạng tử bậc thấp để rút ra hàm $f(n)$ đơn giản và chặt nhất."
+  ],
+  "lifecycle": {
+    "declaration": {
+      "title": "Khai báo dữ liệu mẫu để đo đếm phép toán cơ bản",
+      "description": "Định nghĩa hàm đếm thao tác minh họa các cấp độ phức tạp $O(1)$, $O(n)$ và $O(n^2)$ từ slide W2.",
+      "code": "#include <iostream>\n#include <vector>\nusing namespace std;\n\n// Các bài toán minh họa từ W2: tìm giá trị t trong A, kiểm tra phần tử chung A & B"
+    },
+    "init": "Khởi tạo mảng đầu vào kích thước $n$ và biến đếm số phép so sánh cơ bản để đối chiếu lý thuyết với thực nghiệm.",
+    "initCode": "vector<int> A = {3, 7, 1, 9, 5};\nvector<int> B = {8, 4, 2, 9, 6};\nint target = 9;",
+    "operations": [
+      "containsValue — Tìm kiếm tuyến tính O(n)",
+      "hasCommonElement — Kiểm tra phần tử chung hai mảng O(n^2)",
+      "findMax — Tìm phần tử lớn nhất (Bài tập W2)",
+      "isPrime — Kiểm tra số nguyên tố O(sqrt(n)) (Bài tập W2)"
+    ],
+    "operationDetails": [
+      {
+        "title": "Tìm kiếm trên một mảng — Tốt nhất O(1), Xấu nhất O(n)",
+        "description": "Duyệt qua tối đa $n$ phần tử. Nếu phần tử đầu bằng `target` dừng ngay sau 1 phép so sánh.",
+        "code": "bool containsValue(const vector<int>& a, int t) {\n    for (int x : a) {\n        if (x == t) return true; // TH tốt nhất: O(1)\n    }\n    return false; // TH xấu nhất: O(n)\n}"
+      },
+      {
+        "title": "Kiểm tra phần tử chung của hai mảng A, B — O(n^2)",
+        "description": "Hai vòng lặp lồng nhau so sánh mọi cặp `(A[i], B[j])`, minh họa quy tắc nhân $O(n) \\cdot O(n) = O(n^2)$.",
+        "code": "bool hasCommonElement(const vector<int>& a, const vector<int>& b) {\n    for (int i = 0; i < (int)a.size(); ++i) {\n        for (int j = 0; j < (int)b.size(); ++j) {\n            if (a[i] == b[j]) return true;\n        }\n    }\n    return false;\n}"
+      }
+    ],
+    "cleanup": "`std::vector` tự động giải phóng bộ nhớ heap khi ra khỏi phạm vi hàm; độ phức tạp không gian phụ là $O(1)$.",
+    "cleanupCode": "// Không cần delete thủ công với std::vector; bộ nhớ phụ sử dụng O(1)."
+  },
+  "properties": [
+    "Tính chất bắc cầu: Nếu $T(n) = O(f(n))$ và $f(n) = O(g(n))$ thì $T(n) = O(g(n))$.",
+    "Quy tắc cộng: Với $T(n) = T_1(n) + T_2(n)$, $T(n) = O(\\max(f_1(n), f_2(n)))$.",
+    "Quy tắc nhân: Với $T(n) = T_1(n) \\cdot T_2(n)$, $T(n) = O(f_1(n) \\cdot f_2(n))$.",
+    "Bỏ hằng số: $O(C \\cdot f(n)) = O(f(n))$ và $O(C) = O(1)$ với mọi hằng số dương $C$."
+  ],
+  "complexityTable": [
+    {
+      "operation": "Tìm kiếm tuyến tính trong mảng $n$ phần tử",
+      "best": "$O(1)$",
+      "average": "$O(n)$",
+      "worst": "$O(n)$",
+      "space": "$O(1)$"
+    },
+    {
+      "operation": "Tìm phần tử chung giữa 2 mảng $A, B$ kích thước $n$",
+      "best": "$O(1)$",
+      "average": "$O(n^2)$",
+      "worst": "$O(n^2)$",
+      "space": "$O(1)$"
+    },
+    {
+      "operation": "Tìm phần tử lớn nhất trong dãy $n$ số",
+      "best": "$O(n)$",
+      "average": "$O(n)$",
+      "worst": "$O(n)$",
+      "space": "$O(1)$",
+      "note": "Luôn phải duyệt hết $n-1$ phần tử còn lại"
+    },
+    {
+      "operation": "Kiểm tra số nguyên tố $N$ (chia đến $\\sqrt{N}$)",
+      "best": "$O(1)$",
+      "average": "$O(\\sqrt{N})$",
+      "worst": "$O(\\sqrt{N})$",
+      "space": "$O(1)$"
+    },
+    {
+      "operation": "Vòng lặp chia đôi biến đếm ($i = i / 2$)",
+      "best": "$O(\\log_2 n)$",
+      "average": "$O(\\log_2 n)$",
+      "worst": "$O(\\log_2 n)$",
+      "space": "$O(1)$"
+    }
+  ],
+  "missingFundamentalsAdded": [
+    {
+      "topic": "Tránh đánh giá $O(n)$ nhầm cho vòng lặp chứa hàm tốn $O(n)$",
+      "explanation": "Nếu bên trong vòng `for (int i = 0; i < n; ++i)` có gọi hàm `contains(B, A[i])` tốn $O(n)$ hoặc `strlen(s)` trong C, tổng độ phức tạp là $O(n^2)$ theo quy tắc nhân chứ không phải $O(n)$."
+    },
+    {
+      "topic": "Phân biệt độ phức tạp thời gian và độ phức tạp không gian",
+      "explanation": "Ngoài thời gian chạy $T(n)$, phải tính thêm bộ nhớ phụ cấp phát thêm theo $n$ (ví dụ tạo mảng phụ kích thước $n$ tốn $O(n)$ không gian, còn chỉ dùng vài biến đếm tốn $O(1)$)."
+    }
+  ],
+  "visualConfig": {
+    "structureType": "array",
+    "defaultInput": [12, 45, 7, 23, 89, 14],
+    "supportedOperations": ["linearSearch", "findMax", "countOps"]
+  },
+  "starterCode": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nint findMaxWithOps(const vector<int>& a, int& comparisons) {\n    comparisons = 0;\n    int maxVal = a[0];\n    for (int i = 1; i < (int)a.size(); ++i) {\n        comparisons++;\n        if (a[i] > maxVal) {\n            maxVal = a[i];\n        }\n    }\n    return maxVal;\n}\n\nint main() {\n    vector<int> a = {12, 45, 7, 23, 89, 14};\n    int ops = 0;\n    cout << \"Max = \" << findMaxWithOps(a, ops) << \", so phep so sanh = \" << ops << \"\\n\";\n    return 0;\n}",
+  "originalExercises": [
+    {
+      "id": "w2-ex-1",
+      "title": "Tìm phần tử lớn nhất và đánh giá Big-O",
+      "statement": "Trình bày một giải thuật tìm phần tử lớn nhất trong một dãy số. Xác định độ phức tạp của giải thuật sử dụng khái niệm $O$ (xét cả 3 trường hợp: tốt nhất, xấu nhất, trung bình) và viết chương trình cài đặt.",
+      "sourceRef": "W2.Chuong1_TongQuanCTDLvaGT.pdf - Trang 35"
+    },
+    {
+      "id": "w2-ex-2",
+      "title": "Kiểm tra số nguyên tố và đánh giá Big-O",
+      "statement": "Trình bày một giải thuật kiểm tra một số nguyên $N$ cho trước có phải là số nguyên tố hay không. Xác định độ phức tạp của giải thuật sử dụng khái niệm $O$ và viết chương trình cài đặt.",
+      "sourceRef": "W2.Chuong1_TongQuanCTDLvaGT.pdf - Trang 35"
+    }
+  ]
+}

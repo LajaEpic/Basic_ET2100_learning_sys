@@ -1,0 +1,151 @@
+{
+  "id": "ch7-graph-traversal",
+  "chapter": 7,
+  "order": 15,
+  "title": "Cấu trúc Đồ thị, Biểu diễn & Duyệt Đồ thị (DFS, BFS)",
+  "summary": "Định nghĩa đồ thị $G=(V, E)$, phân loại (có hướng/vô hướng, trọng số, liên thông), tính chất bậc đỉnh, hai cách biểu diễn (Ma trận kề và Danh sách kề) cùng hai giải thuật duyệt DFS và BFS.",
+  "sourceFiles": [
+    "W15.Chuong7_DoThi.pdf"
+  ],
+  "sourceRef": "W15 (tr. 1–25) · Chương 7",
+  "concepts": [
+    {
+      "term": "Đồ thị $G = (V, E)$",
+      "definition": "Cấu trúc dữ liệu phi tuyến gồm tập đỉnh $V = \\{v_0, \\dots, v_{M-1}\\}$ và tập cạnh/cung $E = \\{e_0, \\dots, e_{N-1}\\}$. Phân loại: **có hướng** $(u, v) \\neq (v, u)$ vs **vô hướng** $(u, v) \\equiv (v, u)$; **có trọng số** vs không trọng số; **liên thông** vs không liên thông."
+    },
+    {
+      "term": "Bậc đỉnh, Đường đi & Chu trình",
+      "definition": "**Bậc** là số cung kề đỉnh (đồ thị có hướng tách thành *bậc trong* và *bậc ngoài*). Tổng bậc mọi đỉnh bằng $2m$ (vô hướng); đồ thị có hướng có tổng bậc trong = tổng bậc ngoài = $m$. **Đường đi đơn** không lặp đỉnh; **chu trình** là đường đi đơn khép kín."
+    },
+    {
+      "term": "Biểu diễn bằng Ma trận kề vs Danh sách kề",
+      "definition": "**Ma trận kề** dùng mảng 2 chiều $AE[M \\times M]$ (lưu $1$/trọng số nếu có cạnh): kiểm tra cạnh nhanh $O(1)$ nhưng tốn $O(M^2)$ bộ nhớ, phù hợp đồ thị nhỏ/dày. **Danh sách kề** lưu mỗi đỉnh một danh sách các đỉnh kề: tốn $O(M + N)$ bộ nhớ, phù hợp đồ thị lớn/thưa."
+    },
+    {
+      "term": "Duyệt theo chiều sâu (DFS) & Duyệt theo chiều rộng (BFS)",
+      "definition": "**DFS** đi sâu hết nhánh rồi quay lui (dùng đệ quy / Stack). **BFS** thăm hết các đỉnh kề gần nhất theo từng lớp khoảng cách từ đỉnh xuất phát $v_s$ (dùng hàng đợi `Queue` và đánh dấu $3$ trạng thái hoặc mảng `visited`)."
+    }
+  ],
+  "notations": [
+    {
+      "symbol": "$G = (V, E),\\; |V| = M,\\; |E| = N$",
+      "meaning": "Đồ thị với $M$ đỉnh và $N$ cạnh/cung."
+    },
+    {
+      "symbol": "$\\sum_{v \\in V} \\deg(v) = 2m$",
+      "meaning": "Tổng bậc của tất cả các đỉnh trong đồ thị vô hướng có $m$ cạnh."
+    },
+    {
+      "symbol": "$m \\le \\frac{n(n-1)}{2}$ (vô hướng), $m \\le n(n-1)$ (có hướng)",
+      "meaning": "Số cạnh tối đa của đơn đồ thị có $n$ đỉnh."
+    }
+  ],
+  "usage": {
+    "whenToUse": [
+      "Dùng **Ma trận kề** khi đồ thị nhỏ ($M$ vài chục đến vài trăm) hoặc cần kiểm tra cạnh $(u, v)$ tồn tại trong $O(1)$.",
+      "Dùng **Danh sách kề** cho đồ thị thưa hoặc quy mô lớn để tiết kiệm bộ nhớ $O(V + E)$.",
+      "Dùng **BFS** tìm đường đi ít cạnh nhất trên đồ thị không trọng số; dùng **DFS** để kiểm tra liên thông, tìm chu trình hoặc liệt kê đường đi."
+    ],
+    "avoidWhen": [
+      "Tránh dùng ma trận kề khi $M > 10^4$ đỉnh và ít cạnh (lãng phí hàng trăm MB RAM).",
+      "Không chạy DFS/BFS thiếu mảng đánh dấu `visited` trên đồ thị có chu trình (lặp vô hạn)."
+    ]
+  },
+  "mechanismSteps": [
+    "Bước 1 (DFS từ đỉnh `v`): Đánh dấu `visited[v] = true` và thăm `v`. Duyệt từng đỉnh kề `va` trong `adj[v]`; nếu `!visited[va]` gọi đệ quy `dfs(va)`.",
+    "Bước 2 (BFS từ đỉnh `vs`): Đánh dấu `visited[vs] = true` ngay khi đẩy `vs` vào hàng đợi `Q`.",
+    "Bước 3 (Vòng lặp BFS): Chừng nào `!Q.empty()`, lấy `u = Q.front(); Q.pop();` và xử lý `u`.",
+    "Bước 4 (Mở rộng BFS & Đỉnh cô lập): Với mỗi `va` kề `u`, nếu `!visited[va]` thì đánh dấu `visited[va] = true` và đẩy `va` vào `Q`. Để duyệt toàn bộ đồ thị không liên thông (có nút cô lập), lặp `for (int i = 0; i < V; ++i)` nếu `!visited[i]` thì gọi lại DFS/BFS."
+  ],
+  "lifecycle": {
+    "declaration": {
+      "title": "Khai báo Đồ thị bằng Danh sách kề và Ma trận kề",
+      "description": "Minh họa biểu diễn danh sách kề `vector<vector<int>>` chuẩn C++17 và ma trận kề.",
+      "code": "#include <iostream>\n#include <queue>\n#include <vector>\nusing namespace std;\n\nstruct Graph {\n    int numVertices;\n    bool directed;\n    vector<vector<int>> adj;\n    Graph(int n, bool dir = false) : numVertices(n), directed(dir), adj(n) {}\n};"
+    },
+    "init": "Khởi tạo đồ thị $M$ đỉnh với các danh sách kề rỗng và mảng `visited` toàn `false`.",
+    "initCode": "Graph g(5, false);",
+    "operations": [
+      "addEdge (thêm cạnh có hướng hoặc vô hướng)",
+      "dfs / dfsAll (duyệt chiều sâu kể cả đỉnh cô lập)",
+      "bfs (duyệt chiều rộng dùng Queue)"
+    ],
+    "operationDetails": [
+      {
+        "title": "Thêm cạnh & Duyệt DFS (xử lý cả thành phần cô lập)",
+        "description": "Đánh dấu `visited` trước khi gọi đệ quy để tránh chu trình lặp vô hạn (W15 tr. 22–23).",
+        "code": "void addEdge(Graph& g, int u, int v) {\n    g.adj[u].push_back(v);\n    if (!g.directed) g.adj[v].push_back(u);\n}\n\nvoid dfsUtil(const Graph& g, int u, vector<bool>& visited) {\n    visited[u] = true;\n    cout << u << \" \";\n    for (int v : g.adj[u]) {\n        if (!visited[v]) dfsUtil(g, v, visited);\n    }\n}\n\nvoid dfsAll(const Graph& g, int start) {\n    vector<bool> visited(g.numVertices, false);\n    dfsUtil(g, start, visited);\n    for (int i = 0; i < g.numVertices; ++i) {\n        if (!visited[i]) dfsUtil(g, i, visited);\n    }\n}"
+      },
+      {
+        "title": "Duyệt BFS dùng std::queue (W15 tr. 24–25)",
+        "description": "Đánh dấu `visited[v] = true` ngay lúc đưa vào hàng đợi để không đẩy trùng một đỉnh nhiều lần.",
+        "code": "void bfs(const Graph& g, int start) {\n    vector<bool> visited(g.numVertices, false);\n    queue<int> q;\n    visited[start] = true;\n    q.push(start);\n    while (!q.empty()) {\n        int u = q.front();\n        q.pop();\n        cout << u << \" \";\n        for (int v : g.adj[u]) {\n            if (!visited[v]) {\n                visited[v] = true;\n                q.push(v);\n            }\n        }\n    }\n}"
+      }
+    ],
+    "cleanup": "Cấu trúc `vector<vector<int>>` tự động giải phóng danh sách kề của mọi đỉnh khi `Graph` kết thúc vòng đời.",
+    "cleanupCode": "// Không cần giải phóng thủ công với std::vector."
+  },
+  "properties": [
+    "Khi dùng danh sách kề, cả DFS và BFS đều có độ phức tạp thời gian $O(V + E)$.",
+    "Khi dùng ma trận kề, việc quét tìm tất cả đỉnh kề của mỗi đỉnh tốn $O(V)$ nên DFS và BFS tốn $O(V^2)$.",
+    "Đánh dấu `visited[v] = true` ngay khi `push` vào `queue` (BFS) giúp mỗi đỉnh được đưa vào hàng đợi tối đa $1$ lần."
+  ],
+  "complexityTable": [
+    {
+      "operation": "DFS / BFS với Danh sách kề",
+      "best": "$O(V + E)$",
+      "average": "$O(V + E)$",
+      "worst": "$O(V + E)$",
+      "space": "$O(V)$",
+      "note": "Bộ nhớ cho mảng `visited` và Stack/Queue"
+    },
+    {
+      "operation": "DFS / BFS với Ma trận kề",
+      "best": "$O(V^2)$",
+      "average": "$O(V^2)$",
+      "worst": "$O(V^2)$",
+      "space": "$O(V^2)$"
+    },
+    {
+      "operation": "Kiểm tra có cạnh $(u, v)$ (Ma trận kề)",
+      "best": "$O(1)$",
+      "average": "$O(1)$",
+      "worst": "$O(1)$",
+      "space": "$O(1)$"
+    },
+    {
+      "operation": "Kiểm tra có cạnh $(u, v)$ (Danh sách kề)",
+      "best": "$O(1)$",
+      "average": "$O(\\deg(u))$",
+      "worst": "$O(V)$",
+      "space": "$O(1)$"
+    }
+  ],
+  "missingFundamentalsAdded": [
+    {
+      "topic": "Đánh dấu `visited` trong `DepthFirstSearch` của slide W15 tr. 22",
+      "explanation": "Code giả trên slide viết `if (v == NULL) return; visit(v);` mà không hiện lệnh gán `visited[v] = true`. Trong cài đặt C++ thực tế bắt buộc phải đánh dấu `visited[v] = true` trước vòng lặp kề, nếu không hàm sẽ lặp vô hạn ngay trên đồ thị vô hướng có 1 cạnh $(u, v)$."
+    },
+    {
+      "topic": "Duyệt đủ thành phần liên thông khi có đỉnh cô lập",
+      "explanation": "Nếu đồ thị không liên thông (có đỉnh bậc $0$ hoặc nhiều cụm rời nhau), chỉ gọi `dfs(start)` hoặc `bfs(start)` từ 1 đỉnh sẽ bỏ sót các cụm khác. Cần bọc thêm vòng `for` qua toàn bộ đỉnh `0 .. V-1`."
+    }
+  ],
+  "visualConfig": {
+    "structureType": "graph",
+    "defaultInput": {
+      "nodes": [0, 1, 2, 3, 4],
+      "edges": [[0, 1], [0, 2], [1, 3], [2, 3], [3, 4]]
+    },
+    "supportedOperations": ["bfs", "dfs", "addEdge"]
+  },
+  "starterCode": "#include <iostream>\n#include <queue>\n#include <vector>\nusing namespace std;\n\nvoid bfs(int start, const vector<vector<int>>& adj) {\n    vector<bool> visited(adj.size(), false);\n    queue<int> q;\n    visited[start] = true;\n    q.push(start);\n    while (!q.empty()) {\n        int u = q.front(); q.pop();\n        cout << u << \" \";\n        for (int v : adj[u]) {\n            if (!visited[v]) {\n                visited[v] = true;\n                q.push(v);\n            }\n        }\n    }\n}\n\nint main() {\n    vector<vector<int>> adj = {{1, 2}, {0, 3}, {0, 3}, {1, 2, 4}, {3}};\n    cout << \"BFS tu dinh 0: \";\n    bfs(0, adj);\n    return 0;\n}",
+  "originalExercises": [
+    {
+      "id": "w15-ex-traversal",
+      "title": "Cài đặt biểu diễn đồ thị và duyệt DFS, BFS",
+      "statement": "Cài đặt đồ thị $G=(V, E)$ bằng danh sách kề (hoặc ma trận kề) và viết hàm duyệt theo chiều sâu (DFS) và chiều rộng (BFS) xử lý cả trường hợp có chu trình và đỉnh cô lập.",
+      "sourceRef": "W15.Chuong7_DoThi.pdf - Trang 21–25"
+    }
+  ]
+}

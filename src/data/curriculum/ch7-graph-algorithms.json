@@ -1,0 +1,152 @@
+{
+  "id": "ch7-graph-algorithms",
+  "chapter": 7,
+  "order": 16,
+  "title": "Đường đi ngắn nhất (Dijkstra), Chu trình & Cây khung cực tiểu (Kruskal)",
+  "summary": "Các bài toán kinh điển trên đồ thị trong Chương 7: Tìm đường đi ngắn nhất từ một đỉnh bằng thuật toán Dijkstra (và nhắc qua Bellman-Ford cho trọng số âm), Phát hiện chu trình bằng DFS và Tìm cây khung có trọng số cực tiểu (MST) bằng giải thuật Kruskal.",
+  "sourceFiles": [
+    "W15.Chuong7_DoThi.pdf"
+  ],
+  "sourceRef": "W15 (tr. 26–56) · Chương 7",
+  "concepts": [
+    {
+      "term": "Tính chất đường đi ngắn nhất & Giải thuật Dijkstra",
+      "definition": "Mọi đoạn con của một đường đi ngắn nhất cũng là đường đi ngắn nhất. Với đồ thị có **trọng số không âm**, **Dijkstra** duy trì tập đỉnh $F$ đã chốt khoảng cách ngắn nhất `dist[]` và mảng truy vết `prev[]`: mỗi bước chọn đỉnh $v_m \\notin F$ có `dist[m]` nhỏ nhất, đưa vào $F$ rồi cập nhật (relax) các đỉnh kề."
+    },
+    {
+      "term": "Giải thuật Bellman-Ford (tham khảo cho trọng số âm)",
+      "definition": "Giải quyết bài toán đường đi ngắn nhất từ một nguồn trên đồ thị có cả **trọng số âm** và dương (độ phức tạp lớn hơn Dijkstra)."
+    },
+    {
+      "term": "Phát hiện chu trình (Cycle Detection)",
+      "definition": "Chu trình là đường đi khép kín không lặp cạnh. Sử dụng **DFS** xuất phát từ đỉnh $s$ kèm đánh dấu các đỉnh đang thăm/đã thăm để phát hiện cạnh nối quay về $s$ (hoặc quay về đỉnh tổ tiên đang nằm trên đường đi DFS)."
+    },
+    {
+      "term": "Cây khung & Cây khung cực tiểu (Minimum Spanning Tree — MST)",
+      "definition": "Cây khung của đồ thị vô hướng liên thông $M$ đỉnh là đồ thị con liên thông không chu trình gồm đúng $M - 1$ cạnh. **Giải thuật Kruskal** sắp xếp các cạnh theo trọng số tăng dần rồi lần lượt chọn cạnh nhỏ nhất không tạo chu trình cho đến khi đủ $M - 1$ cạnh."
+    }
+  ],
+  "notations": [
+    {
+      "symbol": "$\\text{dist}[k] = \\min(\\text{dist}[k],\\; \\text{dist}[m] + w(v_m, v_k))$",
+      "meaning": "Phép nới lỏng (Relaxation) cạnh $(v_m, v_k)$ trong thuật toán Dijkstra."
+    },
+    {
+      "symbol": "$|T| = M - 1$",
+      "meaning": "Số cạnh của một cây khung trên đồ thị liên thông có $M$ đỉnh."
+    }
+  ],
+  "usage": {
+    "whenToUse": [
+      "Dùng **Dijkstra** để tìm đường đi ngắn nhất từ một đỉnh nguồn tới các đỉnh còn lại khi mọi cạnh có **trọng số $\\ge 0$**.",
+      "Dùng **Kruskal** khi cần nối toàn bộ $M$ đỉnh với tổng chi phí nhỏ nhất trên đồ thị vô hướng liên thông có trọng số.",
+      "Dùng **DFS** với trạng thái đỉnh để kiểm tra chu trình."
+    ],
+    "avoidWhen": [
+      "Tuyệt đối **không dùng Dijkstra** khi đồ thị có cạnh trọng số âm (kết quả sai — cần Bellman-Ford).",
+      "Không áp dụng MST trên đồ thị không liên thông (sẽ thu được rừng khung thay vì một cây khung duy nhất)."
+    ]
+  },
+  "mechanismSteps": [
+    "Bước 1 (Dijkstra — Khởi tạo): Đặt `dist[i] = INF`, `used[i] = false`, `prev[i] = -1` cho mọi đỉnh; đặt `dist[s] = 0`.",
+    "Bước 2 (Dijkstra — Chọn & Nới lỏng, lặp $M$ lần): Tìm đỉnh `m` chưa thuộc $F$ (`!used[m]`) có `dist[m]` nhỏ nhất. Đánh dấu `used[m] = true`. Với mỗi cạnh `(m, v, w)`, nếu `!used[v]` và `dist[m] + w < dist[v]`, cập nhật `dist[v] = dist[m] + w` và `prev[v] = m`.",
+    "Bước 3 (Kruskal — Sắp cạnh): Sắp xếp toàn bộ $N$ cạnh theo trọng số $w$ tăng dần và khởi tạo cấu trúc kiểm tra liên thông (Union-Find / Disjoint Set) với $M$ tập rời nhau.",
+    "Bước 4 (Kruskal — Chọn $M - 1$ cạnh): Duyệt từng cạnh `(u, v, w)`: nếu `findSet(u) != findSet(v)` (không tạo chu trình), hợp nhất hai tập `u, v` và thêm cạnh vào cây khung $T$; dừng khi `|T| == M - 1`."
+  ],
+  "lifecycle": {
+    "declaration": {
+      "title": "Khai báo cấu trúc cạnh và đồ thị có trọng số",
+      "description": "Khai báo danh sách kề có trọng số cho Dijkstra và danh sách cạnh cho Kruskal (W15 tr. 43, 49).",
+      "code": "#include <iostream>\n#include <vector>\n#include <algorithm>\nusing namespace std;\n\nconst int INF = 1e9;\nstruct WEdge { int to, w; };\nstruct Edge { int u, v, w; };"
+    },
+    "init": "Khởi tạo `dist[] = INF`, `prev[] = -1` cho Dijkstra và mảng `parent[i] = i` cho Disjoint Set của Kruskal.",
+    "initCode": "int n = 5;\nvector<vector<WEdge>> adj(n);\nvector<Edge> edges;",
+    "operations": [
+      "dijkstra (tìm đường đi ngắn nhất từ nguồn s)",
+      "hasCycleDFS (kiểm tra chu trình xuất phát từ đỉnh)",
+      "kruskalMST (tìm cây khung cực tiểu)"
+    ],
+    "operationDetails": [
+      {
+        "title": "Giải thuật Dijkstra theo mô tả chuẩn W15 tr. 43",
+        "description": "Phiên bản $O(V^2)$ khớp trực tiếp với vòng lặp chọn `min(dist[k])` trong slide; trả về mảng `dist`.",
+        "code": "vector<int> dijkstra(int n, int s, const vector<vector<WEdge>>& adj, vector<int>& prev) {\n    vector<int> dist(n, INF);\n    vector<bool> inF(n, false);\n    prev.assign(n, -1);\n    dist[s] = 0;\n    for (int step = 0; step < n; ++step) {\n        int m = -1;\n        for (int k = 0; k < n; ++k) {\n            if (!inF[k] && (m == -1 || dist[k] < dist[m])) m = k;\n        }\n        if (m == -1 || dist[m] == INF) break;\n        inF[m] = true;\n        for (const auto& e : adj[m]) {\n            if (!inF[e.to] && dist[m] + e.w < dist[e.to]) {\n                dist[e.to] = dist[m] + e.w;\n                prev[e.to] = m;\n            }\n        }\n    }\n    return dist;\n}"
+      },
+      {
+        "title": "Giải thuật Kruskal tìm Cây khung cực tiểu (W15 tr. 49)",
+        "description": "Sắp xếp cạnh tăng dần và dùng Union-Find (`findRoot`/`unite`) kiểm tra cạnh mới có tạo chu trình hay không.",
+        "code": "int findRoot(vector<int>& parent, int x) {\n    return (parent[x] == x) ? x : (parent[x] = findRoot(parent, parent[x]));\n}\n\nint kruskalMST(int n, vector<Edge>& edges, vector<Edge>& mstOut) {\n    sort(edges.begin(), edges.end(), [](const Edge& a, const Edge& b) {\n        return a.w < b.w;\n    });\n    vector<int> parent(n);\n    for (int i = 0; i < n; ++i) parent[i] = i;\n    mstOut.clear();\n    int totalWeight = 0;\n    for (const auto& e : edges) {\n        int ru = findRoot(parent, e.u), rv = findRoot(parent, e.v);\n        if (ru != rv) {\n            parent[ru] = rv;\n            mstOut.push_back(e);\n            totalWeight += e.w;\n            if ((int)mstOut.size() == n - 1) break;\n        }\n    }\n    return totalWeight;\n}"
+      }
+    ],
+    "cleanup": "Tất cả `vector` kết quả (`dist`, `prev`, `mstOut`) tự động giải phóng theo quy tắc RAII của C++.",
+    "cleanupCode": "// Không có con trỏ thô; không cần giải phóng thủ công."
+  },
+  "properties": [
+    "Dijkstra cơ bản chọn đỉnh min bằng quét tuyến tính mất $O(V^2)$ (tối ưu bằng hàng đợi ưu tiên `priority_queue` đạt $O((V + E)\\log V)$).",
+    "Kruskal tốn $O(E \\log E)$ chủ yếu cho bước sắp xếp danh sách cạnh.",
+    "Cây khung cực tiểu của đồ thị liên thông $M$ đỉnh luôn có đúng $M - 1$ cạnh."
+  ],
+  "complexityTable": [
+    {
+      "operation": "Dijkstra (quét tuyến tính như slide W15)",
+      "best": "$O(V^2)$",
+      "average": "$O(V^2)$",
+      "worst": "$O(V^2)$",
+      "space": "$O(V)$",
+      "note": "Dùng `priority_queue` (Min-Heap) giảm còn $O((V+E)\\log V)$"
+    },
+    {
+      "operation": "Kruskal MST (sắp xếp + Union-Find)",
+      "best": "$O(E \\log E)$",
+      "average": "$O(E \\log E)$",
+      "worst": "$O(E \\log E)$",
+      "space": "$O(V + E)$"
+    },
+    {
+      "operation": "Phát hiện chu trình bằng DFS",
+      "best": "$O(1)$",
+      "average": "$O(V + E)$",
+      "worst": "$O(V + E)$",
+      "space": "$O(V)$"
+    }
+  ],
+  "missingFundamentalsAdded": [
+    {
+      "topic": "Tránh lặp vô hạn trong `CycleDetection(G, s, c)` của slide W15 tr. 56",
+      "explanation": "Hàm `CycleDetection` trong slide không dùng mảng đánh dấu `visited[]` nên sẽ rơi vào đệ quy vô hạn nếu đi vào một chu trình không chứa `s` (hoặc đi qua lại trên cạnh vô hướng). Khi cài đặt C++, cần duy trì mảng `state[u]` (0: chưa thăm, 1: đang nằm trên đường đi DFS, 2: đã xong) và kiểm tra không quay ngược lại đỉnh cha trực tiếp đối với đồ thị vô hướng."
+    },
+    {
+      "topic": "Phân biệt thuật toán Dijkstra (đường đi ngắn nhất) và thuật toán loại cạnh tạo chu trình ở tr. 48 & 51",
+      "explanation": "Slide W15 tr. 29 trình bày chính xác thuật toán **Dijkstra** tìm đường đi ngắn nhất từ một đỉnh, còn tr. 48 & 51 lại dùng tên \"Dijkstra\" để gọi thuật toán thêm/bỏ cạnh lớn nhất tạo chu trình cho MST (thực chất là biến thể Cycle-Property / Reverse-Delete). Khi thi vấn đáp hoặc cài đặt chuẩn, cần tách bạch Dijkstra (Shortest Path) và Kruskal (MST)."
+    }
+  ],
+  "visualConfig": {
+    "structureType": "graph",
+    "defaultInput": {
+      "nodes": [0, 1, 2, 3, 4],
+      "edges": [
+        [0, 1, 9],
+        [0, 2, 14],
+        [0, 3, 15],
+        [1, 4, 24],
+        [2, 4, 18]
+      ]
+    },
+    "supportedOperations": ["dijkstra", "kruskalMST", "cycleDetection"]
+  },
+  "starterCode": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nconst int INF = 1e9;\nstruct WEdge { int to, w; };\n\nvector<int> dijkstra(int n, int s, const vector<vector<WEdge>>& adj) {\n    vector<int> dist(n, INF);\n    vector<bool> inF(n, false);\n    dist[s] = 0;\n    for (int step = 0; step < n; ++step) {\n        int m = -1;\n        for (int k = 0; k < n; ++k)\n            if (!inF[k] && (m == -1 || dist[k] < dist[m])) m = k;\n        if (m == -1 || dist[m] == INF) break;\n        inF[m] = true;\n        for (auto e : adj[m])\n            if (!inF[e.to] && dist[m] + e.w < dist[e.to])\n                dist[e.to] = dist[m] + e.w;\n    }\n    return dist;\n}\n\nint main() {\n    vector<vector<WEdge>> adj(4);\n    adj[0] = {{1, 9}, {2, 14}};\n    adj[1] = {{2, 2}, {3, 20}};\n    adj[2] = {{3, 10}};\n    auto d = dijkstra(4, 0, adj);\n    for (int i = 0; i < 4; ++i) cout << \"dist[\" << i << \"] = \" << d[i] << \"\\n\";\n    return 0;\n}",
+  "originalExercises": [
+    {
+      "id": "w15-ex-1",
+      "title": "Tìm đường đi ngắn nhất từ đỉnh 1 bằng Dijkstra",
+      "statement": "Sử dụng giải thuật Dijkstra tìm đường đi ngắn nhất từ đỉnh $1$ đến tất cả các đỉnh còn lại trong đồ thị có trọng số dương.",
+      "sourceRef": "W15.Chuong7_DoThi.pdf - Trang 54"
+    },
+    {
+      "id": "w15-ex-2",
+      "title": "Tìm cây khung cực tiểu của đồ thị",
+      "statement": "Tìm cây khung có tổng trọng số cực tiểu (MST) của đồ thị vô hướng liên thông cho trước bằng giải thuật Kruskal.",
+      "sourceRef": "W15.Chuong7_DoThi.pdf - Trang 54"
+    }
+  ]
+}

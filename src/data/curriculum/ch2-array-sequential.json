@@ -1,0 +1,190 @@
+{
+  "id": "ch2-array-sequential",
+  "chapter": 2,
+  "order": 3,
+  "title": "Cấu trúc Mảng, Hàm địa chỉ & Danh sách tuần tự",
+  "summary": "Đặc trưng mảng một chiều, hai chiều, nhiều chiều; cấu trúc lưu trữ tuần tự; bố trí ưu tiên hàng/ưu tiên cột và hàm địa chỉ; cài đặt danh sách tuyến tính bằng mảng.",
+  "sourceFiles": [
+    "W3.Chuong2_Array_List.pdf",
+    "W5.Chuong2_Array_List.pdf"
+  ],
+  "sourceRef": "W3 (tr. 4–42, 57) & W5 (tr. 42–43) · Chương 2",
+  "concepts": [
+    {
+      "term": "Mảng (Array)",
+      "definition": "Là một tập hợp **cố định** các phần tử có **cùng kiểu dữ liệu**, có ít nhất một chiều. Kích thước mảng nhiều chiều bằng tích kích thước các chiều: $\\text{LEN} = \\prod_{k=1}^{n} L_k$."
+    },
+    {
+      "term": "Cấu trúc lưu trữ tuần tự",
+      "definition": "Sử dụng dãy ô nhớ **liên tiếp nhau** trên RAM, mỗi ô có kích thước cố định $c$ (byte), bắt đầu tại địa chỉ gốc $A_0$. Cấp phát/giải phóng đúng một lần; truy cập trực tiếp đồng đều qua chỉ số."
+    },
+    {
+      "term": "Hàm địa chỉ (Address Function)",
+      "definition": "Ánh xạ $1-1$ từ bộ chỉ số phần tử của mảng đa chiều sang địa chỉ vật lý trên bộ nhớ $1$ chiều. Hỗ trợ hai kiểu bố trí mảng $2$ chiều $M \\times N$: **ưu tiên hàng** (hết hàng này đến hàng khác) và **ưu tiên cột** (hết cột này đến cột khác)."
+    },
+    {
+      "term": "Danh sách tuyến tính (Linear List)",
+      "definition": "Cấu trúc dữ liệu gồm một hoặc nhiều phần tử cùng kiểu có trật tự trước-sau duy nhất $L = \\langle x_1, x_2, \\dots, x_n \\rangle$ (danh sách rỗng ký hiệu $\\varnothing$). Khác với mảng ở chỗ độ dài $n$ biến đổi động khi thêm/xóa."
+    },
+    {
+      "term": "Cài đặt danh sách bằng mảng tuần tự",
+      "definition": "Chọn mảng kích thước tối đa `MAX` và bố trí liên tiếp từ đầu mảng (`H = 0`, lưu số phần tử hiện có `n`) hoặc dùng cặp chỉ số đầu/cuối `(H, R)`."
+    }
+  ],
+  "notations": [
+    {
+      "symbol": "$\\text{Loc}(a_i) = A_0 + c \\cdot (i - 1)$",
+      "meaning": "Địa chỉ ô nhớ phần tử thứ $i$ ($1 \\le i \\le N$) trong mảng $1$ chiều (trong C/C++ chỉ số $0$-based là $A_0 + c \\cdot \\text{idx}$)."
+    },
+    {
+      "symbol": "$f_2(i, j) = A_0 + c \\cdot (N(i - 1) + j - 1)$",
+      "meaning": "Hàm địa chỉ mảng $2$ chiều $M \\times N$ lưu theo **ưu tiên hàng** (chuẩn C/C++)."
+    },
+    {
+      "symbol": "$f_2(i, j) = A_0 + c \\cdot (M(j - 1) + i - 1)$",
+      "meaning": "Hàm địa chỉ mảng $2$ chiều $M \\times N$ lưu theo **ưu tiên cột**."
+    },
+    {
+      "symbol": "$L = \\langle x_1, x_2, \\dots, x_n \\rangle,\\; L = \\varnothing$",
+      "meaning": "Ký hiệu danh sách tuyến tính độ dài $n$ và danh sách rỗng."
+    }
+  ],
+  "usage": {
+    "whenToUse": [
+      "Biết trước kích thước tối đa `MAX` hoặc số lượng phần tử ít biến động.",
+      "Cần truy cập ngẫu nhiên phần tử tại vị trí `i` cực nhanh với chi phí $O(1)$.",
+      "Cần đếm số phần tử $O(1)$ hoặc tìm kiếm nhị phân trên dãy đã sắp xếp."
+    ],
+    "avoidWhen": [
+      "Thêm hoặc xóa phần tử liên tục ở đầu hoặc giữa danh sách lớn (phải dịch chuyển phần tử tốn $O(n)$).",
+      "Bộ nhớ bị phân mảnh, khó cấp phát một khối nhớ liên tục lớn hoặc kích thước thực tế quá nhỏ so với `MAX` gây lãng phí."
+    ]
+  },
+  "mechanismSteps": [
+    "Bước 1 (Chèn tại vị trí `pos` trong danh sách mảng): Kiểm tra `n < MAX` và `0 <= pos <= n`.",
+    "Bước 2 (Dịch phải): Chạy vòng lặp `i` từ `n` lùi về `pos + 1`, gán `data[i] = data[i - 1]` để nhường chỗ trống tại `pos` (tránh ghi đè mất dữ liệu).",
+    "Bước 3 (Ghi giá trị): Gán `data[pos] = value` và tăng `n++`.",
+    "Bước 4 (Xóa tại vị trí `pos`): Kiểm tra `n > 0` và `0 <= pos < n`; chạy vòng lặp `i` từ `pos` lên `n - 2`, dịch trái `data[i] = data[i + 1]`, rồi giảm `n--`."
+  ],
+  "lifecycle": {
+    "declaration": {
+      "title": "Khai báo danh sách tuyến tính bằng cấu trúc tuần tự",
+      "description": "Đóng gói mảng tĩnh kích thước `MAX` cùng biến quản lý độ dài hiện tại `n`.",
+      "code": "#include <iostream>\nusing namespace std;\n\nconst int MAX = 100;\nstruct SeqList {\n    int data[MAX];\n    int n;\n};"
+    },
+    "init": "Khởi tạo danh sách rỗng bằng cách đặt số phần tử hiện có `L.n = 0`.",
+    "initCode": "void initList(SeqList& L) {\n    L.n = 0;\n}",
+    "operations": [
+      "insertAt (chèn phần tử tại chỉ số pos)",
+      "deleteAt (xóa phần tử tại chỉ số pos)",
+      "getAt (truy cập trực tiếp theo chỉ số)",
+      "mergeSorted (trộn 2 mảng đã sắp xếp tăng dần)"
+    ],
+    "operationDetails": [
+      {
+        "title": "Chèn và Xóa phần tử tại chỉ số pos",
+        "description": "Chèn dịch các phần tử từ cuối về `pos` sang phải; xóa dịch các phần tử sau `pos` sang trái.",
+        "code": "bool insertAt(SeqList& L, int pos, int val) {\n    if (L.n >= MAX || pos < 0 || pos > L.n) return false;\n    for (int i = L.n; i > pos; --i) {\n        L.data[i] = L.data[i - 1];\n    }\n    L.data[pos] = val;\n    L.n++;\n    return true;\n}\n\nbool deleteAt(SeqList& L, int pos) {\n    if (L.n <= 0 || pos < 0 || pos >= L.n) return false;\n    for (int i = pos; i < L.n - 1; ++i) {\n        L.data[i] = L.data[i + 1];\n    }\n    L.n--;\n    return true;\n}"
+      },
+      {
+        "title": "Gộp 2 mảng tăng dần (Bài tập W3)",
+        "description": "Dùng hai con trỏ chỉ số `i`, `j` duyệt song song hai mảng đầu vào để trộn thành mảng tăng dần mới.",
+        "code": "SeqList mergeSorted(const SeqList& A, const SeqList& B) {\n    SeqList C; initList(C);\n    int i = 0, j = 0;\n    while (i < A.n && j < B.n && C.n < MAX) {\n        C.data[C.n++] = (A.data[i] <= B.data[j]) ? A.data[i++] : B.data[j++];\n    }\n    while (i < A.n && C.n < MAX) C.data[C.n++] = A.data[i++];\n    while (j < B.n && C.n < MAX) C.data[C.n++] = B.data[j++];\n    return C;\n}"
+      }
+    ],
+    "cleanup": "Đặt lại `L.n = 0` để xóa toàn bộ danh sách trong $O(1)$; nếu dùng mảng 2 chiều cấp phát động bằng con trỏ (`int**`), phải `delete[]` từng hàng trước khi `delete[]` mảng con trỏ hàng.",
+    "cleanupCode": "void clearList(SeqList& L) {\n    L.n = 0;\n}"
+  },
+  "properties": [
+    "Mảng trong C/C++ đánh chỉ số từ `0` đến `N - 1` ($0$-based), khác với ký hiệu toán học trong slide đánh số từ $1$ đến $N$.",
+    "Mảng $2$ chiều trong C/C++ luôn lưu trong RAM theo thứ tự **ưu tiên hàng** (row-major order).",
+    "Truy cập `L.data[pos]` và đếm số phần tử `L.n` đều mất $O(1)$, nhưng chèn/xóa ở đầu hoặc giữa mất $O(n)$ do phải dời chỗ phần tử."
+  ],
+  "complexityTable": [
+    {
+      "operation": "Truy cập phần tử theo chỉ số (`getElement`)",
+      "best": "$O(1)$",
+      "average": "$O(1)$",
+      "worst": "$O(1)$",
+      "space": "$O(1)$"
+    },
+    {
+      "operation": "Đếm số phần tử (`count`)",
+      "best": "$O(1)$",
+      "average": "$O(1)$",
+      "worst": "$O(1)$",
+      "space": "$O(1)$"
+    },
+    {
+      "operation": "Chèn vào đầu / giữa danh sách",
+      "best": "$O(n)$",
+      "average": "$O(n)$",
+      "worst": "$O(n)$",
+      "space": "$O(1)$"
+    },
+    {
+      "operation": "Chèn / Xóa ở cuối danh sách (khi còn chỗ)",
+      "best": "$O(1)$",
+      "average": "$O(1)$",
+      "worst": "$O(1)$",
+      "space": "$O(1)$",
+      "note": "Nếu chèn cuối ở dạng tổng quát hoặc cần mở rộng mảng đầy thì là $O(n)$"
+    },
+    {
+      "operation": "Xóa ở đầu / giữa danh sách",
+      "best": "$O(n)$",
+      "average": "$O(n)$",
+      "worst": "$O(n)$",
+      "space": "$O(1)$"
+    },
+    {
+      "operation": "Xóa toàn bộ (`Delete all`)",
+      "best": "$O(1)$",
+      "average": "$O(1)$",
+      "worst": "$O(1)$",
+      "space": "$O(1)$"
+    }
+  ],
+  "missingFundamentalsAdded": [
+    {
+      "topic": "Chênh lệch chỉ số $1$-based (toán học) và $0$-based (C/C++)",
+      "explanation": "Slide ghi công thức $\\text{Loc}(a_i) = A_0 + c(i-1)$ với $1 \\le i \\le N$. Trong C/C++, phần tử đầu là `a[0]`, phần tử cuối là `a[N-1]`; truy cập `a[N]` gây lỗi ngoài biên (out-of-bounds)."
+    },
+    {
+      "topic": "Thứ tự dịch mảng khi chèn vs xóa",
+      "explanation": "Khi **chèn**, phải dịch từ **cuối về `pos`** (giảm dần `i`) để không ghi đè mất phần tử kế tiếp. Khi **xóa**, phải dịch từ **`pos` lên cuối** (tăng dần `i`)."
+    }
+  ],
+  "visualConfig": {
+    "structureType": "array",
+    "defaultInput": [10, 25, 30, 45, 60],
+    "supportedOperations": ["insertAt", "deleteAt", "getAt", "traverse"]
+  },
+  "starterCode": "#include <iostream>\nusing namespace std;\n\nconst int MAX = 100;\nstruct SeqList {\n    int data[MAX];\n    int n = 0;\n};\n\nbool insertAt(SeqList& L, int pos, int val) {\n    if (L.n >= MAX || pos < 0 || pos > L.n) return false;\n    for (int i = L.n; i > pos; --i) L.data[i] = L.data[i - 1];\n    L.data[pos] = val;\n    L.n++;\n    return true;\n}\n\nint main() {\n    SeqList L;\n    insertAt(L, 0, 10);\n    insertAt(L, 1, 30);\n    insertAt(L, 1, 20);\n    for (int i = 0; i < L.n; ++i) cout << L.data[i] << \" \";\n    return 0;\n}",
+  "originalExercises": [
+    {
+      "id": "w3-ex-1",
+      "title": "Chèn phần tử vào vị trí trong mảng",
+      "statement": "Viết hàm chèn $1$ số vào $1$ vị trí trong mảng.",
+      "sourceRef": "W3.Chuong2_Array_List.pdf - Trang 57"
+    },
+    {
+      "id": "w3-ex-2",
+      "title": "Xóa phần tử ở vị trí trong mảng",
+      "statement": "Viết hàm xóa $1$ số ở $1$ vị trí trong mảng.",
+      "sourceRef": "W3.Chuong2_Array_List.pdf - Trang 57"
+    },
+    {
+      "id": "w3-ex-3",
+      "title": "Gộp 2 mảng đã sắp xếp tăng dần",
+      "statement": "Viết hàm gộp $2$ mảng đã sắp xếp tăng dần thành $1$ mảng được sắp xếp tăng dần.",
+      "sourceRef": "W3.Chuong2_Array_List.pdf - Trang 57"
+    },
+    {
+      "id": "w3-ex-4",
+      "title": "Mảng 2 chiều cấp phát động bằng con trỏ",
+      "statement": "Viết chương trình khai báo và nhập giá trị cho $1$ mảng $2$ chiều chỉ sử dụng con trỏ. Số phần tử mỗi chiều được nhập vào bởi người dùng.",
+      "sourceRef": "W3.Chuong2_Array_List.pdf - Trang 57"
+    }
+  ]
+}

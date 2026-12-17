@@ -1,0 +1,175 @@
+{
+  "id": "ch2-linked-list",
+  "chapter": 2,
+  "order": 4,
+  "title": "Con trỏ C++ & Danh sách liên kết (Đơn, Kép, Vòng)",
+  "summary": "Con trỏ và cấp phát động trong C++, cấu trúc lưu trữ móc nối, cài đặt danh sách nối đơn (chèn, xóa, duyệt, tìm kiếm), danh sách nối kép, danh sách vòng và so sánh với mảng.",
+  "sourceFiles": [
+    "W5.Chuong2_Array_List.pdf"
+  ],
+  "sourceRef": "W5 (tr. 4–31, 42–45) · Chương 2",
+  "concepts": [
+    {
+      "term": "Con trỏ (Pointer) & Cấp phát động",
+      "definition": "Kiểu dữ liệu lưu trữ **địa chỉ** của một đối tượng khác trong bộ nhớ. Trong C++ sử dụng `&` (lấy địa chỉ), `*` (giải tham chiếu), `new` (cấp phát đối tượng động trên heap) và `delete` (giải phóng bộ nhớ)."
+    },
+    {
+      "term": "Cấu trúc lưu trữ móc nối & Nút (Node)",
+      "definition": "Mỗi nút là một đối tượng động gồm trường dữ liệu (`info`) và một hoặc nhiều con trỏ (`next`) liên kết sang nút kế tiếp. Các nút không cần nằm liên tiếp trong RAM; điểm truy nhập tối thiểu là con trỏ đầu `H`."
+    },
+    {
+      "term": "Danh sách nối đơn thẳng (Single Linked List)",
+      "definition": "Mỗi nút có đúng $1$ con trỏ `next` trỏ về nút sau theo một hướng; nút cuối cùng có `next == nullptr`; danh sách rỗng khi `H == nullptr`."
+    },
+    {
+      "term": "Danh sách nối kép (Double Linked List) & Nối vòng (Circular)",
+      "definition": "Danh sách nối kép dùng $2$ con trỏ `nextL` (trái/trước) và `nextR` (phải/sau) kèm cặp con trỏ đầu `H` và cuối `T` để duyệt hai chiều. Danh sách nối vòng cho nút cuối trỏ ngược lại nút đầu (không có `nullptr`)."
+    }
+  ],
+  "notations": [
+    {
+      "symbol": "`P->info`, `P->next`",
+      "meaning": "Truy cập dữ liệu và con trỏ nút kế tiếp của nút được trỏ bởi `P`."
+    },
+    {
+      "symbol": "`H == nullptr`",
+      "meaning": "Điều kiện kiểm tra danh sách liên kết đang rỗng."
+    },
+    {
+      "symbol": "`Node*& H`",
+      "meaning": "Tham chiếu tới con trỏ đầu `H` trong C++ để các hàm chèn/xóa đầu cập nhật trực tiếp `H` của hàm gọi."
+    }
+  ],
+  "usage": {
+    "whenToUse": [
+      "Số lượng phần tử thay đổi liên tục, không biết trước kích thước tối đa.",
+      "Cần chèn hoặc xóa phần tử trong $O(1)$ tại đầu danh sách hoặc ngay sau một nút `P` đã biết con trỏ."
+    ],
+    "avoidWhen": [
+      "Cần truy cập ngẫu nhiên theo chỉ số thứ $k$ thường xuyên (tốn $O(n)$).",
+      "Dữ liệu phần tử rất nhỏ và bộ nhớ hạn hẹp (mỗi nút tốn thêm bộ nhớ cho con trỏ liên kết)."
+    ]
+  },
+  "mechanismSteps": [
+    "Bước 1 (`insertAfter` — Chèn sau nút `P`): Cấp phát `Q = new Node(K)`. Nối đuôi trước: gán `Q->next = P->next` để không mất dấu phần còn lại của danh sách.",
+    "Bước 2 (Cập nhật `P->next`): Gán `P->next = Q`. Nếu danh sách ban đầu rỗng (`H == nullptr`), gán `H = Q` và `Q->next = nullptr`.",
+    "Bước 3 (`deleteNode` — Xóa nút `P`): Nếu `P == H`, cập nhật `H = P->next` rồi `delete P`. Nếu `P` ở giữa/cuối, duyệt từ `H` tìm nút `R` ngay trước `P` (`R->next == P`), nối tắt `R->next = P->next` rồi `delete P`.",
+    "Bước 4 (`traverse` — Duyệt): Đặt `P = H`; lặp `while (P != nullptr)` xử lý `P->info` và tiến `P = P->next`."
+  ],
+  "lifecycle": {
+    "declaration": {
+      "title": "Khai báo Node cho danh sách nối đơn và nối kép",
+      "description": "Định nghĩa `Node` một chiều và `DNode` hai chiều theo chuẩn giáo trình W5.",
+      "code": "#include <iostream>\nusing namespace std;\n\nstruct Node {\n    int info;\n    Node* next;\n    Node(int val) : info(val), next(nullptr) {}\n};\ntypedef Node* PNode;\ntypedef Node* LinkedList;\n\nstruct DNode {\n    int info;\n    DNode *nextL, *nextR;\n};"
+    },
+    "init": "Khởi tạo con trỏ đầu danh sách bằng `nullptr` (`H = nullptr`).",
+    "initCode": "void initList(LinkedList& H) {\n    H = nullptr;\n}",
+    "operations": [
+      "insertHead (chèn đầu danh sách)",
+      "insertAfter (chèn sau con trỏ P)",
+      "deleteNode (xóa nút P khỏi danh sách H)",
+      "traverse & countNodes (duyệt và đếm số nút)"
+    ],
+    "operationDetails": [
+      {
+        "title": "Chèn đầu & Chèn sau một nút P",
+        "description": "Truyền `LinkedList& H` bằng tham chiếu để cập nhật con trỏ đầu khi danh sách rỗng hoặc chèn đầu.",
+        "code": "void insertHead(LinkedList& H, int k) {\n    PNode Q = new Node(k);\n    Q->next = H;\n    H = Q;\n}\n\nPNode insertAfter(LinkedList& H, PNode P, int k) {\n    if (P == nullptr) return nullptr;\n    PNode Q = new Node(k);\n    Q->next = P->next;\n    P->next = Q;\n    return Q;\n}"
+      },
+      {
+        "title": "Xóa nút P & Duyệt danh sách",
+        "description": "Xử lý tách bạch 3 trường hợp: `P == nullptr`, `P == H` (đầu danh sách) và `P` nằm sau nút `R`.",
+        "code": "void deleteNode(LinkedList& H, PNode P) {\n    if (H == nullptr || P == nullptr) return;\n    if (H == P) {\n        H = P->next;\n        delete P;\n        return;\n    }\n    PNode R = H;\n    while (R != nullptr && R->next != P) R = R->next;\n    if (R != nullptr) {\n        R->next = P->next;\n        delete P;\n    }\n}\n\nvoid traverse(LinkedList H) {\n    for (PNode P = H; P != nullptr; P = P->next) {\n        cout << P->info << \" \";\n    }\n}"
+      }
+    ],
+    "cleanup": "Duyệt từ `H` đến `nullptr`, giữ con trỏ tạm trước khi gọi `delete` từng nút để giải phóng toàn bộ bộ nhớ heap.",
+    "cleanupCode": "void clearList(LinkedList& H) {\n    while (H != nullptr) {\n        PNode tmp = H;\n        H = H->next;\n        delete tmp;\n    }\n}"
+  },
+  "properties": [
+    "Các nút nằm rải rác trên heap và liên kết với nhau bằng địa chỉ con trỏ, không cần cấp phát mảng `MAX` trước.",
+    "Truy cập theo chỉ số phải duyệt tuần tự từ đầu `H` nên mất $O(n)$, chậm hơn mảng $O(1)$.",
+    "Chèn/xóa tại đầu hoặc tại con trỏ đã biết mất $O(1)$, nhưng chèn/xóa ở cuối danh sách nối đơn không có con trỏ `tail` mất $O(n)$.",
+    "Nếu duy trì thêm biến `_count` trong struct quản lý, thao tác đếm số phần tử giảm từ $O(n)$ xuống $O(1)$."
+  ],
+  "complexityTable": [
+    {
+      "operation": "Chèn vào đầu danh sách (`insertHead`)",
+      "best": "$O(1)$",
+      "average": "$O(1)$",
+      "worst": "$O(1)$",
+      "space": "$O(1)$"
+    },
+    {
+      "operation": "Chèn sau nút `P` đã biết (`insertAfter`)",
+      "best": "$O(1)$",
+      "average": "$O(1)$",
+      "worst": "$O(1)$",
+      "space": "$O(1)$"
+    },
+    {
+      "operation": "Chèn / Xóa cuối danh sách đơn (chỉ có `H`)",
+      "best": "$O(1)$",
+      "average": "$O(n)$",
+      "worst": "$O(n)$",
+      "space": "$O(1)$",
+      "note": "Giảm xuống $O(1)$ nếu quản lý thêm con trỏ `tail` (hoặc DSLK kép)"
+    },
+    {
+      "operation": "Xóa nút đầu (`deleteHead`)",
+      "best": "$O(1)$",
+      "average": "$O(1)$",
+      "worst": "$O(1)$",
+      "space": "$O(1)$"
+    },
+    {
+      "operation": "Truy cập theo chỉ số / Đếm số nút (không lưu `_count`)",
+      "best": "$O(1)$",
+      "average": "$O(n)$",
+      "worst": "$O(n)$",
+      "space": "$O(1)$"
+    },
+    {
+      "operation": "Duyệt toàn bộ danh sách (`traverse`)",
+      "best": "$O(n)$",
+      "average": "$O(n)$",
+      "worst": "$O(n)$",
+      "space": "$O(1)$"
+    }
+  ],
+  "missingFundamentalsAdded": [
+    {
+      "topic": "Lỗi truyền tham trị con trỏ `LinkedList H` trong slide gốc",
+      "explanation": "Slide W5 viết `void InitList(LinkedList H)` và `PNode DeleteNode(LinkedList H, PNode P)` không có `&`. Trong C++, nếu không truyền `LinkedList& H` (tham chiếu tới con trỏ) hoặc trả về `H` mới, mọi thay đổi `H = ...` bên trong hàm sẽ bị mất khi thoát hàm."
+    },
+    {
+      "topic": "Thứ tự gán con trỏ & Kiểm tra `nullptr` trước khi giải tham chiếu",
+      "explanation": "Khi chèn nút `Q` sau `P`, luôn gán `Q->next = P->next` **trước** khi gán `P->next = Q`, nếu làm ngược lại sẽ mất địa chỉ phần đuôi. Trước khi đọc `P->info` hoặc `P->next`, bắt buộc kiểm tra `P != nullptr`."
+    }
+  ],
+  "visualConfig": {
+    "structureType": "linked_list",
+    "defaultInput": [12, 25, 7, 40],
+    "supportedOperations": ["insertHead", "insertAfter", "deleteNode", "traverse"]
+  },
+  "starterCode": "#include <iostream>\nusing namespace std;\n\nstruct Node {\n    int info;\n    Node* next;\n    Node(int v) : info(v), next(nullptr) {}\n};\n\nvoid insertHead(Node*& head, int value) {\n    Node* q = new Node(value);\n    q->next = head;\n    head = q;\n}\n\nint main() {\n    Node* head = nullptr;\n    insertHead(head, 40);\n    insertHead(head, 7);\n    insertHead(head, 25);\n    insertHead(head, 12);\n    for (Node* p = head; p != nullptr; p = p->next) {\n        cout << p->info << \" \";\n    }\n    while (head != nullptr) {\n        Node* tmp = head;\n        head = head->next;\n        delete tmp;\n    }\n    return 0;\n}",
+  "originalExercises": [
+    {
+      "id": "w5-ex-1",
+      "title": "Cài đặt danh sách nối kép thẳng đầy đủ thao tác",
+      "statement": "Cài đặt danh sách nối kép thẳng: nêu cách tổ chức danh sách, định nghĩa cấu trúc, cài đặt các hàm khởi tạo, nhập các nút, chèn/xóa ở đầu, cuối, trước/sau nút có giá trị $X$ và xóa toàn bộ danh sách.",
+      "sourceRef": "W5.Chuong2_Array_List.pdf - Trang 44"
+    },
+    {
+      "id": "w5-ex-2",
+      "title": "Đếm số nút và tối ưu bằng biến `_count`",
+      "statement": "Viết thuật toán lấy số nút của danh sách liên kết và cho biết độ phức tạp. Nếu bổ sung biến `_count` để lưu số nút thì cần cải thiện cài đặt DSLK thế nào?",
+      "sourceRef": "W5.Chuong2_Array_List.pdf - Trang 45"
+    },
+    {
+      "id": "w5-ex-3",
+      "title": "Đổi cơ số sang nhị phân bằng DSLK",
+      "statement": "Dùng danh sách liên kết để đổi cơ số đếm: đầu vào là số nguyên không âm, đầu ra là dãy các giá trị nhị phân.",
+      "sourceRef": "W5.Chuong2_Array_List.pdf - Trang 45"
+    }
+  ]
+}

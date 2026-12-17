@@ -1,0 +1,170 @@
+{
+  "id": "ch2-queue",
+  "chapter": 2,
+  "order": 6,
+  "title": "Hàng đợi (Queue — FIFO) & Hàng đợi ưu tiên",
+  "summary": "Nguyên tắc vào trước – ra trước (FIFO), cài đặt Hàng đợi bằng danh sách móc nối (F, R) và mảng, cùng Hàng đợi ưu tiên (Priority Queue) và ứng dụng bộ đệm.",
+  "sourceFiles": [
+    "W3.Chuong2_Array_List.pdf",
+    "W5.Chuong2_Array_List.pdf"
+  ],
+  "sourceRef": "W3 (tr. 36, 46–47, 57–59, 75) & W5 (tr. 36–41, 44) · Chương 2",
+  "concepts": [
+    {
+      "term": "Hàng đợi (Queue — FIFO)",
+      "definition": "Là danh sách tuyến tính hoạt động theo nguyên tắc **vào trước – ra trước (First In, First Out — FIFO)**. Thao tác bổ sung (`InsertQ` / `enqueue`) thực hiện ở cuối hàng (**rear `R`**), thao tác loại bỏ (`DeleteQ` / `dequeue`) thực hiện ở đầu hàng (**front `F`**)."
+    },
+    {
+      "term": "Hàng đợi móc nối với hai con trỏ `F` và `R`",
+      "definition": "Dùng danh sách liên kết đơn có hai con trỏ quản lý đầu `F` và đuôi `R` để cả thao tác thêm ở cuối và xóa ở đầu đều đạt độ phức tạp $O(1)$. Hàng đợi rỗng khi `F == nullptr`."
+    },
+    {
+      "term": "Hàng đợi ưu tiên (Priority Queue)",
+      "definition": "Mỗi phần tử mang thêm thuộc tính **độ ưu tiên (`priority`)**. Phần tử có độ ưu tiên cao hơn luôn được phục vụ trước bất kể thứ tự đưa vào; nếu cùng độ ưu tiên thì xử lý theo FIFO."
+    }
+  ],
+  "notations": [
+    {
+      "symbol": "$\\text{FIFO}$",
+      "meaning": "First In, First Out — Phần tử vào đầu tiên sẽ được phục vụ và lấy ra đầu tiên."
+    },
+    {
+      "symbol": "$F\\; (\\text{Front}),\\; R\\; (\\text{Rear})$",
+      "meaning": "Hai đầu của hàng đợi: lấy ra tại $F$, bổ sung vào sau $R$."
+    },
+    {
+      "symbol": "`Q.F == nullptr`",
+      "meaning": "Điều kiện nhận biết hàng đợi móc nối đang rỗng."
+    }
+  ],
+  "usage": {
+    "whenToUse": [
+      "Truyền dữ liệu, hàng đợi bộ đệm đọc/ghi (I/O buffer) và xử lý yêu cầu client/server theo thứ tự đến.",
+      "Thuật toán duyệt theo chiều rộng (BFS) trên cây hoặc đồ thị.",
+      "Dùng **Priority Queue** cho bài toán phân loại mức độ ưu tiên (như phân loại bệnh nhân đỏ/vàng/xanh)."
+    ],
+    "avoidWhen": [
+      "Cần xử lý phần tử mới nhất vừa thêm vào trước (dùng Stack LIFO).",
+      "Nếu cài Priority Queue bằng mảng chưa sắp xếp, thao tác `peek`/`dequeue` mất $O(n)$ (chậm khi dữ liệu lớn)."
+    ]
+  },
+  "mechanismSteps": [
+    "Bước 1 (`enqueue` vào Queue móc nối): Tạo nút `P = new Node(x)` với `P->next = nullptr`.",
+    "Bước 2 (Nối vào cuối `R`): Nếu hàng đợi rỗng (`Q.F == nullptr`), gán cả `Q.F = Q.R = P`. Ngược lại, nối `Q.R->next = P` rồi dời `Q.R = P`.",
+    "Bước 3 (`dequeue` khỏi Queue móc nối): Kiểm tra rỗng. Lưu `x = Q.F->info`, giữ `Node* tmp = Q.F`, dịch đầu `Q.F = Q.F->next`.",
+    "Bước 4 (Cập nhật `R` khi rút phần tử cuối): Nếu sau khi dịch `Q.F == nullptr`, bắt buộc gán `Q.R = nullptr` để tránh con trỏ treo, rồi `delete tmp`."
+  ],
+  "lifecycle": {
+    "declaration": {
+      "title": "Khai báo Queue móc nối và phần tử Priority Queue",
+      "description": "Khai báo `Queue` với hai con trỏ `F, R` (W5) và `Item` cho Priority Queue (W3).",
+      "code": "#include <iostream>\nusing namespace std;\n\nstruct Node {\n    int info;\n    Node* next;\n    Node(int v) : info(v), next(nullptr) {}\n};\n\nstruct Queue {\n    Node* F;\n    Node* R;\n};\n\nstruct PriorityItem {\n    int value;\n    int priority;\n};"
+    },
+    "init": "Khởi tạo hàng đợi rỗng bằng `Q.F = Q.R = nullptr`.",
+    "initCode": "void initQueue(Queue& Q) {\n    Q.F = nullptr;\n    Q.R = nullptr;\n}",
+    "operations": [
+      "isEmpty (kiểm tra F == nullptr)",
+      "enqueue / InsertQ (thêm vào cuối R)",
+      "dequeue / DeleteQ (lấy và xóa ở đầu F)",
+      "front (xem phần tử đầu hàng)"
+    ],
+    "operationDetails": [
+      {
+        "title": "Thêm và Lấy phần tử trên Queue móc nối",
+        "description": "Đảm bảo cập nhật cả `Q.F` và `Q.R` ở hai biên rỗng và 1 phần tử.",
+        "code": "bool isEmpty(const Queue& Q) { return Q.F == nullptr; }\n\nvoid enqueue(Queue& Q, int x) {\n    Node* p = new Node(x);\n    if (isEmpty(Q)) {\n        Q.F = Q.R = p;\n    } else {\n        Q.R->next = p;\n        Q.R = p;\n    }\n}\n\nbool dequeue(Queue& Q, int& out) {\n    if (isEmpty(Q)) return false;\n    Node* tmp = Q.F;\n    out = tmp->info;\n    Q.F = Q.F->next;\n    if (Q.F == nullptr) Q.R = nullptr;\n    delete tmp;\n    return true;\n}"
+      },
+      {
+        "title": "Priority Queue trên mảng chưa sắp xếp (theo slide W3)",
+        "description": "Thêm vào cuối mảng tốn $O(1)$; tìm và xóa phần tử có `priority` lớn nhất tốn $O(n)$.",
+        "code": "int findHighestIdx(const PriorityItem pr[], int size) {\n    int best = 0;\n    for (int i = 1; i < size; ++i) {\n        if (pr[i].priority > pr[best].priority ||\n            (pr[i].priority == pr[best].priority && pr[i].value > pr[best].value)) {\n            best = i;\n        }\n    }\n    return best;\n}"
+      }
+    ],
+    "cleanup": "Lặp rút hoặc xóa từng nút từ `Q.F` đến `nullptr`, sau đó đặt `Q.F = Q.R = nullptr`.",
+    "cleanupCode": "void clearQueue(Queue& Q) {\n    while (Q.F != nullptr) {\n        Node* tmp = Q.F;\n        Q.F = Q.F->next;\n        delete tmp;\n    }\n    Q.R = nullptr;\n}"
+  },
+  "properties": [
+    "Hàng đợi móc nối có cả `F` và `R` thực hiện `enqueue` và `dequeue` trong $O(1)$.",
+    "Nếu cài Queue bằng mảng thường mà chỉ tăng chỉ số `front` và `rear`, vùng nhớ đầu mảng sẽ bị lãng phí; thực tế dùng mảng vòng (circular array) hoặc danh sách liên kết.",
+    "Trong C++ STL có sẵn `std::queue<T>` trong `<queue>` và `std::priority_queue<T>`."
+  ],
+  "complexityTable": [
+    {
+      "operation": "Enqueue (`InsertQ` — thêm cuối)",
+      "best": "$O(1)$",
+      "average": "$O(1)$",
+      "worst": "$O(1)$",
+      "space": "$O(1)$"
+    },
+    {
+      "operation": "Dequeue (`DeleteQ` — xóa đầu)",
+      "best": "$O(1)$",
+      "average": "$O(1)$",
+      "worst": "$O(1)$",
+      "space": "$O(1)$"
+    },
+    {
+      "operation": "Front (xem phần tử đầu)",
+      "best": "$O(1)$",
+      "average": "$O(1)$",
+      "worst": "$O(1)$",
+      "space": "$O(1)$"
+    },
+    {
+      "operation": "Priority Queue (mảng chưa sắp xếp): `enqueue`",
+      "best": "$O(1)$",
+      "average": "$O(1)$",
+      "worst": "$O(1)$",
+      "space": "$O(1)$"
+    },
+    {
+      "operation": "Priority Queue (mảng chưa sắp xếp): `peek` / `dequeue`",
+      "best": "$O(n)$",
+      "average": "$O(n)$",
+      "worst": "$O(n)$",
+      "space": "$O(1)$"
+    }
+  ],
+  "missingFundamentalsAdded": [
+    {
+      "topic": "Đặt lại `Q.R = nullptr` khi lấy ra phần tử cuối cùng",
+      "explanation": "Slide W5 trang 39 khi `DeleteQ` chỉ cập nhật `Q.F = Q.F->next` mà quên đặt `Q.R = nullptr` nếu `Q.F` vừa trở thành `nullptr`, và quên `delete` nút vừa rút. Nếu bỏ sót, `Q.R` sẽ trỏ vào vùng nhớ đã giải phóng (dangling pointer)."
+    },
+    {
+      "topic": "Kiểm tra biên rỗng trước khi `peek` Priority Queue",
+      "explanation": "Khi `size == 0` (hàng đợi ưu tiên rỗng), không được phép truy cập `pr[0]` mà phải kiểm tra rỗng trước để trả về trạng thái lỗi an toàn."
+    }
+  ],
+  "visualConfig": {
+    "structureType": "queue",
+    "defaultInput": [15, 22, 38, 51],
+    "supportedOperations": ["enqueue", "dequeue", "front", "isEmpty"]
+  },
+  "starterCode": "#include <iostream>\nusing namespace std;\n\nstruct Node {\n    int info;\n    Node* next;\n    Node(int v) : info(v), next(nullptr) {}\n};\n\nstruct Queue {\n    Node *F = nullptr, *R = nullptr;\n};\n\nvoid enqueue(Queue& Q, int x) {\n    Node* p = new Node(x);\n    if (!Q.F) Q.F = Q.R = p;\n    else { Q.R->next = p; Q.R = p; }\n}\n\nbool dequeue(Queue& Q, int& out) {\n    if (!Q.F) return false;\n    Node* tmp = Q.F;\n    out = tmp->info;\n    Q.F = Q.F->next;\n    if (!Q.F) Q.R = nullptr;\n    delete tmp;\n    return true;\n}\n\nint main() {\n    Queue Q;\n    enqueue(Q, 15); enqueue(Q, 22); enqueue(Q, 38);\n    int v;\n    while (dequeue(Q, v)) cout << v << \" \";\n    return 0;\n}",
+  "originalExercises": [
+    {
+      "id": "w3-ex-6",
+      "title": "Triển khai Queue sử dụng mảng",
+      "statement": "Viết chương trình triển khai hàng đợi sử dụng mảng (và các hàm khởi tạo, thêm phần tử, xóa phần tử, lấy ra phần tử).",
+      "sourceRef": "W3.Chuong2_Array_List.pdf - Trang 57"
+    },
+    {
+      "id": "w3-ex-7",
+      "title": "Triển khai Priority Queue sử dụng mảng struct item",
+      "statement": "Viết chương trình triển khai hàng đợi ưu tiên sử dụng mảng (khởi tạo, thêm, xóa, lấy ra phần tử) với cấu trúc mỗi phần tử là `struct item { int value; int priority; };`.",
+      "sourceRef": "W3.Chuong2_Array_List.pdf - Trang 57"
+    },
+    {
+      "id": "w5-ex-queue-1",
+      "title": "Triển khai Queue bằng danh sách liên kết",
+      "statement": "Viết chương trình triển khai queue sử dụng danh sách liên kết (và các hàm khởi tạo, thêm phần tử, xóa phần tử, lấy ra phần tử đầu tiên, hiển thị).",
+      "sourceRef": "W5.Chuong2_Array_List.pdf - Trang 44"
+    },
+    {
+      "id": "w3-ex-queue-2",
+      "title": "Xếp hàng bệnh nhân theo mã màu ưu tiên",
+      "statement": "Bệnh nhân trong bệnh viện đa khoa được đánh mã màu: xanh, vàng và đỏ. Đưa ra giải pháp xếp hàng làm xét nghiệm của các bệnh nhân với độ ưu tiên từ đậm đến nhạt.",
+      "sourceRef": "W3.Chuong2_Array_List.pdf - Trang 75"
+    }
+  ]
+}

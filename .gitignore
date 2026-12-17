@@ -21,3 +21,6 @@ Sources_gốc/
 npm-debug.log*
 .DS_Store
 Thumbs.db
+
+# Temporary PDF extraction output
+tmp_extracted/

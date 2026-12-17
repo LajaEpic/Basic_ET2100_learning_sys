@@ -1,0 +1,404 @@
+{
+  "generatedFrom": "Sources_gốc/ (9 PDF files ET2100 - HUST)",
+  "totalCount": 44,
+  "exercises": [
+    {
+      "id": "w1-ex-1",
+      "chapter": 1,
+      "lessonId": "ch1-overview-storage",
+      "sourceFile": "W1.Chuong1_TongQuanCTDLvaGT.pdf",
+      "slideRef": "Trang 30",
+      "title": "Giải phương trình bậc hai bằng lưu đồ và giả mã",
+      "statement": "Vẽ lưu đồ giải thuật giải phương trình $ax^2 + bx + c = 0$. Biểu diễn lại lưu đồ dưới dạng giả mã."
+    },
+    {
+      "id": "w1-ex-2",
+      "chapter": 1,
+      "lessonId": "ch1-overview-storage",
+      "sourceFile": "W1.Chuong1_TongQuanCTDLvaGT.pdf",
+      "slideRef": "Trang 30",
+      "title": "In tất cả các số chẵn trong mảng N số nguyên",
+      "statement": "Cho một mảng gồm $N$ số nguyên, hãy vẽ lưu đồ giải thuật in tất cả các số chẵn. Biểu diễn lại lưu đồ dưới dạng giả mã."
+    },
+    {
+      "id": "w1-ex-3",
+      "chapter": 1,
+      "lessonId": "ch1-overview-storage",
+      "sourceFile": "W1.Chuong1_TongQuanCTDLvaGT.pdf",
+      "slideRef": "Trang 30",
+      "title": "Tính cước phí taxi theo khoảng cách và thời gian chờ",
+      "statement": "Vẽ lưu đồ giải thuật bài toán tính cước phí taxi = cước theo khoảng cách + cước theo thời gian chờ, với quy ước: 2km đầu tiên \\$5; mỗi 0.1km tiếp theo \\$0.15; 30 phút chờ đầu tiên \\$3; mỗi 10 phút chờ tiếp theo \\$0.5. Biểu diễn lại lưu đồ dưới dạng giả mã."
+    },
+    {
+      "id": "w2-ex-1",
+      "chapter": 1,
+      "lessonId": "ch1-complexity-analysis",
+      "sourceFile": "W2.Chuong1_TongQuanCTDLvaGT.pdf",
+      "slideRef": "Trang 35",
+      "title": "Tìm phần tử lớn nhất trong dãy số và đánh giá O lớn",
+      "statement": "Trình bày một giải thuật tìm phần tử lớn nhất trong một dãy số. Xác định độ phức tạp của giải thuật sử dụng khái niệm $O$ (xét cả 3 trường hợp: tốt nhất, xấu nhất và trung bình). Viết một chương trình cài đặt cho giải thuật trên."
+    },
+    {
+      "id": "w2-ex-2",
+      "chapter": 1,
+      "lessonId": "ch1-complexity-analysis",
+      "sourceFile": "W2.Chuong1_TongQuanCTDLvaGT.pdf",
+      "slideRef": "Trang 35",
+      "title": "Kiểm tra số nguyên tố N và đánh giá O lớn",
+      "statement": "Trình bày một giải thuật kiểm tra một số nguyên $N$ cho trước có phải là số nguyên tố hay không. Xác định độ phức tạp của giải thuật sử dụng khái niệm $O$. Viết một chương trình cài đặt cho giải thuật trên."
+    },
+    {
+      "id": "w3-ex-1",
+      "chapter": 2,
+      "lessonId": "ch2-array-sequential",
+      "sourceFile": "W3.Chuong2_Array_List.pdf",
+      "slideRef": "Trang 57 (Bài 1)",
+      "title": "Chèn 1 số vào 1 vị trí trong mảng",
+      "statement": "Viết hàm chèn 1 số vào 1 vị trí trong mảng."
+    },
+    {
+      "id": "w3-ex-2",
+      "chapter": 2,
+      "lessonId": "ch2-array-sequential",
+      "sourceFile": "W3.Chuong2_Array_List.pdf",
+      "slideRef": "Trang 57 (Bài 2)",
+      "title": "Xóa 1 số ở 1 vị trí trong mảng",
+      "statement": "Viết hàm xóa 1 số ở 1 vị trí trong mảng."
+    },
+    {
+      "id": "w3-ex-3",
+      "chapter": 2,
+      "lessonId": "ch2-array-sequential",
+      "sourceFile": "W3.Chuong2_Array_List.pdf",
+      "slideRef": "Trang 57 (Bài 3)",
+      "title": "Gộp 2 mảng đã sắp xếp tăng dần",
+      "statement": "Viết hàm gộp 2 mảng đã sắp xếp tăng dần thành 1 mảng được sắp xếp tăng dần."
+    },
+    {
+      "id": "w3-ex-4",
+      "chapter": 2,
+      "lessonId": "ch2-array-sequential",
+      "sourceFile": "W3.Chuong2_Array_List.pdf",
+      "slideRef": "Trang 57 (Bài 4)",
+      "title": "Mảng 2 chiều cấp phát bằng con trỏ",
+      "statement": "Viết chương trình khai báo và nhập giá trị cho 1 mảng 2 chiều chỉ sử dụng con trỏ. Số phần tử mỗi chiều được nhập vào bởi người dùng."
+    },
+    {
+      "id": "w3-ex-5",
+      "chapter": 2,
+      "lessonId": "ch2-stack",
+      "sourceFile": "W3.Chuong2_Array_List.pdf",
+      "slideRef": "Trang 57 (Bài 5)",
+      "title": "Đảo ngược dãy số dùng Stack lưu trữ tuần tự",
+      "statement": "Viết chương trình đảo ngược 1 dãy số do người dùng nhập vào sử dụng stack lưu trữ tuần tự."
+    },
+    {
+      "id": "w3-ex-6",
+      "chapter": 2,
+      "lessonId": "ch2-queue",
+      "sourceFile": "W3.Chuong2_Array_List.pdf",
+      "slideRef": "Trang 57 (Bài 6)",
+      "title": "Triển khai Queue sử dụng mảng",
+      "statement": "Viết chương trình triển khai hàng đợi sử dụng mảng (và các hàm khởi tạo, thêm phần tử, xóa phần tử, lấy ra phần tử)."
+    },
+    {
+      "id": "w3-ex-7",
+      "chapter": 2,
+      "lessonId": "ch2-queue",
+      "sourceFile": "W3.Chuong2_Array_List.pdf",
+      "slideRef": "Trang 57 (Bài 7)",
+      "title": "Triển khai Priority Queue sử dụng mảng struct item",
+      "statement": "Viết chương trình triển khai hàng đợi ưu tiên sử dụng mảng (và các hàm khởi tạo, thêm phần tử, xóa phần tử, lấy ra phần tử) với cấu trúc mỗi phần tử là `struct item { int value; int priority; };`.",
+      "codeFromSource": "struct item {\n  int value;\n  int priority;\n};"
+    },
+    {
+      "id": "w3-ex-8",
+      "chapter": 2,
+      "lessonId": "ch2-stack",
+      "sourceFile": "W3.Chuong2_Array_List.pdf",
+      "slideRef": "Trang 57 (Bài 8)",
+      "title": "Tìm hiểu thư viện STL stack, queue, priority_queue trong C/C++",
+      "statement": "Tìm hiểu các thư viện làm việc với `stack`, `queue`, `priority_queue` của C/C++."
+    },
+    {
+      "id": "w3-ex-stack-1",
+      "chapter": 2,
+      "lessonId": "ch2-stack",
+      "sourceFile": "W3.Chuong2_Array_List.pdf",
+      "slideRef": "Trang 75 (Mở rộng - Stack 1)",
+      "title": "In số nguyên không âm dưới dạng nhị phân bằng Stack",
+      "statement": "In giá trị số nguyên $x$ không âm dưới dạng nhị phân sử dụng Stack."
+    },
+    {
+      "id": "w3-ex-stack-2",
+      "chapter": 2,
+      "lessonId": "ch2-stack",
+      "sourceFile": "W3.Chuong2_Array_List.pdf",
+      "slideRef": "Trang 75 (Mở rộng - Stack 2)",
+      "title": "Kiểm tra tính hợp lệ của các cặp dấu ngoặc",
+      "statement": "Kiểm tra tính hợp lệ về các cặp `{}`, `[]` và `()` trong một biểu thức."
+    },
+    {
+      "id": "w3-ex-stack-3",
+      "chapter": 2,
+      "lessonId": "ch2-stack",
+      "sourceFile": "W3.Chuong2_Array_List.pdf",
+      "slideRef": "Trang 75 (Mở rộng - Stack 3)",
+      "title": "Mô phỏng Back/Forward trình duyệt web",
+      "statement": "Mô phỏng thao tác back/forward của các trình duyệt web bằng Stack."
+    },
+    {
+      "id": "w3-ex-queue-1",
+      "chapter": 2,
+      "lessonId": "ch2-queue",
+      "sourceFile": "W3.Chuong2_Array_List.pdf",
+      "slideRef": "Trang 75 (Mở rộng - Queue 1)",
+      "title": "Cơ chế xóa thư mục đệ quy/hàng đợi trên Windows",
+      "statement": "Khi lập trình cho Windows, không thể xóa thư mục nếu trong đó còn các file và các thư mục con. Hãy tạo cơ chế để đảm bảo có thể xóa được một thư mục."
+    },
+    {
+      "id": "w3-ex-queue-2",
+      "chapter": 2,
+      "lessonId": "ch2-queue",
+      "sourceFile": "W3.Chuong2_Array_List.pdf",
+      "slideRef": "Trang 75 (Mở rộng - Queue 2)",
+      "title": "Xếp hàng bệnh nhân theo mã màu ưu tiên",
+      "statement": "Bệnh nhân trong bệnh viện đa khoa thường được đánh mã màu: xanh, vàng và đỏ. Đưa ra giải pháp xếp hàng làm xét nghiệm của các bệnh nhân với độ ưu tiên từ đậm đến nhạt."
+    },
+    {
+      "id": "w5-ex-queue-1",
+      "chapter": 2,
+      "lessonId": "ch2-queue",
+      "sourceFile": "W5.Chuong2_Array_List.pdf",
+      "slideRef": "Trang 44 (Bài 1)",
+      "title": "Triển khai Queue sử dụng danh sách liên kết",
+      "statement": "Viết chương trình triển khai queue sử dụng danh sách liên kết (và các hàm khởi tạo, thêm phần tử, xóa phần tử, lấy ra phần tử đầu tiên, hiển thị)."
+    },
+    {
+      "id": "w5-ex-1",
+      "chapter": 2,
+      "lessonId": "ch2-linked-list",
+      "sourceFile": "W5.Chuong2_Array_List.pdf",
+      "slideRef": "Trang 44 (Bài 2)",
+      "title": "Cài đặt đầy đủ danh sách nối kép thẳng",
+      "statement": "Cài đặt danh sách nối kép thẳng: nêu cách tổ chức danh sách, định nghĩa cấu trúc, cài đặt các hàm khởi tạo, nhập các nút, chèn 1 nút vào đầu/cuối, xóa 1 nút ở đầu/cuối, chèn 1 nút vào trước/sau 1 nút có giá trị $X$, xóa 1 nút ở trước/sau 1 nút có giá trị $X$, xóa toàn bộ danh sách."
+    },
+    {
+      "id": "w5-ex-2",
+      "chapter": 2,
+      "lessonId": "ch2-linked-list",
+      "sourceFile": "W5.Chuong2_Array_List.pdf",
+      "slideRef": "Trang 45 (Mở rộng 1)",
+      "title": "Đếm số nút DSLK và tối ưu bằng biến _count",
+      "statement": "Viết thuật toán lấy số nút của DSLK và cho biết độ phức tạp của thuật toán. Nếu bổ sung biến `_count` để lưu số nút thì cần cải thiện cài đặt DSLK thế nào?"
+    },
+    {
+      "id": "w5-ex-3",
+      "chapter": 2,
+      "lessonId": "ch2-linked-list",
+      "sourceFile": "W5.Chuong2_Array_List.pdf",
+      "slideRef": "Trang 45 (Mở rộng 2)",
+      "title": "Đổi cơ số sang nhị phân bằng DSLK",
+      "statement": "Dùng danh sách liên kết để đổi cơ số đếm: đầu vào là số nguyên không âm, đầu ra là dãy các giá trị nhị phân."
+    },
+    {
+      "id": "w5-ex-4",
+      "chapter": 2,
+      "lessonId": "ch2-linked-list",
+      "sourceFile": "W5.Chuong2_Array_List.pdf",
+      "slideRef": "Trang 45 (Mở rộng 3)",
+      "title": "Phân tích xâu ký tự thành các từ không rỗng",
+      "statement": "Phân tích xâu ký tự thành các từ không rỗng: đầu vào là xâu ký tự, đầu ra là dãy các từ."
+    },
+    {
+      "id": "w7-ex-1",
+      "chapter": 3,
+      "lessonId": "ch3-recursion-fundamentals",
+      "sourceFile": "W7.Chuong3_GiaiThuatDeQuy.pdf",
+      "slideRef": "Trang 48 (Bài 1)",
+      "title": "Tính tổng phần tử mảng bằng đệ quy",
+      "statement": "Viết thủ tục đệ quy tính tổng của các phần tử trong một mảng."
+    },
+    {
+      "id": "w7-ex-2",
+      "chapter": 3,
+      "lessonId": "ch3-recursion-fundamentals",
+      "sourceFile": "W7.Chuong3_GiaiThuatDeQuy.pdf",
+      "slideRef": "Trang 48 (Bài 2)",
+      "title": "Tính tổng các chữ số của số nguyên bằng đệ quy",
+      "statement": "Viết thủ tục đệ quy tính tổng các chữ số biểu diễn một số nguyên có $n$ chữ số."
+    },
+    {
+      "id": "w7-ex-3",
+      "chapter": 3,
+      "lessonId": "ch3-recursion-fundamentals",
+      "sourceFile": "W7.Chuong3_GiaiThuatDeQuy.pdf",
+      "slideRef": "Trang 48 (Bài 3)",
+      "title": "Tìm số nhỏ nhất trong dãy N số bằng đệ quy",
+      "statement": "Viết thủ tục đệ quy tìm số nhỏ nhất trong một dãy $N$ số."
+    },
+    {
+      "id": "w7-ex-4",
+      "chapter": 3,
+      "lessonId": "ch3-recursion-fundamentals",
+      "sourceFile": "W7.Chuong3_GiaiThuatDeQuy.pdf",
+      "slideRef": "Trang 48 (Bài 4)",
+      "title": "Tìm ước chung lớn nhất của 2 số nguyên bằng đệ quy",
+      "statement": "Viết thủ tục đệ quy tìm ước chung lớn nhất của 2 số nguyên."
+    },
+    {
+      "id": "w7-ex-5",
+      "chapter": 3,
+      "lessonId": "ch3-recursion-fundamentals",
+      "sourceFile": "W7.Chuong3_GiaiThuatDeQuy.pdf",
+      "slideRef": "Trang 48 (Bài 5)",
+      "title": "Tính x^y bằng đệ quy",
+      "statement": "Viết thủ tục đệ quy tính $x^y$."
+    },
+    {
+      "id": "w7-ex-hanoi",
+      "chapter": 3,
+      "lessonId": "ch3-recursion-backtracking",
+      "sourceFile": "W7.Chuong3_GiaiThuatDeQuy.pdf",
+      "slideRef": "Trang 35–40",
+      "title": "Bài toán Tháp Hà Nội",
+      "statement": "Cài đặt giải thuật đệ quy bài toán Tháp Hà Nội chuyển $n$ đĩa từ cột $A$ sang cột $C$ qua cột trung gian $B$ (mỗi lần chỉ chuyển 1 đĩa trên cùng, không đặt đĩa to trên đĩa nhỏ)."
+    },
+    {
+      "id": "w7-ex-tsp",
+      "chapter": 3,
+      "lessonId": "ch3-recursion-backtracking",
+      "sourceFile": "W7.Chuong3_GiaiThuatDeQuy.pdf",
+      "slideRef": "Trang 46",
+      "title": "Bài toán người bán hàng (TSP) bằng Quay lui",
+      "statement": "Cho tập hợp $n$ thành phố, một nhân viên bán hàng cần đi qua mỗi thành phố chính xác 1 lần và quay trở lại thành phố ban đầu. Tìm các tuyến đường và tuyến đường có độ dài tối thiểu."
+    },
+    {
+      "id": "w7-ex-nqueens",
+      "chapter": 3,
+      "lessonId": "ch3-recursion-backtracking",
+      "sourceFile": "W7.Chuong3_GiaiThuatDeQuy.pdf",
+      "slideRef": "Trang 47",
+      "title": "Bài toán sắp N quân hậu (N-Queens) bằng Quay lui",
+      "statement": "Xét một bàn cờ $n \\times n$, tìm cách đặt $n$ quân hậu trên bàn cờ mà không có quân hậu nào ăn nhau."
+    },
+    {
+      "id": "w8-ex-1",
+      "chapter": 4,
+      "lessonId": "ch4-bst-balanced-tree",
+      "sourceFile": "W8-9.Chuong4_CauTrucCay.pdf",
+      "slideRef": "Trang 86 (Bài 1)",
+      "title": "Chương trình đầy đủ thao tác trên Cây tìm kiếm nhị phân (BST)",
+      "statement": "Viết chương trình C tạo cây tìm kiếm nhị phân (`struct node { int data; struct node *left; struct node *right; };`) thực hiện đủ: `create_tree`, `insertElement`, `preorderTraversal`, `inorderTraversal`, `postorderTraversal`, `findSmallestElement`, `findLargestElement`, `deleteElement`, `totalNodes`, `Height`, `deleteTree`.",
+      "codeFromSource": "struct node { int data; struct node *left; struct node *right; };"
+    },
+    {
+      "id": "w8-ex-2",
+      "chapter": 4,
+      "lessonId": "ch4-tree-binary-tree",
+      "sourceFile": "W8-9.Chuong4_CauTrucCay.pdf",
+      "slideRef": "Trang 87 (Bài 2)",
+      "title": "Class Folder biểu diễn cây thư mục tổng quát",
+      "statement": "Xây dựng một class `Folder` biểu diễn cây thư mục (chứa nhiều `File` và `SubFolder`) và cài đặt các thao tác: thêm vào cùng mức, thêm làm con, duyệt in danh sách con và tìm kiếm trả về con trỏ."
+    },
+    {
+      "id": "w8-ex-3",
+      "chapter": 4,
+      "lessonId": "ch4-tree-binary-tree",
+      "sourceFile": "W8-9.Chuong4_CauTrucCay.pdf",
+      "slideRef": "Trang 88 (Bài 3)",
+      "title": "Biến đổi biểu thức chuỗi sang Cây biểu thức và duyệt",
+      "statement": "Viết chương trình biến đổi một biểu thức toán học dạng chuỗi ký tự (chứa `+`, `-`, `*`, `/`, toán hạng 1 ký tự chữ hoặc số, dấu ngoặc) sang dạng cây biểu thức; duyệt Preorder, Inorder, Postorder và in kết quả."
+    },
+    {
+      "id": "w8-ex-4",
+      "chapter": 4,
+      "lessonId": "ch4-bst-balanced-tree",
+      "sourceFile": "W8-9.Chuong4_CauTrucCay.pdf",
+      "slideRef": "Trang 88 (Bài 4)",
+      "title": "Thao tác chèn trong cây cân bằng AVL",
+      "statement": "Viết chương trình thực hiện thao tác chèn trong cây AVL."
+    },
+    {
+      "id": "w12-ex-1",
+      "chapter": 5,
+      "lessonId": "ch5-basic-sorting",
+      "sourceFile": "W12.Chuong5_SapXep.pdf",
+      "slideRef": "Trang 56 (Bài 1)",
+      "title": "Cài đặt 3 giải thuật sắp xếp cơ bản trên DSLK đơn",
+      "statement": "Cài đặt 3 giải thuật sắp xếp cơ bản (Selection Sort, Bubble Sort, Insertion Sort) cho 1 danh sách được cài đặt bằng móc nối đơn thẳng."
+    },
+    {
+      "id": "w12-ex-2",
+      "chapter": 5,
+      "lessonId": "ch5-advanced-sorting",
+      "sourceFile": "W12.Chuong5_SapXep.pdf",
+      "slideRef": "Trang 56 (Bài 2)",
+      "title": "Cài đặt 3 giải thuật sắp xếp nâng cao trên DSLK",
+      "statement": "Cài đặt 3 giải thuật sắp xếp nâng cao (QuickSort, Merge Sort, Heap Sort) cho 1 danh sách được cài đặt bằng móc nối đơn (hoặc kép) thẳng."
+    },
+    {
+      "id": "w12-ex-lomuto",
+      "chapter": 5,
+      "lessonId": "ch5-advanced-sorting",
+      "sourceFile": "W12.Chuong5_SapXep.pdf",
+      "slideRef": "Trang 36",
+      "title": "QuickSort với lựa chọn chốt là phần tử đầu dãy",
+      "statement": "Tự viết giải thuật phân đoạn và QuickSort khi chọn phần tử đầu dãy làm chốt (`pivot = a[l]`)."
+    },
+    {
+      "id": "w13-ex-1",
+      "chapter": 6,
+      "lessonId": "ch6-searching-kmp",
+      "sourceFile": "W13.Chuong6_TimKiem.pdf",
+      "slideRef": "Trang 40 (Bài 1)",
+      "title": "Chương trình tìm kiếm nhị phân",
+      "statement": "Viết chương trình tìm kiếm 1 phần tử trong một dãy số nguyên bất kỳ, dùng phương pháp tìm kiếm nhị phân."
+    },
+    {
+      "id": "w13-ex-2",
+      "chapter": 6,
+      "lessonId": "ch6-hashing",
+      "sourceFile": "W13.Chuong6_TimKiem.pdf",
+      "slideRef": "Trang 40 (Bài 2)",
+      "title": "Bảng băm khắc phục đụng độ dạng móc nối",
+      "statement": "Viết các hàm khởi tạo, thêm, xóa, tìm kiếm 1 giá trị khóa trong một bảng băm áp dụng phương pháp khắc phục đụng độ dạng móc nối."
+    },
+    {
+      "id": "w13-ex-3",
+      "chapter": 6,
+      "lessonId": "ch6-searching-kmp",
+      "sourceFile": "W13.Chuong6_TimKiem.pdf",
+      "slideRef": "Trang 40 (Bài 3)",
+      "title": "Tìm kiếm chuỗi con bằng KMP",
+      "statement": "Thực hiện tìm kiếm chuỗi con $P$ trong chuỗi văn bản $V$ bằng giải thuật Knuth-Morris-Pratt, với $V = \\text{abdcababdcabdcb}$ và $P = \\text{bdcabdcb}$."
+    },
+    {
+      "id": "w15-ex-traversal",
+      "chapter": 7,
+      "lessonId": "ch7-graph-traversal",
+      "sourceFile": "W15.Chuong7_DoThi.pdf",
+      "slideRef": "Trang 21–25",
+      "title": "Cài đặt biểu diễn đồ thị và duyệt DFS, BFS",
+      "statement": "Biểu diễn đồ thị $G=(V, E)$ bằng ma trận kề hoặc danh sách kề, cài đặt giải thuật duyệt theo chiều sâu (DFS) và duyệt theo chiều rộng (BFS) xử lý cả chu trình và đỉnh cô lập."
+    },
+    {
+      "id": "w15-ex-1",
+      "chapter": 7,
+      "lessonId": "ch7-graph-algorithms",
+      "sourceFile": "W15.Chuong7_DoThi.pdf",
+      "slideRef": "Trang 54 (Bài 1)",
+      "title": "Dijkstra tìm đường đi ngắn nhất từ đỉnh 1",
+      "statement": "Sử dụng giải thuật Dijkstra tìm đường đi ngắn nhất từ đỉnh 1 đến các đỉnh còn lại trong đồ thị."
+    },
+    {
+      "id": "w15-ex-2",
+      "chapter": 7,
+      "lessonId": "ch7-graph-algorithms",
+      "sourceFile": "W15.Chuong7_DoThi.pdf",
+      "slideRef": "Trang 54 (Bài 2)",
+      "title": "Tìm cây khung cực tiểu (MST) của đồ thị",
+      "statement": "Tìm cây khung cực tiểu của đồ thị liên thông vô hướng có trọng số."
+    }
+  ]
+}

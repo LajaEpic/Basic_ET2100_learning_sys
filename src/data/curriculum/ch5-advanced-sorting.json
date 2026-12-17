@@ -1,0 +1,155 @@
+{
+  "id": "ch5-advanced-sorting",
+  "chapter": 5,
+  "order": 12,
+  "title": "Các giải thuật Sắp xếp nâng cao (QuickSort, MergeSort, HeapSort)",
+  "summary": "Nhóm thuật toán sắp xếp $O(n \\log n)$ theo chiến lược chia để trị và cấu trúc đống: QuickSort (phân đoạn Lomuto & Hoare), Merge Sort (bộ nhớ tạm vs tại chỗ) và Heap Sort (`MakeHeap`, `MakeSubHeap`).",
+  "sourceFiles": [
+    "W12.Chuong5_SapXep.pdf"
+  ],
+  "sourceRef": "W12 (tr. 28–56, 59–60) · Chương 5",
+  "concepts": [
+    {
+      "term": "QuickSort (Sắp xếp nhanh / Phân đoạn)",
+      "definition": "Chọn một phần tử **chốt (`pivot`)**, thực hiện **phân đoạn (`partition`)** đưa mọi phần tử $< \\text{pivot}$ sang trái và $\\ge \\text{pivot}$ sang phải, rồi đệ quy sắp xếp hai nửa trái/phải. Hỗ trợ phân đoạn **Lomuto** và **Hoare**."
+    },
+    {
+      "term": "Merge Sort (Sắp xếp trộn)",
+      "definition": "Chia đôi mảng thành hai nửa chênh lệch tối đa $1$ phần tử cho đến khi độ dài $\\le 1$, đệ quy sắp xếp từng nửa rồi **trộn** hai nửa đã có thứ tự. Có hai biến thể trộn: dùng **mảng tạm** ($O(n\\log n)$ thời gian, $O(n)$ bộ nhớ) và **trộn tại chỗ** ($O(n^2\\log n)$ thời gian, $O(1)$ bộ nhớ)."
+    },
+    {
+      "term": "Heap Sort (Sắp xếp vun đống)",
+      "definition": "Coi mảng như **cây nhị phân hoàn chỉnh** ($a_i$ có con trái $a_{2i+1}$, con phải $a_{2i+2}$). Xây dựng **Max-Heap** bằng `MakeHeap` (duyệt từ nút nhánh cuối `N/2 - 1` về `0`), sau đó lặp $N-1$ lần: hoán đổi phần tử lớn nhất `A[0]` với phần tử cuối `A[N-i]`, giảm kích thước heap đi $1$ và vun lại gốc bằng `MakeSubHeap`."
+    }
+  ],
+  "notations": [
+    {
+      "symbol": "$m = \\lfloor (L + R) / 2 \\rfloor$",
+      "meaning": "Chỉ số chia đôi dãy trong Merge Sort."
+    },
+    {
+      "symbol": "$\\text{Left}(i) = 2i + 1,\\; \\text{Right}(i) = 2i + 2$",
+      "meaning": "Chỉ số hai con của nút $i$ ($0$-based) trong cấu trúc Heap trên mảng."
+    },
+    {
+      "symbol": "$O(n \\log n)$",
+      "meaning": "Độ phức tạp tối ưu của nhóm thuật toán sắp xếp dựa trên so sánh."
+    }
+  ],
+  "usage": {
+    "whenToUse": [
+      "Dùng **QuickSort** làm mặc định cho dữ liệu lớn trong RAM (hằng số nhỏ, bộ nhớ đệm tốt); nên chọn pivot ở giữa, ngẫu nhiên hoặc trung vị 3 số để tránh trường hợp xấu $O(n^2)$.",
+      "Dùng **Merge Sort** khi cần độ phức tạp xấu nhất đảm bảo $O(n\\log n)$, cần **tính ổn định** hoặc sắp xếp danh sách liên kết / sắp xếp ngoài.",
+      "Dùng **Heap Sort** khi cần vừa đảm bảo trường hợp xấu nhất $O(n\\log n)$ vừa dùng bộ nhớ phụ $O(1)$."
+    ],
+    "avoidWhen": [
+      "Tránh dùng QuickSort chọn chốt đầu/cuối cố định trên dãy đã sắp xếp sẵn hoặc gần như sắp xếp (rơi vào $O(n^2)$).",
+      "Tránh dùng Merge Sort tại chỗ (in-place) cho mảng lớn vì độ phức tạp tăng lên $O(n^2\\log n)$."
+    ]
+  },
+  "mechanismSteps": [
+    "Bước 1 (QuickSort — Lomuto Partition): Chọn `pivot = a[r]`, đặt `i = l`. Duyệt `j = l .. r - 1`: nếu `a[j] < pivot`, hoán đổi `a[i]` với `a[j]` rồi tăng `i++`. Cuối cùng hoán đổi `a[i]` với `a[r]` để đưa `pivot` về đúng vị trí `i`.",
+    "Bước 2 (Merge Sort): Nếu `l < r`, tính `m = l + (r - l) / 2`, gọi đệ quy cho `[l..m]` và `[m+1..r]`, rồi chép hai nửa ra mảng phụ `L, R` và trộn tuần tự về `a[l..r]`.",
+    "Bước 3 (Heap Sort — `MakeHeap`): Chạy `i` từ `N / 2 - 1` xuống `0`, gọi `MakeSubHeap(a, i, N)` đẩy phần tử nhỏ xuống dưới các con lớn hơn (vun đống từ dưới lên).",
+    "Bước 4 (Heap Sort — Trích Max): Lặp `i = N - 1` xuống `1`: đổi chỗ `a[0]` và `a[i]` (đưa max về cuối), rồi gọi `MakeSubHeap(a, 0, i)` trên đoạn `[0 .. i - 1]`."
+  ],
+  "lifecycle": {
+    "declaration": {
+      "title": "Khai báo các hàm sắp xếp nâng cao",
+      "description": "Đầy đủ prototype cho QuickSort (Lomuto), Merge Sort (dùng bộ nhớ tạm) và Heap Sort.",
+      "code": "#include <iostream>\n#include <vector>\n#include <utility>\nusing namespace std;\n\nvoid quickSort(vector<int>& a, int l, int r);\nvoid mergeSort(vector<int>& a, int l, int r);\nvoid heapSort(vector<int>& a);"
+    },
+    "init": "Khởi tạo `vector<int>` cần sắp xếp và gọi hàm với phạm vi `[0, n - 1]`.",
+    "initCode": "vector<int> a = {8, 4, 7, 1, 3, 5, 9, 2};",
+    "operations": [
+      "partitionLomuto & quickSort",
+      "mergePartsAux & mergeSort",
+      "makeSubHeap & heapSort"
+    ],
+    "operationDetails": [
+      {
+        "title": "QuickSort với phân đoạn Lomuto (W12 tr. 33, 60)",
+        "description": "Chọn chốt ở cuối đoạn `[l..r]`, chia làm 2 phần quanh vị trí `p` và đệ quy.",
+        "code": "int partitionLomuto(vector<int>& a, int l, int r) {\n    int pivot = a[r];\n    int i = l;\n    for (int j = l; j < r; ++j) {\n        if (a[j] < pivot) {\n            swap(a[i], a[j]);\n            i++;\n        }\n    }\n    swap(a[i], a[r]);\n    return i;\n}\n\nvoid quickSort(vector<int>& a, int l, int r) {\n    if (l >= r) return;\n    int p = partitionLomuto(a, l, r);\n    quickSort(a, l, p - 1);\n    quickSort(a, p + 1, r);\n}"
+      },
+      {
+        "title": "Merge Sort dùng vector phụ (W12 tr. 39–41)",
+        "description": "Dùng `std::vector` thay cho VLA để tương thích chuẩn C++17 trên mọi trình biên dịch.",
+        "code": "void mergePartsAux(vector<int>& a, int l, int m, int r) {\n    vector<int> left(a.begin() + l, a.begin() + m + 1);\n    vector<int> right(a.begin() + m + 1, a.begin() + r + 1);\n    size_t i = 0, j = 0;\n    int k = l;\n    while (i < left.size() && j < right.size()) {\n        a[k++] = (left[i] <= right[j]) ? left[i++] : right[j++];\n    }\n    while (i < left.size()) a[k++] = left[i++];\n    while (j < right.size()) a[k++] = right[j++];\n}\n\nvoid mergeSort(vector<int>& a, int l, int r) {\n    if (l >= r) return;\n    int m = l + (r - l) / 2;\n    mergeSort(a, l, m);\n    mergeSort(a, m + 1, r);\n    mergePartsAux(a, l, m, r);\n}"
+      },
+      {
+        "title": "Heap Sort (`MakeSubHeap` + `MakeHeap` + `HeapSort`, W12 tr. 51–53)",
+        "description": "Vun Max-Heap trên mảng $0$-based rồi lần lượt đổi gốc về cuối.",
+        "code": "void makeSubHeap(vector<int>& a, int i, int n) {\n    int l = 2 * i + 1, r = 2 * i + 2, c = l;\n    if (l >= n) return;\n    if (r < n && a[r] > a[l]) c = r;\n    if (a[i] < a[c]) {\n        swap(a[i], a[c]);\n        makeSubHeap(a, c, n);\n    }\n}\n\nvoid heapSort(vector<int>& a) {\n    int n = (int)a.size();\n    if (n < 2) return;\n    for (int i = n / 2 - 1; i >= 0; --i) makeSubHeap(a, i, n);\n    for (int i = n - 1; i > 0; --i) {\n        swap(a[0], a[i]);\n        makeSubHeap(a, 0, i);\n    }\n}"
+      }
+    ],
+    "cleanup": "QuickSort và HeapSort chạy tại chỗ; vector tạm trong `mergePartsAux` tự giải phóng ngay sau mỗi bước trộn.",
+    "cleanupCode": "// std::vector tự giải phóng khi ra khỏi phạm vi hàm."
+  },
+  "properties": [
+    "Heap Sort đảm bảo $O(n\\log n)$ trong mọi trường hợp với bộ nhớ phụ $O(1)$ (nếu `makeSubHeap` viết lặp thì không tốn thêm stack đệ quy).",
+    "Merge Sort chuẩn đảm bảo $O(n\\log n)$ trong mọi trường hợp và giữ tính ổn định, nhưng tốn thêm $O(n)$ bộ nhớ phụ.",
+    "QuickSort đạt trung bình $O(n\\log n)$ và chạy nhanh nhất thực tế nhờ locality cao, nhưng trường hợp xấu nhất là $O(n^2)$ và không ổn định."
+  ],
+  "complexityTable": [
+    {
+      "operation": "QuickSort",
+      "best": "$O(n \\log n)$",
+      "average": "$O(n \\log n)$",
+      "worst": "$O(n^2)$",
+      "space": "$O(\\log n)$",
+      "note": "Bộ nhớ stack đệ quy trung bình $O(\\log n)$, xấu nhất $O(n)$"
+    },
+    {
+      "operation": "Merge Sort (dùng bộ nhớ tạm)",
+      "best": "$O(n \\log n)$",
+      "average": "$O(n \\log n)$",
+      "worst": "$O(n \\log n)$",
+      "space": "$O(n)$"
+    },
+    {
+      "operation": "Merge Sort (trộn tại chỗ)",
+      "best": "$O(n \\log n)$",
+      "average": "$O(n^2 \\log n)$",
+      "worst": "$O(n^2 \\log n)$",
+      "space": "$O(1)$"
+    },
+    {
+      "operation": "Heap Sort",
+      "best": "$O(n \\log n)$",
+      "average": "$O(n \\log n)$",
+      "worst": "$O(n \\log n)$",
+      "space": "$O(1)$"
+    }
+  ],
+  "missingFundamentalsAdded": [
+    {
+      "topic": "Thay VLA `int p[pn]` trong slide W12 tr. 41 bằng `std::vector<int>`",
+      "explanation": "Slide viết `int p[pn] = a[l]..a[l+pn];` — đây là mã giả kết hợp VLA (Variable Length Array) không hợp lệ trong chuẩn C++ và không biên dịch được trên MSVC/C++ chuẩn. Dùng `std::vector<int>` giúp cấp phát động an toàn theo kích thước đoạn."
+    },
+    {
+      "topic": "Tránh lỗi tràn `int` khi tính trung điểm và kiểm tra biên `l >= r`",
+      "explanation": "Nên dùng `m = l + (r - l) / 2` thay vì `(l + r) / 2`, và luôn kiểm tra `if (l >= r) return;` ngay đầu `quickSort`/`mergeSort` để xử lý an toàn cả mảng rỗng ($n=0$)."
+    }
+  ],
+  "visualConfig": {
+    "structureType": "array",
+    "defaultInput": [8, 4, 7, 1, 3, 5, 9, 2],
+    "supportedOperations": ["quickSort", "mergeSort", "heapSort"]
+  },
+  "starterCode": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nint partitionLomuto(vector<int>& a, int l, int r) {\n    int pivot = a[r], i = l;\n    for (int j = l; j < r; ++j) {\n        if (a[j] < pivot) swap(a[i++], a[j]);\n    }\n    swap(a[i], a[r]);\n    return i;\n}\n\nvoid quickSort(vector<int>& a, int l, int r) {\n    if (l >= r) return;\n    int p = partitionLomuto(a, l, r);\n    quickSort(a, l, p - 1);\n    quickSort(a, p + 1, r);\n}\n\nint main() {\n    vector<int> a = {8, 4, 7, 1, 3, 5, 9, 2};\n    quickSort(a, 0, (int)a.size() - 1);\n    for (int x : a) cout << x << \" \";\n    return 0;\n}",
+  "originalExercises": [
+    {
+      "id": "w12-ex-2",
+      "title": "Cài đặt 3 thuật toán sắp xếp nâng cao trên DSLK",
+      "statement": "Cài đặt $3$ giải thuật sắp xếp nâng cao (QuickSort, Merge Sort, Heap Sort) cho một danh sách được cài đặt bằng cấu trúc móc nối đơn (hoặc kép) thẳng.",
+      "sourceRef": "W12.Chuong5_SapXep.pdf - Trang 56"
+    },
+    {
+      "id": "w12-ex-lomuto",
+      "title": "Cài đặt QuickSort chọn chốt đầu dãy (Hoare / Lomuto)",
+      "statement": "Từ giải thuật phân đoạn chốt cuối dãy, tự viết lại hàm phân đoạn và QuickSort với trường hợp chọn phần tử đầu dãy làm chốt.",
+      "sourceRef": "W12.Chuong5_SapXep.pdf - Trang 36"
+    }
+  ]
+}

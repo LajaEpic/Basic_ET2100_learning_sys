@@ -1,0 +1,174 @@
+{
+  "id": "ch1-overview-storage",
+  "chapter": 1,
+  "order": 1,
+  "title": "Tổng quan CTDL, Cấu trúc lưu trữ & Thiết kế giải thuật",
+  "summary": "Khái niệm dữ liệu (mặt tĩnh và động), cấu trúc dữ liệu (tuyến tính và phi tuyến), cấu trúc lưu trữ (tuần tự và móc nối), giả mã và phương pháp thiết kế từ trên xuống.",
+  "sourceFiles": [
+    "W1.Chuong1_TongQuanCTDLvaGT.pdf",
+    "W2.Chuong1_TongQuanCTDLvaGT.pdf"
+  ],
+  "sourceRef": "W1 (tr. 1–30) & W2 (tr. 4–15) · Chương 1",
+  "concepts": [
+    {
+      "term": "Chương trình = Cấu trúc dữ liệu + Giải thuật (Program = DS + A)",
+      "definition": "Một chương trình máy tính hoàn chỉnh gồm hai trụ cột không tách rời: cách tổ chức dữ liệu ($\\text{DS}$) và tập hợp các bước có trật tự để xử lý dữ liệu đó ($\\text{A}$)."
+    },
+    {
+      "term": "Dữ liệu (Data) — Mặt tĩnh và Mặt động",
+      "definition": "Là các đối tượng thông tin vào, ra và trung gian mà giải thuật sử dụng. Dữ liệu gồm **mặt tĩnh** (kiểu dữ liệu, cách tổ chức, miền giá trị) và **mặt động** (trạng thái tồn tại và giá trị cụ thể thay đổi theo thời điểm)."
+    },
+    {
+      "term": "Cấu trúc dữ liệu (Data Structure)",
+      "definition": "Thể hiện **khía cạnh logic** của dữ liệu có cấu trúc: gồm các thành phần dữ liệu đơn hoặc có cấu trúc và mối liên hệ giữa chúng. Chia thành **cấu trúc tuyến tính** (trật tự trước-sau như mảng, danh sách) và **cấu trúc phi tuyến** (tập hợp, cây phân cấp, đồ thị đa hướng)."
+    },
+    {
+      "term": "Cấu trúc lưu trữ (Storage Structure)",
+      "definition": "Thể hiện **khía cạnh vật lý (cài đặt)** của CTDL trên bộ nhớ máy tính. Chia theo vị trí (lưu trữ trong RAM tốc độ cao nhưng không lưu tồn vs. lưu trữ ngoài kích thước lớn) và cách tổ chức trong bộ nhớ chính: **cấu trúc lưu trữ tĩnh/tuần tự** (ô nhớ liền kề, kích thước cố định) vs. **cấu trúc lưu trữ động/móc nối** (ô nhớ không liên tục, nối qua con trỏ)."
+    },
+    {
+      "term": "Ngôn ngữ diễn đạt giải thuật & Giả mã (Pseudocode)",
+      "definition": "Cần cân bằng giữa *tính độc lập* (dễ hiểu logic qua ngôn ngữ tự nhiên, lưu đồ) và *tính có thể cài đặt được* (cú pháp rõ ràng như ngôn ngữ lập trình). Giả mã là ngôn ngữ giản lược kết hợp cấu trúc điều khiển (`<-`, `if-then-else`, `while`, `repeat-until`, `for`) để mô tả giải thuật trước khi lập trình."
+    },
+    {
+      "term": "Thiết kế từ trên xuống (Top-down) & Tinh chỉnh từng bước (Refinement)",
+      "definition": "Thiết kế sơ bộ dùng phương pháp *từ trên xuống* (chia giải thuật lớn thành các mô-đun con đến khi giải trực tiếp được). Thiết kế chi tiết dùng *tinh chỉnh từng bước* song song giữa **tinh chỉnh dữ liệu** (sang CTDL và CTLT) và **tinh chỉnh thao tác** (từ mô tả tự nhiên sang lệnh C/C++)."
+    }
+  ],
+  "notations": [
+    {
+      "symbol": "$\\text{Program} = \\text{DS} + \\text{A}$",
+      "meaning": "Nguyên lý kinh điển: Chương trình là sự kết hợp giữa Cấu trúc dữ liệu và Giải thuật."
+    },
+    {
+      "symbol": "$\\text{variable} \\leftarrow \\text{expression}$",
+      "meaning": "Phép gán giá trị của biểu thức cho biến trong giả mã."
+    },
+    {
+      "symbol": "`int a[N]` vs `Node* head`",
+      "meaning": "Minh họa tương ứng trong C/C++ giữa cấu trúc lưu trữ tĩnh (tuần tự) và cấu trúc lưu trữ động (móc nối)."
+    }
+  ],
+  "usage": {
+    "whenToUse": [
+      "Chọn **cấu trúc lưu trữ tĩnh (tuần tự)** khi dữ liệu có kích thước cố định hoặc ít thay đổi, cần truy cập trực tiếp theo chỉ số.",
+      "Chọn **cấu trúc lưu trữ động (móc nối)** khi kích thước dữ liệu biến động liên tục hoặc cần biểu diễn cây, đồ thị.",
+      "Áp dụng thiết kế **Top-down + Refinement** trước khi code C/C++ cho bài toán nhiều chức năng (như quản lý sinh viên, sắp xếp)."
+    ],
+    "avoidWhen": [
+      "Tránh chọn giải thuật tách rời cấu trúc dữ liệu: khi CTDL thay đổi (mảng sang danh sách liên kết), giải thuật thao tác trên đó cũng phải đổi theo.",
+      "Tránh dùng lưu đồ (flowchart) cho giải thuật quá phức tạp vì cồng kềnh và ít chú trọng tổ chức dữ liệu."
+    ]
+  },
+  "mechanismSteps": [
+    "Bước 1 (Phân tích dữ liệu bài toán): Xác định thông tin đầu vào, đầu ra và các thuộc tính cần quản lý (mặt tĩnh và mặt động).",
+    "Bước 2 (Thiết kế sơ bộ Top-down): Chia bài toán thành các mô-đun chức năng độc lập (ví dụ: nhập dữ liệu, xử lý/sắp xếp, tìm kiếm, xuất kết quả) đến khi đủ nhỏ.",
+    "Bước 3 (Chọn CTDL & CTLT): Ánh xạ mô hình logic (tuyến tính hay phi tuyến) sang cấu trúc lưu trữ tĩnh (mảng) hoặc động (con trỏ).",
+    "Bước 4 (Tinh chỉnh từng bước): Thay thế dần các bước giả mã (gán, rẽ nhánh, lặp) bằng lệnh C/C++ cụ thể song song với khai báo struct/biến.",
+    "Bước 5 (Ghép nối & kiểm chứng): Đóng gói từng thao tác thành hàm độc lập, tái sử dụng được và kiểm thử trên dữ liệu mẫu."
+  ],
+  "lifecycle": {
+    "declaration": {
+      "title": "Khai báo mô hình dữ liệu tinh chỉnh (Ví dụ quản lý sinh viên)",
+      "description": "Chuyển đổi bài toán quản lý sinh viên trong W1 sang kiểu dữ liệu có cấu trúc (struct) trong C++.",
+      "code": "#include <iostream>\n#include <string>\nusing namespace std;\n\nstruct Student {\n    string id;\n    string fullName;\n    double score;\n};"
+    },
+    "init": "Khởi tạo cấu trúc lưu trữ (mảng tĩnh hoặc vector động) rỗng hoặc với số lượng phần tử ban đầu xác định.",
+    "initCode": "const int MAX_STUDENTS = 100;\nStudent classList[MAX_STUDENTS];\nint countStudents = 0;",
+    "operations": [
+      "addStudent (bổ sung phần tử vào cấu trúc lưu trữ)",
+      "findById (tìm kiếm theo mã số)",
+      "selectionSortByScore (sắp xếp theo điểm giảm dần)",
+      "printAll (duyệt và in thông tin)"
+    ],
+    "operationDetails": [
+      {
+        "title": "Bổ sung & Tìm kiếm trên cấu trúc tuần tự",
+        "description": "Kiểm tra điều kiện chưa đầy trước khi thêm mới và duyệt tuyến tự để tìm kiếm theo mã sinh viên.",
+        "code": "bool addStudent(Student list[], int& n, const Student& sv) {\n    if (n >= MAX_STUDENTS) return false;\n    list[n++] = sv;\n    return true;\n}\n\nint findById(const Student list[], int n, const string& id) {\n    for (int i = 0; i < n; ++i) {\n        if (list[i].id == id) return i;\n    }\n    return -1;\n}"
+      },
+      {
+        "title": "Sắp xếp & Duyệt danh sách",
+        "description": "Tinh chỉnh thao tác sắp xếp chọn (Selection Sort) từ ví dụ W2 và in danh sách kết quả.",
+        "code": "void selectionSortByScore(Student list[], int n) {\n    for (int i = 0; i < n - 1; ++i) {\n        int best = i;\n        for (int j = i + 1; j < n; ++j) {\n            if (list[j].score > list[best].score) best = j;\n        }\n        if (best != i) swap(list[i], list[best]);\n    }\n}"
+      }
+    ],
+    "cleanup": "Với mảng tĩnh trên stack, bộ nhớ tự thu hồi khi ra khỏi phạm vi; nếu cấp phát động bằng `new[]` thì bắt buộc gọi `delete[]`.",
+    "cleanupCode": "// Nếu dùng cấp phát động:\n// Student* dynList = new Student[MAX_STUDENTS];\n// delete[] dynList;\n// dynList = nullptr;"
+  },
+  "properties": [
+    "Mặt tĩnh và mặt động của dữ liệu luôn gắn chặt với nhau: biến có kiểu cố định nhưng trạng thái/giá trị thay đổi theo từng thao tác.",
+    "Không có một giải thuật duy nhất tối ưu cho mọi cấu trúc dữ liệu; lựa chọn CTDL quyết định trực tiếp hiệu quả giải thuật.",
+    "Bộ nhớ trong (RAM) cho tốc độ truy xuất nhanh nhưng mất dữ liệu khi tắt chương trình; bộ nhớ ngoài có tính lưu tồn (persistence) nhưng tốc độ chậm hơn.",
+    "Mỗi thao tác cài đặt nên đóng gói thành chương trình con độc lập, tham số rõ ràng để dễ tái sử dụng."
+  ],
+  "complexityTable": [
+    {
+      "operation": "Truy cập trực tiếp theo chỉ số (CTLT tĩnh)",
+      "best": "$O(1)$",
+      "average": "$O(1)$",
+      "worst": "$O(1)$",
+      "space": "$O(1)$",
+      "note": "Tính trực tiếp địa chỉ ô nhớ liên tiếp"
+    },
+    {
+      "operation": "Truy cập phần tử thứ $k$ (CTLT động/móc nối)",
+      "best": "$O(1)$",
+      "average": "$O(n)$",
+      "worst": "$O(n)$",
+      "space": "$O(1)$",
+      "note": "Phải đi tuần tự từ con trỏ đầu"
+    },
+    {
+      "operation": "Tìm kiếm tuyến tính theo khóa",
+      "best": "$O(1)$",
+      "average": "$O(n)$",
+      "worst": "$O(n)$",
+      "space": "$O(1)$"
+    },
+    {
+      "operation": "Lưu trữ $n$ phần tử",
+      "best": "$O(n)$",
+      "average": "$O(n)$",
+      "worst": "$O(n)$",
+      "space": "$O(n)$",
+      "note": "CTLT động tốn thêm bộ nhớ cho con trỏ liên kết"
+    }
+  ],
+  "missingFundamentalsAdded": [
+    {
+      "topic": "Truyền tham chiếu `&` và tham trị trong C++ khi tinh chỉnh thao tác",
+      "explanation": "Slide dùng ký pháp giả mã hoặc C thuần; khi viết C++, mọi hàm làm thay đổi kích thước hoặc nội dung biến quản lý (như `int& n`) phải truyền theo tham chiếu `&` hoặc con trỏ, nếu không sự thay đổi chỉ có hiệu lực trong bản sao cục bộ."
+    },
+    {
+      "topic": "Kiểm tra điều kiện biên trước khi thao tác",
+      "explanation": "Luôn kiểm tra `n < MAX_STUDENTS` trước khi chèn vào cấu trúc tĩnh và `n > 0` trước khi xóa/lấy phần tử để tránh lỗi tràn bộ đệm (buffer overflow)."
+    }
+  ],
+  "visualConfig": {
+    "structureType": "array",
+    "defaultInput": [85, 92, 74, 88, 65],
+    "supportedOperations": ["search", "insert", "selectionSort", "traverse"]
+  },
+  "starterCode": "#include <iostream>\n#include <string>\nusing namespace std;\n\nstruct Student {\n    string id;\n    string name;\n    double score;\n};\n\nint main() {\n    Student cls[3] = {\n        {\"2024001\", \"Nguyen Van A\", 8.5},\n        {\"2024002\", \"Tran Thi B\", 9.2},\n        {\"2024003\", \"Le Van C\", 7.8}\n    };\n\n    int bestIdx = 0;\n    for (int i = 1; i < 3; ++i) {\n        if (cls[i].score > cls[bestIdx].score) bestIdx = i;\n    }\n    cout << \"Diem cao nhat: \" << cls[bestIdx].name << \" (\" << cls[bestIdx].score << \")\\n\";\n    return 0;\n}",
+  "originalExercises": [
+    {
+      "id": "w1-ex-1",
+      "title": "Giải phương trình bậc hai bằng lưu đồ và giả mã",
+      "statement": "Vẽ lưu đồ giải thuật giải phương trình $ax^2 + bx + c = 0$. Biểu diễn lại lưu đồ dưới dạng giả mã.",
+      "sourceRef": "W1.Chuong1_TongQuanCTDLvaGT.pdf - Trang 30"
+    },
+    {
+      "id": "w1-ex-2",
+      "title": "In các số chẵn trong mảng",
+      "statement": "Cho một mảng gồm $N$ số nguyên, hãy vẽ lưu đồ giải thuật in tất cả các số chẵn. Biểu diễn lại lưu đồ dưới dạng giả mã.",
+      "sourceRef": "W1.Chuong1_TongQuanCTDLvaGT.pdf - Trang 30"
+    },
+    {
+      "id": "w1-ex-3",
+      "title": "Tính cước phí taxi theo khoảng cách và thời gian chờ",
+      "statement": "Vẽ lưu đồ và viết giả mã tính cước phí taxi = cước khoảng cách + cước thời gian chờ, biết: 2 km đầu tiên giá \\$5, mỗi 0.1 km tiếp theo giá \\$0.15; 30 phút chờ đầu tiên giá \\$3, mỗi 10 phút chờ tiếp theo giá \\$0.5.",
+      "sourceRef": "W1.Chuong1_TongQuanCTDLvaGT.pdf - Trang 30"
+    }
+  ]
+}

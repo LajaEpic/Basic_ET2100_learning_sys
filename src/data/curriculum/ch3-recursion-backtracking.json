@@ -1,0 +1,154 @@
+{
+  "id": "ch3-recursion-backtracking",
+  "chapter": 3,
+  "order": 8,
+  "title": "Tháp Hà Nội & Giải thuật Quay lui (Backtracking)",
+  "summary": "Ứng dụng đệ quy trên danh sách liên kết, bài toán Tháp Hà Nội ($2^n - 1$ bước di chuyển) và giải thuật Quay lui (Backtracking) tìm nghiệm thỏa mãn ràng buộc qua các bài toán $N$-Quân hậu và Người bán hàng.",
+  "sourceFiles": [
+    "W7.Chuong3_GiaiThuatDeQuy.pdf"
+  ],
+  "sourceRef": "W7 (tr. 33–47) · Chương 3",
+  "concepts": [
+    {
+      "term": "Tìm kiếm đệ quy trên danh sách liên kết",
+      "definition": "Xem danh sách gồm nút đầu `H` và danh sách con `H->next`. Trường hợp cơ sở: `H == nullptr` (trả về `nullptr`) hoặc `H->info == x` (trả về `H`); ngược lại gọi đệ quy `Search(x, H->next)`."
+    },
+    {
+      "term": "Bài toán Tháp Hà Nội (Tower of Hanoi)",
+      "definition": "Chuyển $n$ đĩa từ cọc nguồn `A` sang cọc đích `C` dùng cọc trung gian `B`, mỗi lần chỉ chuyển $1$ đĩa trên cùng và không đặt đĩa to lên đĩa nhỏ. Tổng số bước di chuyển tối thiểu là $2^n - 1$."
+    },
+    {
+      "term": "Giải thuật Quay lui (Backtracking)",
+      "definition": "Tìm bộ giá trị $V = \\langle x_1, x_2, \\dots, x_N \\rangle$ với $x_i \\in S_i$ thỏa mãn điều kiện $K$. Mở rộng dần từng thành phần $v_i$; nếu nhánh hiện tại không thể thỏa mãn $K$, **quay lui** bằng cách gỡ bỏ lựa chọn vừa thử để thử phương án khác."
+    },
+    {
+      "term": "Bài toán Sắp quân hậu ($N$-Queens) & Người bán hàng (TSP)",
+      "definition": "Hai bài toán kinh điển minh họa Quay lui trong W7: đặt $N$ quân hậu lên bàn cờ $N \\times N$ không ăn nhau (khác hàng, khác cột, khác đường chéo) và tìm hành trình qua đúng $N$ thành phố quay về điểm xuất phát với tổng chi phí nhỏ nhất."
+    }
+  ],
+  "notations": [
+    {
+      "symbol": "$T(n) = 2T(n-1) + 1 = 2^n - 1$",
+      "meaning": "Số lần di chuyển đĩa của bài toán Tháp Hà Nội với $n$ đĩa."
+    },
+    {
+      "symbol": "$V_i = \\langle x_1, x_2, \\dots, x_i \\rangle,\\; x_k \\in S_k$",
+      "meaning": "Vector nghiệm bộ phận tại bước thứ $i$ trong thuật toán Quay lui."
+    },
+    {
+      "symbol": "$|r_1 - r_2| = |c_1 - c_2|$",
+      "meaning": "Điều kiện hai quân hậu ở $(r_1, c_1)$ và $(r_2, c_2)$ nằm trên cùng đường chéo."
+    }
+  ],
+  "usage": {
+    "whenToUse": [
+      "Bài toán cần liệt kê tất cả cấu hình hợp lệ hoặc tìm cấu hình thỏa mãn ràng buộc tổ hợp (N-Queens, sinh hoán vị, TSP quy mô nhỏ).",
+      "Bài toán phân rã đối xứng rõ ràng như Tháp Hà Nội hoặc duyệt cấu trúc đệ quy (DSLK, cây)."
+    ],
+    "avoidWhen": [
+      "Dữ liệu $N$ lớn khi dùng quay lui thuần túy (vì không gian tìm kiếm tăng theo hàm mũ $O(2^n)$ hoặc $O(N!)$).",
+      "Bài toán có thể dùng tham lam hoặc quy hoạch động đa thức hiệu quả hơn."
+    ]
+  },
+  "mechanismSteps": [
+    "Bước 1 (Tháp Hà Nội — $n = 1$): Chuyển trực tiếp $1$ đĩa từ cọc nguồn `A` sang cọc đích `C`.",
+    "Bước 2 (Tháp Hà Nội — $n > 1$): (1) Chuyển $n-1$ đĩa từ `A` sang `B` qua `C`; (2) Chuyển đĩa thứ $n$ từ `A` sang `C`; (3) Chuyển $n-1$ đĩa từ `B` sang `C` qua `A`.",
+    "Bước 3 (Quay lui tại bước `step`): Nếu `step == N`, ghi nhận vector nghiệm $V$ thỏa mãn và kết thúc nhánh.",
+    "Bước 4 (Thử & Hoàn tác trạng thái): Với mỗi ứng viên $v_i \\in S_{\\text{step}}$ thỏa mãn ràng buộc $K$: đánh dấu/thêm $v_i$ vào $V$, gọi đệ quy `backtrack(step + 1)`, sau đó **gỡ bỏ $v_i$ khỏi $V$** (khôi phục trạng thái) trước khi thử ứng viên tiếp theo."
+  ],
+  "lifecycle": {
+    "declaration": {
+      "title": "Khai báo trạng thái bài toán Tháp Hà Nội và N-Queens",
+      "description": "Định nghĩa vector lời giải và mảng đánh dấu cột/đường chéo cho bài toán N-Queens bằng Quay lui.",
+      "code": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nstruct NQueensState {\n    int n;\n    vector<int> colOfRow;\n    vector<bool> usedCol;\n    vector<bool> diagMain;\n    vector<bool> diagAnti;\n    int solutions = 0;\n};"
+    },
+    "init": "Khởi tạo vector $V$ rỗng và các mảng đánh dấu trạng thái ràng buộc đều bằng `false`.",
+    "initCode": "void initQueens(NQueensState& st, int n) {\n    st.n = n;\n    st.colOfRow.assign(n, -1);\n    st.usedCol.assign(n, false);\n    st.diagMain.assign(2 * n, false);\n    st.diagAnti.assign(2 * n, false);\n    st.solutions = 0;\n}",
+    "operations": [
+      "hanoi (giải Tháp Hà Nội đệ quy)",
+      "solveQueens (quay lui thử-chọn-hoàn tác cho N-Queens)",
+      "searchRecursive (tìm kiếm đệ quy trên DSLK)"
+    ],
+    "operationDetails": [
+      {
+        "title": "Thuật toán Tháp Hà Nội (3 bước đệ quy)",
+        "description": "In ra tuần tự các bước di chuyển tối ưu $2^n - 1$ lần.",
+        "code": "void hanoi(int n, char src, char aux, char dst) {\n    if (n <= 0) return;\n    if (n == 1) {\n        cout << \"Chuyen dia 1: \" << src << \" -> \" << dst << \"\\n\";\n        return;\n    }\n    hanoi(n - 1, src, dst, aux);\n    cout << \"Chuyen dia \" << n << \": \" << src << \" -> \" << dst << \"\\n\";\n    hanoi(n - 1, aux, src, dst);\n}"
+      },
+      {
+        "title": "Quay lui xếp N quân hậu (N-Queens)",
+        "description": "Thử đặt hậu hàng `row` vào cột `c`; nếu hợp lệ thì đánh dấu, gọi `row + 1` và hoàn tác đánh dấu khi quay lui.",
+        "code": "void solveQueens(NQueensState& st, int row) {\n    if (row == st.n) {\n        st.solutions++;\n        return;\n    }\n    for (int c = 0; c < st.n; ++c) {\n        int d1 = row - c + st.n - 1;\n        int d2 = row + c;\n        if (st.usedCol[c] || st.diagMain[d1] || st.diagAnti[d2]) continue;\n        st.colOfRow[row] = c;\n        st.usedCol[c] = st.diagMain[d1] = st.diagAnti[d2] = true;\n        solveQueens(st, row + 1);\n        st.usedCol[c] = st.diagMain[d1] = st.diagAnti[d2] = false;\n    }\n}"
+      }
+    ],
+    "cleanup": "Sau mỗi lời gọi đệ quy trong quay lui, bắt buộc khôi phục lại trạng thái đánh dấu (unmark) về nguyên trạng trước khi thử nhánh kế tiếp.",
+    "cleanupCode": "// Mọi vector tự giải phóng khi struct NQueensState ra khỏi phạm vi."
+  },
+  "properties": [
+    "Tháp Hà Nội $n$ đĩa luôn đòi hỏi đúng $2^n - 1$ bước di chuyển tối thiểu (kể cả cách giải lặp lẫn cách giải đệ quy).",
+    "Tính chất then chốt của Quay lui là **cắt tỉa sớm** (chỉ gọi đệ quy khi $V + \\{v_i\\}$ còn thỏa mãn điều kiện $K$) và **trả lại trạng thái cũ** sau khi quay về.",
+    "Mọi thuật toán quay lui đệ quy đều có thể khử đệ quy bằng vòng lặp + ngăn xếp tự quản lý lưu vị trí ứng viên đang xét ở mỗi bước."
+  ],
+  "complexityTable": [
+    {
+      "operation": "Tìm kiếm đệ quy trên DSLK $n$ nút",
+      "best": "$O(1)$",
+      "average": "$O(n)$",
+      "worst": "$O(n)$",
+      "space": "$O(n)$",
+      "note": "Tốn $O(n)$ Call Stack so với $O(1)$ khi dùng vòng lặp"
+    },
+    {
+      "operation": "Tháp Hà Nội $n$ đĩa (`hanoi(n)`)",
+      "best": "$O(2^n)$",
+      "average": "$O(2^n)$",
+      "worst": "$O(2^n)$",
+      "space": "$O(n)$",
+      "note": "Độ sâu ngăn xếp tối đa là $n$"
+    },
+    {
+      "operation": "Quay lui $N$-Quân hậu (`solveQueens`)",
+      "best": "$O(N!)$",
+      "average": "$O(N!)$",
+      "worst": "$O(N!)$",
+      "space": "$O(N)$",
+      "note": "Nhanh hơn duyệt toàn bộ $N^N$ nhờ kiểm tra cột & đường chéo"
+    }
+  ],
+  "missingFundamentalsAdded": [
+    {
+      "topic": "Bắt buộc hoàn tác trạng thái (Unchoose / Backtrack step)",
+      "explanation": "Trong pseudocode W7 trang 44 có dòng `V = V \\ {vi}; // prepare before backtrack`. Nếu quên reset biến đánh dấu (`usedCol[c] = false`) sau lời gọi đệ quy, các nhánh anh em tiếp theo sẽ bị chặn sai và bỏ sót nghiệm."
+    },
+    {
+      "topic": "Dịch chỉ số đường chéo chính `row - c + n - 1`",
+      "explanation": "Hiệu `row - c` có thể âm (từ `-(n-1)` đến `n-1`), nên phải cộng thêm `n - 1` để ánh xạ vào chỉ số mảng dương `[0 .. 2n - 2]`."
+    }
+  ],
+  "visualConfig": {
+    "structureType": "stack",
+    "defaultInput": [3, 2, 1],
+    "supportedOperations": ["hanoi", "backtrackNQueens", "searchLinkedList"]
+  },
+  "starterCode": "#include <iostream>\nusing namespace std;\n\nvoid hanoi(int n, char src, char aux, char dst, int& moves) {\n    if (n <= 0) return;\n    if (n == 1) {\n        cout << src << \" -> \" << dst << \"\\n\";\n        moves++;\n        return;\n    }\n    hanoi(n - 1, src, dst, aux, moves);\n    cout << src << \" -> \" << dst << \"\\n\";\n    moves++;\n    hanoi(n - 1, aux, src, dst, moves);\n}\n\nint main() {\n    int moves = 0;\n    hanoi(3, 'A', 'B', 'C', moves);\n    cout << \"Tong so buoc = \" << moves << \"\\n\";\n    return 0;\n}",
+  "originalExercises": [
+    {
+      "id": "w7-ex-hanoi",
+      "title": "Cài đặt bài toán Tháp Hà Nội đệ quy",
+      "statement": "Cài đặt giải thuật đệ quy bài toán Tháp Hà Nội chuyển $n$ đĩa từ cọc $A$ sang cọc $C$ qua cọc trung gian $B$ và kiểm chứng tổng số bước là $2^n - 1$.",
+      "sourceRef": "W7.Chuong3_GiaiThuatDeQuy.pdf - Trang 35–40"
+    },
+    {
+      "id": "w7-ex-nqueens",
+      "title": "Bài toán xếp N quân hậu bằng Quay lui",
+      "statement": "Xét bàn cờ $n \\times n$, dùng giải thuật quay lui tìm các cách đặt $n$ quân hậu sao cho không có hai quân hậu nào ăn nhau.",
+      "sourceRef": "W7.Chuong3_GiaiThuatDeQuy.pdf - Trang 47"
+    },
+    {
+      "id": "w7-ex-tsp",
+      "title": "Bài toán người bán hàng (TSP)",
+      "statement": "Cho tập $n$ thành phố và chi phí di chuyển giữa các cặp thành phố, tìm hành trình đi qua mỗi thành phố đúng $1$ lần rồi quay lại thành phố ban đầu với tổng độ dài nhỏ nhất.",
+      "sourceRef": "W7.Chuong3_GiaiThuatDeQuy.pdf - Trang 46"
+    }
+  ]
+}
